@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldman Sachs · CFO Dashboard</title>
+<meta name="claude:search" content="A dark forest-green CFO dashboard showing The Goldman Sachs Group's quarterly results from 2019 to 2026, taken from its SEC 10-Q and 10-K filings. It has KPI cards for net revenues and net profit margin, trend charts for revenue and net earnings, and a quarter-by-quarter P&amp;L table with yearly totals. Another company's CSV or Excel financials can be uploaded to replace the data. Also known as a bank earnings dashboard or investment bank financial scorecard.">
+<style>
+:root{
+  --bg:#0a130e; --side:#0d1812; --card:#12221a; --card2:#152a1f; --line:#21392c; --grid:#1b3025;
+  --gold:#c9a85c; --gold-soft:rgba(201,168,92,.14); --text:#ebe6d6; --muted:#8ea295; --dim:#62786b;
+  --pos:#86c39a; --neg:#c47a5a; --pos-bg:rgba(134,195,154,.12); --neg-bg:rgba(196,122,90,.13);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;-webkit-font-smoothing:antialiased}
+button,input{font-family:inherit}
+
+/* Sidebar */
+.sidebar{position:fixed;inset:0 auto 0 0;width:236px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:28px 18px 20px;z-index:10}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px 28px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand-mark{width:34px;height:34px;border-radius:8px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-family:var(--serif);font-size:18px}
+.brand-name{font-family:var(--serif);font-size:17px;letter-spacing:.2px}
+.brand-sub{font-size:10.5px;color:var(--muted);letter-spacing:1.6px;text-transform:uppercase;margin-top:2px}
+.nav-label{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);padding:0 10px 8px}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:3px;border-radius:7px;color:var(--muted);text-decoration:none;font-size:14px;border:1px solid transparent;cursor:pointer;transition:background .15s,color .15s}
+.nav a svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6}
+.nav a:hover{color:var(--text);background:rgba(255,255,255,.025)}
+.nav a.active{color:var(--gold);background:var(--gold-soft);border-color:rgba(201,168,92,.25)}
+.source{margin-top:auto;border:1px solid var(--line);border-radius:10px;padding:14px;background:rgba(255,255,255,.015)}
+.source.drag{border-color:var(--gold);background:var(--gold-soft)}
+.source h4{margin:0 0 8px;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim);font-weight:600}
+.source .fname{font-size:12.5px;color:var(--text);word-break:break-all;line-height:1.35}
+.source .fmeta{font-size:11.5px;color:var(--muted);margin:4px 0 12px}
+.btn{display:block;width:100%;text-align:center;padding:9px 10px;border-radius:7px;font-size:12.5px;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold);transition:background .15s}
+.btn:hover{background:var(--gold-soft)}
+.btn.ghost{border-color:var(--line);color:var(--muted);margin-top:7px}
+.btn.ghost:hover{color:var(--text);background:rgba(255,255,255,.03)}
+.source .hint{font-size:10.5px;color:var(--dim);margin-top:9px;line-height:1.4}
+
+/* Main */
+main{margin-left:236px;padding:34px 40px 60px;max-width:1500px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:26px}
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+h1{font-family:var(--serif);font-weight:400;font-size:34px;margin:0;letter-spacing:.2px}
+.period{text-align:right;font-size:12.5px;color:var(--muted);line-height:1.6}
+.period b{color:var(--text);font-weight:500}
+.alert{display:none;margin-bottom:20px;padding:12px 16px;border-radius:8px;font-size:13px;border:1px solid}
+.alert.err{display:block;border-color:rgba(196,122,90,.5);background:var(--neg-bg);color:#e2a68b}
+.alert.ok{display:block;border-color:rgba(134,195,154,.4);background:var(--pos-bg);color:var(--pos)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:34px}
+.kpi{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:20px 20px 16px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent 70%);opacity:.55}
+.kpi-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.kpi-value{font-family:var(--serif);font-size:38px;line-height:1.1;margin:12px 0 12px;letter-spacing:-.3px;white-space:nowrap}
+.kpi-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.delta{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.delta.pos{color:var(--pos);background:var(--pos-bg)}
+.delta.neg{color:var(--neg);background:var(--neg-bg)}
+.delta.flat{color:var(--muted);background:rgba(255,255,255,.04)}
+.delta .arr{font-size:10px}
+.kpi-sub{font-size:11.5px;color:var(--dim);margin-top:9px}
+.spark{width:92px;height:30px;flex:none}
+
+/* Sections */
+.section{display:none}
+.section.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 16px}
+h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:0}
+.sec-note{font-size:12px;color:var(--dim)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px 12px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
+.card-title{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.card-big{font-family:var(--serif);font-size:26px;margin-top:6px}
+.card-meta{text-align:right;font-size:11.5px;color:var(--dim);line-height:1.55}
+.card-meta .v{color:var(--text);font-size:12.5px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.axis text{fill:var(--dim);font-size:10.5px;font-family:var(--sans)}
+.tip{position:absolute;pointer-events:none;background:#0a130e;border:1px solid var(--gold);border-radius:7px;padding:8px 11px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.tip .t{color:var(--muted);font-size:11px;margin-bottom:3px}
+.tip .v{font-family:var(--serif);font-size:16px}
+
+/* Table */
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 340px);min-height:360px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:#16291f;z-index:2;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:right;padding:13px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th:first-child,tbody td:first-child{text-align:left}
+tbody td{padding:9px 18px;text-align:right;border-bottom:1px solid rgba(33,57,44,.55);white-space:nowrap;font-size:13.5px}
+tbody tr.m:hover td{background:rgba(201,168,92,.05)}
+tbody tr.yr td{background:rgba(201,168,92,.07);color:var(--gold);font-weight:600;border-top:1px solid rgba(201,168,92,.25);border-bottom:1px solid rgba(201,168,92,.25);font-size:13px}
+tbody tr.yr td:first-child{font-family:var(--serif);font-size:15px;font-weight:400}
+td.mo{color:var(--muted)}
+td.np{color:var(--text);font-weight:500}
+td.neg,span.neg{color:var(--neg)}
+.mbar{display:inline-flex;align-items:center;gap:10px;justify-content:flex-end}
+.mbar i{display:inline-block;height:5px;border-radius:3px;background:var(--gold);opacity:.55}
+.mbar i.neg{background:var(--neg)}
+.tbl-tools{display:flex;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--muted);padding:6px 12px;border-radius:999px;font-size:12px;cursor:pointer}
+.chip.on{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.foot{margin-top:28px;font-size:11.5px;color:var(--dim);line-height:1.6}
+
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .sidebar{position:static;width:auto;flex-direction:column}
+  main{margin-left:0;padding:24px 18px}
+  .g2,.kpis{grid-template-columns:1fr}
+}
+
+/* Adaptive-data additions */
+.brand>div:last-child{min-width:0}
+.brand-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#company{outline:none;border-bottom:1px dashed transparent;cursor:text;padding-bottom:1px}
+#company:hover,#company:focus{border-bottom-color:rgba(201,168,92,.55)}
+.eyebrow .pen{opacity:.55;margin-left:4px;font-size:10px}
+.kpi.na .kpi-value{color:var(--dim)}
+.empty{height:210px;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:13px;border:1px dashed var(--line);border-radius:8px;margin:10px 0 12px;line-height:1.8;padding:0 20px}
+.link{background:none;border:0;color:var(--gold);cursor:pointer;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:0;font-family:inherit}
+.alert .link{margin-left:8px}
+.modal{position:fixed;inset:0;background:rgba(3,8,5,.74);display:grid;place-items:center;z-index:50;padding:20px}
+.modal[hidden]{display:none}
+.modal-card{background:var(--card);border:1px solid var(--line);border-radius:14px;width:min(760px,100%);max-height:92vh;overflow:auto;padding:24px 26px 20px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.modal h3{font-family:var(--serif);font-weight:400;font-size:25px;margin:0 0 4px}
+.modal-sub{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.5}
+.map-row{display:grid;grid-template-columns:190px minmax(0,1fr) 130px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(33,57,44,.6);font-size:13px}
+.map-row.hd{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);padding-top:0}
+.map-row .smp{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.req{color:var(--gold);font-size:10.5px;margin-left:6px}
+select{background:#0d1812;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font-size:13px;width:100%;font-family:inherit}
+select:focus,.btn:focus-visible,.chip:focus-visible,.link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.map-opts{display:flex;flex-wrap:wrap;gap:12px 22px;margin:16px 0 6px;font-size:12.5px;color:var(--muted);align-items:center}
+.map-opts select{width:auto;margin-left:6px}
+.map-opts input{accent-color:var(--gold);margin-right:6px;vertical-align:-2px}
+.map-err{color:#e2a68b;font-size:12.5px;min-height:20px;margin:8px 0 4px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+.modal-actions .btn{width:auto;padding:9px 20px;margin:0}
+td sup{color:var(--dim);font-size:10px;margin-left:2px}
+@media (max-width:640px){.map-row{grid-template-columns:1fr}.map-row.hd{display:none}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark" id="brandMark">S</div>
+    <div><div class="brand-name" id="brandName">—</div><div class="brand-sub">CFO Dashboard</div></div>
+  </div>
+  <div class="nav-label">Navigate</div>
+  <nav class="nav">
+    <a data-sec="overview" class="active"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 3 3 5-7"/></svg>Overview</a>
+    <a data-sec="pnl"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>P&amp;L</a>
+    <a data-sec="customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5c2.6.2 4.4 2 5 5"/></svg>Customers</a>
+  </nav>
+  <div class="source" id="dropzone">
+    <h4>Data source</h4>
+    <div class="fname" id="srcName">—</div>
+    <div class="fmeta" id="srcMeta">—</div>
+    <button class="btn" id="uploadBtn">Upload CSV / Excel</button>
+    <button class="btn ghost" id="mapBtn">Review column matching</button>
+    <button class="btn ghost" id="resetBtn" style="display:none">Restore original data</button>
+    <input type="file" id="file" accept=".csv,.txt,.xlsx,.xlsm,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <div class="hint">Any company's monthly, quarterly or yearly financials. The columns are matched for you. You can also drop a file anywhere on the page.</div>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <div class="eyebrow"><span id="company" contenteditable="true" spellcheck="false" title="Click to rename"></span><span class="pen">✎</span> · Company performance</div>
+      <h1 id="pageTitle">Overview</h1>
+    </div>
+    <div class="period" id="period"></div>
+  </div>
+
+  <div class="alert" id="alert"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="section active" id="sec-overview">
+    <div class="sec-head"><h2>Financial trends</h2><span class="sec-note" id="ovNote"></span></div>
+    <div class="grid">
+      <div class="card" id="c-rev"></div>
+      <div class="grid g2">
+        <div class="card" id="c-arr"></div>
+        <div class="card" id="c-np"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-pnl">
+    <div class="sec-head"><h2 id="pnlTitle">Profit &amp; Loss, month by month</h2>
+      <div class="tbl-tools"><button class="chip on" data-order="desc">Newest first</button><button class="chip" data-order="asc">Oldest first</button></div>
+    </div>
+    <div class="table-wrap"><table id="pnl"></table></div>
+  </section>
+
+  <section class="section" id="sec-customers">
+    <div class="sec-head"><h2>Customer analytics</h2><span class="sec-note" id="cuNote"></span></div>
+    <div class="grid g2">
+      <div class="card" id="c-act"></div>
+      <div class="card" id="c-new"></div>
+      <div class="card" id="c-cac"></div>
+      <div class="card" id="c-churn"></div>
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</main>
+
+<div class="modal" id="mapModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+    <h3 id="mapTitle">Match your columns</h3>
+    <p class="modal-sub" id="mapSub"></p>
+    <div id="mapGrid"></div>
+    <div class="map-opts">
+      <label>Currency <select id="optCur"></select></label>
+      <label>Money amounts are in <select id="optScale"><option value="1">units</option><option value="1000">thousands</option><option value="1000000">millions</option></select></label>
+      <label><input type="checkbox" id="optChurn">Churn is a decimal (0.045 = 4.5%)</label>
+    </div>
+    <div class="map-err" id="mapErr"></div>
+    <div class="modal-actions"><button class="btn ghost" id="mapCancel">Cancel</button><button class="btn" id="mapApply">Apply</button></div>
+  </div>
+</div>
+<script>
+{
+/* ---------- Embedded source data (see ORIGINAL_NAME / SOURCE_NOTE) ---------- */
+const ORIGINAL_ROWS = [["The Goldman Sachs Group, Inc."],["Quarterly results from SEC Forms 10-Q and 10-K, in millions of US dollars"],[],["Quarter","Total net revenues ($M)","Total operating expenses ($M)","Net earnings ($M)"],["Q1 2019",8807,5864,2251],["Q2 2019",9461,6120,2421],["Q3 2019",8323,5616,1877],["Q4 2019",9955,7298,1917],["Q1 2020",8743,6458,1213],["Q2 2020",13295,10414,373],["Q3 2020",10781,6204,3367],["Q4 2020",11741,5907,4506],["Q1 2021",17704,9437,6836],["Q2 2021",15388,8640,5486],["Q3 2021",13608,6591,5378],["Q4 2021",12639,7270,3935],["Q1 2022",12933,7716,3939],["Q2 2022",11864,7653,2927],["Q3 2022",11975,7704,3069],["Q4 2022",10593,8091,1326],["Q1 2023",12224,8402,3234],["Q2 2023",10895,8544,1216],["Q3 2023",11817,9054,2058],["Q4 2023",11318,8487,2008],["Q1 2024",14213,8658,4132],["Q2 2024",12731,8533,3043],["Q3 2024",12699,8315,2990],["Q4 2024",13869,8261,4111],["Q1 2025",15062,9128,4738],["Q2 2025",14583,9241,3723],["Q3 2025",15184,9453,4098],["Q4 2025",13454,9722,4617],["Q1 2026",17227,10426,5630],["Q2 2026",20338,11673,6628],["Q3 2026",18679,11308,5294]];
+const ORIGINAL_NAME = "Goldman Sachs SEC filings (10-Q / 10-K)";
+const SOURCE_NOTE = "Source: The Goldman Sachs Group, Inc. Forms 10-Q and 10-K filed with the SEC (XBRL financial data), Q1 2019 \u2013 Q3 2026, using the most recent filing that reports each period, so restated figures are used. Revenue = total net revenues; Operating Expenses = total operating expenses; Net Profit = net earnings. Q4 figures = full year (10-K) minus the first nine months (10-Q). Net profit also reflects the provision for credit losses and income taxes, which are not shown separately. Customer metrics (ARR, customers, churn, CAC) do not apply to a bank and are not reported. Independent dashboard built from public filings; not affiliated with or endorsed by Goldman Sachs.";
+const LS_UPLOAD = "cfo-dashboard-gs-" + 'upload-v1', LS_ORIG_CO = "cfo-dashboard-gs-" + 'company-original-v1';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isBlank = c => c === null || c === undefined || (typeof c === 'string' && c.trim() === '');
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const lsDel = k => { try { localStorage.removeItem(k); } catch (e) {} };
+
+/* ---------- Metric dictionary: how column names from any company are recognised ---------- */
+const M = {
+  period:{label:'Period (month / quarter / year)', req:true, exact:['month','period','date','monthyear','yearmonth','months','mth','quarter','year','fiscalperiod','fiscalmonth','reportingperiod','monthending','periodending','monthend'], has:['month','period','date','quarter']},
+  rev:  {label:'Revenue', req:true, money:true, exact:['revenue','revenues','totalrevenue','totalrevenues','netrevenue','netrevenues','sales','netsales','totalsales','turnover','grossrevenue','income','totalincome','topline'], has:['revenue','sales','turnover'], not:/cost|recurring|deferred|unearned|arpu|average|backlog/},
+  cogs: {label:'COGS', money:true, exact:['cogs','costofrevenue','costofrevenues','costofsales','costofgoodssold','costofgoods','directcosts','cos','totalcogs','totalcostofrevenue','costofservices'], has:['cogs','costofrevenue','costofsales','costofgoods','directcost','costofservice']},
+  opex: {label:'Operating Expenses', money:true, exact:['operatingexpenses','opex','totaloperatingexpenses','operatingexpense','operatingcosts','totalopex','overheads','expenses','totalexpenses','sga','sgna'], has:['operatingexpense','opex','operatingcost','overhead']},
+  np:   {label:'Net Profit', money:true, exact:['netprofit','netincome','netearnings','profit','netprofitloss','profitloss','netloss','netincomeloss','bottomline','netresult','profitaftertax','pat'], has:['netprofit','netincome','netearning','netloss','profitaftertax']},
+  arr:  {label:'ARR', money:true, exact:['arr','annualrecurringrevenue','annualizedrecurringrevenue','annualisedrecurringrevenue','annualrunrate','totalarr','endingarr'], has:['annualrecurring','annualizedrecurring','annualisedrecurring','endingarr','totalarr'], starts:['arr']},
+  mrr:  {label:'MRR (ARR = MRR × 12 if no ARR column)', money:true, exact:['mrr','monthlyrecurringrevenue','totalmrr','endingmrr'], has:['monthlyrecurring','totalmrr','endingmrr'], starts:['mrr']},
+  act:  {label:'Active Customers', exact:['activecustomers','customers','totalcustomers','customercount','activeaccounts','accounts','subscribers','activesubscribers','payingcustomers','clients','activeclients','endingcustomers','numberofcustomers','customersend'], has:['activecustomer','totalcustomer','customercount','subscriber','activeaccount','payingcustomer','activeclient','endingcustomer','numberofcustomer'], not:/new|churn|lost|acquisition|cost|revenue|average|added|acquired/},
+  newc: {label:'New Customers', exact:['newcustomers','newlogos','customersacquired','newaccounts','newsubscribers','grossadds','customersadded','newclients','acquiredcustomers'], has:['newcustomer','newlogo','newaccount','newsubscriber','customersadded','customersacquired','newclient','grossadd'], not:/cost|revenue/},
+  churn:{label:'Churn Rate', rate:true, exact:['churnrate','churn','customerchurn','logochurn','monthlychurn','churnpct','churnpercent','customerchurnrate','logochurnrate','grosschurn'], has:['churn'], not:/(customers|accounts|count|number|logos|revenue|mrr|arr)$/},
+  cac:  {label:'CAC', money:true, exact:['cac','customeracquisitioncost','acquisitioncost','costperacquisition','blendedcac','cpa','paidcac'], has:['cac','acquisitioncost','costperacquisition'], not:/payback|ltv/},
+  emp:  {label:'Employee Count', exact:['employeecount','employees','headcount','fte','ftes','staff','staffcount','numberofemployees'], has:['employee','headcount','fte'], not:/cost|salar|expense|wage|benefit/},
+};
+const KEYS = Object.keys(M);
+const PRIORITY = ['period','arr','mrr','cogs','opex','np','newc','churn','cac','emp','act','rev'];
+const DISPLAY = ['period','rev','cogs','opex','np','arr','mrr','act','newc','churn','cac','emp'];
+const EXCL = /growth|yoy|qoq|pct|percent|margin|ratio|change|budget|forecast|plan|target|variance|per(customer|user|employee|head|share|fte)/;
+const MONEY_PNL = ['rev','cogs','opex','np','arr','mrr'];
+const CURRENCIES = [['$','US dollar ($)'],['€','Euro (€)'],['£','Pound (£)'],['₹','Rupee (₹)'],['¥','Yen / Yuan (¥)'],['A$','Australian dollar (A$)'],['C$','Canadian dollar (C$)'],['CHF ','Swiss franc (CHF)']];
+
+const normH = s => String(s ?? '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, '');
+function score(h, def, key){
+  if (!h) return 0;
+  if (key !== 'churn' && EXCL.test(h)) return 0;
+  if (key === 'churn' && /growth|budget|forecast|target|plan/.test(h)) return 0;
+  if (def.not && def.not.test(h) && !(key === 'churn' && /rate|pct|percent/.test(h))) return 0;
+  if (def.exact.includes(h)) return 3;
+  if (def.starts && def.starts.some(a => h.startsWith(a))) return 2;
+  if (def.has && def.has.some(a => h.includes(a))) return 1;
+  return 0;
+}
+function autoMap(header){
+  const hs = header.map(normH), cand = [];
+  hs.forEach((h, c) => PRIORITY.forEach((k, p) => { const s = score(h, M[k], k); if (s) cand.push({s, p, c, k}); }));
+  cand.sort((a, b) => b.s - a.s || a.p - b.p || a.c - b.c);
+  const map = Object.fromEntries(KEYS.map(k => [k, -1])), used = new Set();
+  for (const x of cand) if (map[x.k] < 0 && !used.has(x.c)) { map[x.k] = x.c; used.add(x.c); }
+  return map;
+}
+const mapped = map => KEYS.filter(k => map[k] >= 0).length;
+
+/* ---------- Periods: 2024-01, Jan 2024, Jan-24, 01/2024, Q1 2024, 2024, Excel dates ---------- */
+function monthIndex(name){ const i = MON.findIndex(m => name.slice(0,3).toLowerCase() === m.toLowerCase()); return i < 0 ? 0 : i + 1; }
+function parsePeriod(v){
+  if (isBlank(v)) return null;
+  if (v instanceof Date && !isNaN(v)) return {y:v.getFullYear(), m:v.getMonth()+1, kind:'month'};
+  if (typeof v === 'number') {
+    if (Number.isInteger(v) && v >= 25000 && v <= 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); return {y:d.getUTCFullYear(), m:d.getUTCMonth()+1, kind:'month'}; }
+    if (Number.isInteger(v) && v >= 190001 && v <= 210012 && v % 100 >= 1 && v % 100 <= 12) return {y:Math.floor(v/100), m:v%100, kind:'month'};
+    if (Number.isInteger(v) && v >= 1990 && v <= 2100) return {y:v, m:1, kind:'year'};
+    return null;
+  }
+  const s = String(v).trim();
+  let r;
+  if ((r = s.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.]\d{1,2})?(?:[T ].*)?$/))) return {y:+r[1], m:+r[2], kind:'month'};
+  if ((r = s.match(/^(\d{1,2})[-\/.](\d{4})$/))) return {y:+r[2], m:+r[1], kind:'month'};
+  if ((r = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})$/))) {
+    const a = +r[1], b = +r[2]; let y = +r[3]; if (y < 100) y += 2000;
+    const m = a > 12 ? b : b > 12 ? a : a === 1 && b !== 1 ? b : a;
+    return {y, m, kind:'month'};
+  }
+  if ((r = s.match(/^Q([1-4])[\s\-'\/]*(?:FY|CY)?\s*'?(\d{2}|\d{4})$/i))) { let y = +r[2]; if (y < 100) y += 2000; return {y, m:(+r[1]-1)*3+1, kind:'quarter'}; }
+  if ((r = s.match(/^(?:FY|CY)?\s*(\d{4})[\s\-\/]*Q([1-4])$/i))) return {y:+r[1], m:(+r[2]-1)*3+1, kind:'quarter'};
+  if ((r = s.match(/^(?:FY|CY)\s*'?(\d{2}|\d{4})$/i))) { let y = +r[1]; if (y < 100) y += 2000; return {y, m:1, kind:'year'}; }
+  if ((r = s.match(/^(\d{4})$/))) return {y:+r[1], m:1, kind:'year'};
+  if ((r = s.match(/^([A-Za-z]{3,9})\.?[\s\-'\/,]*(\d{2}|\d{4})$/)) && monthIndex(r[1])) { let y = +r[2]; if (y < 100) y += 2000; return {y, m:monthIndex(r[1]), kind:'month'}; }
+  if ((r = s.match(/^(\d{4})[\s\-\/]([A-Za-z]{3,9})$/)) && monthIndex(r[2])) return {y:+r[1], m:monthIndex(r[2]), kind:'month'};
+  if (/(19|20)\d{2}/.test(s) && /[A-Za-z]/.test(s)) { const d = new Date(s); if (!isNaN(d)) return {y:d.getFullYear(), m:d.getMonth()+1, kind:'month'}; }
+  return null;
+}
+
+/* ---------- Numbers: $1,234  (1,234)  1.234,56  12%  1.2k  EUR 900  1234- ---------- */
+function parseNum(v){
+  if (v === null || v === undefined || typeof v === 'boolean') return NaN;
+  if (typeof v === 'number') return v;
+  let s = String(v).trim(); if (!s) return NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  if (/-$/.test(s) && /\d/.test(s)) { neg = true; s = s.slice(0, -1); }
+  s = s.replace(/[A-Za-z]{2,}\.?/g, ' ');
+  let mult = 1; const suf = s.match(/\d\s*([kKmMbB])\s*$/);
+  if (suf) { mult = {k:1e3, m:1e6, b:1e9}[suf[1].toLowerCase()]; s = s.slice(0, s.lastIndexOf(suf[1])); }
+  s = s.replace(/[^\d.,\-]/g, '');
+  if (/^-?\d{1,3}(\.\d{3}){2,}(,\d+)?$/.test(s) || /^-?\d{1,3}(\.\d{3})+,\d+$/.test(s) || /^-?\d+,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  else s = s.replace(/,/g, '');
+  if (!/\d/.test(s)) return NaN;
+  const n = parseFloat(s);
+  return isFinite(n) ? (neg ? -Math.abs(n) : n) * mult : NaN;
+}
+
+/* ---------- Layout detection: header row, title rows, transposed statements ---------- */
+function detectPeriodCol(data, map){
+  const used = new Set(Object.values(map)), width = Math.max(0, ...data.slice(0, 60).map(r => r.length));
+  for (let c = 0; c < width; c++) {
+    if (used.has(c)) continue;
+    let tot = 0, ok = 0, up = 0, down = 0, prev = null;
+    for (const row of data.slice(0, 60)) {
+      if (isBlank(row[c])) continue; tot++;
+      const p = parsePeriod(row[c]); if (!p) continue; ok++;
+      const k = p.y * 12 + p.m; if (prev !== null) { if (k > prev) up++; else if (k < prev) down++; } prev = k;
+    }
+    if (tot >= 2 && ok / tot >= 0.8 && (up === 0 || down === 0)) return c;
+  }
+  return -1;
+}
+function findTitle(rows){
+  for (const r of rows) for (const c of r) {
+    if (typeof c !== 'string' || isBlank(c) || parsePeriod(c)) continue;
+    const t = c.trim();
+    if (t.length < 2 || t.length > 90 || /^(in\s)?(thousands|millions)|^unaudited|^amounts? in/i.test(t)) continue;
+    return t;
+  }
+  return '';
+}
+function layoutFromRows(rows){
+  rows = rows.map(r => (r || []).map(c => typeof c === 'string' ? c.trim() : c)).filter(r => r.some(c => !isBlank(c)));
+  let best = {score:-99, header:[], data:[], map:autoMap([]), hi:0, orient:'rows'};
+  for (let i = 0; i < Math.min(25, rows.length - 1); i++) {
+    const header = rows[i].map(c => isBlank(c) ? '' : String(c)), data = rows.slice(i + 1);
+    const map = autoMap(header);
+    let s = mapped(map);
+    if (map.period < 0) { const pc = detectPeriodCol(data, map); if (pc >= 0) { map.period = pc; s += 0.5; } }
+    if (map.rev < 0) s -= 1;
+    if (s > best.score) best = {score:s, header, data, map, hi:i, orient:'rows'};
+  }
+  // Statements laid out with periods across the columns and line items down the rows
+  for (let lc = 0; lc < 3; lc++) {
+    const labels = rows.map(r => isBlank(r[lc]) ? '' : String(r[lc]));
+    const lmap = autoMap(labels);
+    if (mapped(lmap) < 2 || lmap.rev < 0) continue;
+    const first = Math.min(...KEYS.filter(k => lmap[k] >= 0).map(k => lmap[k]));
+    let hr = -1, hc = 1;
+    for (let r = 0; r < first; r++) { const n = rows[r].filter((c, j) => j > lc && parsePeriod(c)).length; if (n > hc) { hc = n; hr = r; } }
+    if (hr < 0) continue;
+    const cols = rows[hr].map((c, j) => j > lc && parsePeriod(c) ? j : -1).filter(j => j >= 0);
+    const items = rows.map((r, i) => i).filter(i => i > hr && labels[i]);
+    const header = ['Period', ...items.map(i => labels[i])];
+    const data = cols.map(j => [rows[hr][j], ...items.map(i => rows[i][j])]);
+    const map = autoMap(header);
+    const s = mapped(map) - (map.rev < 0 ? 1 : 0) + 0.25;
+    if (s > best.score) best = {score:s, header, data, map, hi:hr, orient:'cols'};
+  }
+  const above = rows.slice(0, best.hi);
+  best.title = findTitle(above);
+  best.unitsHint = above.flat().filter(c => typeof c === 'string').join(' ');
+  return best;
+}
+
+/* ---------- Units, currency and churn format ---------- */
+const RX_MIL = /million|\bmm\b|\(m\)|[$€£¥₹]\s?m\b|\bm[$€£]|\bin m\b|\busd ?m\b|\beur ?m\b/i;
+const RX_THO = /thousand|\b000s?\b|'000|\(k\)|[$€£¥₹]\s?k\b|\bk[$€£]|\bin k\b|\busd ?k\b|\beur ?k\b/i;
+function detectCur(text){
+  const rules = [['€',/€|\beur\b/i],['£',/£|\bgbp\b/i],['₹',/₹|\binr\b|\brs\.?\s?\d/i],['¥',/¥|\bjpy\b|\bcny\b|\brmb\b/i],['A$',/a\$|\baud\b/i],['C$',/c\$|\bcad\b/i],['CHF ',/\bchf\b/i],['$',/\$|\busd\b/i]];
+  for (const [sym, rx] of rules) if (rx.test(text)) return sym;
+  return '$';
+}
+function autoOpts(L){
+  const hdr = k => L.map[k] >= 0 ? String(L.header[L.map[k]] || '') : '';
+  const sample = L.data.slice(0, 8).flatMap(r => MONEY_PNL.concat('cac').map(k => L.map[k] >= 0 ? r[L.map[k]] : '')).filter(c => typeof c === 'string').join(' ');
+  const cur = detectCur([L.unitsHint, ...MONEY_PNL.concat('cac').map(hdr), sample].join(' '));
+  const unitText = hdr('rev') + ' ' + L.unitsHint;
+  const scale = RX_MIL.test(unitText) ? 1e6 : RX_THO.test(unitText) ? 1e3 : 1;
+  const cacScale = RX_MIL.test(hdr('cac')) ? 1e6 : RX_THO.test(hdr('cac')) ? 1e3 : 1;
+  let churnFrac = false;
+  if (L.map.churn >= 0) {
+    const raw = L.data.map(r => r[L.map.churn]).filter(c => !isBlank(c));
+    const vals = raw.map(parseNum).filter(isFinite);
+    churnFrac = vals.length > 0 && !raw.some(c => typeof c === 'string' && c.includes('%')) && Math.max(...vals.map(Math.abs)) <= 0.35;
+  }
+  return {cur, scale, cacScale, churnFrac};
+}
+
+/* ---------- Build the dashboard dataset from a source + column mapping ---------- */
+function build(src){
+  const {L, map, opts} = src;
+  if (map.period < 0) throw new Error('Choose the column that holds the period (month, quarter or year).');
+  if (map.rev < 0) throw new Error('Choose the column that holds Revenue.');
+  const recs = []; let skipped = 0;
+  for (const row of L.data) {
+    if (!row || row.every(isBlank)) continue;
+    const p = parsePeriod(row[map.period]), rev = parseNum(row[map.rev]);
+    if (!p || p.m < 1 || p.m > 12 || !isFinite(rev)) { skipped++; continue; }
+    const r = {y:p.y, m:p.m, kind:p.kind, idx:p.y * 12 + p.m - 1};
+    for (const k of KEYS) if (k !== 'period') r[k] = map[k] >= 0 ? parseNum(row[map[k]]) : NaN;
+    recs.push(r);
+  }
+  if (!recs.length) throw new Error('No row had both a readable period and a Revenue number. Check the period and Revenue choices.');
+  const notes = [];
+  let out = recs;
+  const finest = recs.some(r => r.kind === 'month') ? 'month' : recs.some(r => r.kind === 'quarter') ? 'quarter' : 'year';
+  if (out.some(r => r.kind !== finest)) {
+    const n = out.length; out = out.filter(r => r.kind === finest);
+    notes.push(`Ignored ${n - out.length} subtotal row(s) (quarter or year totals) so periods are not counted twice.`);
+  }
+  out.sort((a, b) => a.idx - b.idx);
+  for (let i = 1; i < out.length; i++) if (out[i].idx === out[i-1].idx) throw new Error(`Two rows share the same period (${MON[out[i].m-1]} ${out[i].y}). Upload one company or entity per file.`);
+  for (const k of MONEY_PNL) if (opts.scale !== 1) out.forEach(r => r[k] *= opts.scale);
+  if (opts.cacScale !== 1) out.forEach(r => r.cac *= opts.cacScale);
+  if (opts.scale !== 1) notes.push(`Amounts were reported in ${opts.scale === 1e6 ? 'millions' : 'thousands'} and are shown in full.`);
+  for (const k of ['cogs','opex']) {
+    const v = out.map(r => r[k]).filter(isFinite);
+    if (v.length && v.every(x => x <= 0) && v.some(x => x < 0)) { out.forEach(r => r[k] = Math.abs(r[k])); notes.push(`${M[k].label} were stored as negative numbers and are shown as positive costs.`); }
+  }
+  if (opts.churnFrac) { out.forEach(r => r.churn *= 100); notes.push('Churn was stored as decimals (e.g. 0.045) and is shown as a percentage.'); }
+  const has = Object.fromEntries(KEYS.map(k => [k, out.some(r => isFinite(r[k]))]));
+  let arrDerived = false;
+  if (!has.arr && has.mrr) { out.forEach(r => r.arr = r.mrr * 12); has.arr = true; arrDerived = true; notes.push('ARR = MRR × 12, because the file has MRR but no ARR column.'); }
+  const gaps = out.slice(1).map((r, i) => r.idx - out[i].idx).sort((a, b) => a - b);
+  const g = gaps.length ? gaps[Math.floor(gaps.length / 2)] : (finest === 'quarter' ? 3 : finest === 'year' ? 12 : 1);
+  const gran = g >= 11 ? 'year' : g >= 2 ? 'quarter' : 'month';
+  if (skipped) notes.push(`Skipped ${skipped} row(s) without a readable period or Revenue value (blank, text or total rows).`);
+  return {recs:out, has, arrDerived, gran, notes};
+}
+
+/* ---------- CSV ---------- */
+function parseCSV(text){
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/).find(l => l.trim()) || '';
+  const delim = [',',';','\t','|'].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+/* ---------- Minimal XLSX reader (zip + XML, no dependencies) ---------- */
+async function inflateRaw(bytes){
+  if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot read .xlsx files. Please upload a CSV instead.');
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+async function unzip(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('This is not a valid .xlsx file.');
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const files = {}, td = new TextDecoder();
+  for (let k = 0; k < count; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    files[td.decode(u8.subarray(p + 46, p + 46 + nlen))] = {method, csize, off:dv.getUint32(p + 42, true)};
+    p += 46 + nlen + elen + clen;
+  }
+  return {
+    has: n => n in files, names: Object.keys(files),
+    async text(n){
+      const f = files[n]; if (!f) return null;
+      const start = f.off + 30 + dv.getUint16(f.off + 26, true) + dv.getUint16(f.off + 28, true);
+      const raw = u8.subarray(start, start + f.csize);
+      const data = f.method === 0 ? raw : f.method === 8 ? await inflateRaw(raw) : null;
+      if (!data) throw new Error('Unsupported compression inside the .xlsx file.');
+      return td.decode(data);
+    }
+  };
+}
+const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+const byTag = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+function colIndex(ref){ let n = 0; for (const ch of ref.replace(/\d+/g, '')) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+function readSheet(sh, shared){
+  const rows = [];
+  for (const r of byTag(sh, 'row')) {
+    const ri = +r.getAttribute('r') - 1, arr = [];
+    for (const c of byTag(r, 'c')) {
+      const ref = c.getAttribute('r'), t = c.getAttribute('t'), vEl = byTag(c, 'v')[0];
+      let v = null;
+      if (t === 's') v = vEl ? shared[+vEl.textContent] : null;
+      else if (t === 'inlineStr') v = byTag(c, 't').map(x => x.textContent).join('');
+      else if (t === 'str' || t === 'e' || t === 'd') v = vEl ? vEl.textContent : null;
+      else if (t === 'b') v = null;
+      else v = vEl ? Number(vEl.textContent) : null;
+      arr[ref ? colIndex(ref) : arr.length] = v;
+    }
+    rows[isNaN(ri) ? rows.length : ri] = arr;
+  }
+  return rows.filter(Boolean);
+}
+async function parseXLSX(buf){
+  const z = await unzip(buf);
+  let shared = [];
+  if (z.has('xl/sharedStrings.xml')) shared = byTag(xml(await z.text('xl/sharedStrings.xml')), 'si').map(si => byTag(si, 't').map(t => t.textContent).join(''));
+  let sheets = [];
+  try {
+    const wb = xml(await z.text('xl/workbook.xml')), rels = xml(await z.text('xl/_rels/workbook.xml.rels'));
+    const target = Object.fromEntries(byTag(rels, 'Relationship').map(r => [r.getAttribute('Id'), r.getAttribute('Target')]));
+    for (const s of byTag(wb, 'sheet')) {
+      const rid = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let t = (target[rid] || '').replace(/^\/+/, ''); if (!t.startsWith('xl/')) t = 'xl/' + t;
+      if (z.has(t)) sheets.push({name:s.getAttribute('name'), path:t});
+    }
+  } catch (e) { sheets = []; }
+  if (!sheets.length) sheets = z.names.filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort().map(p => ({name:p.split('/').pop(), path:p}));
+  if (!sheets.length) throw new Error('No worksheet was found in the .xlsx file.');
+  const out = [];
+  for (const s of sheets) out.push({name:s.name, rows:readSheet(xml(await z.text(s.path)), shared)});
+  return out;
+}
+
+/* ---------- Formatting ---------- */
+let CUR = '$';
+const fmtMoney = (v, d = 0) => isFinite(v) ? (v < 0 ? '-' : '') + CUR + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits:d, maximumFractionDigits:d}) : '—';
+const fmtBig = v => isFinite(v) && Math.abs(v) >= 1e9 ? (v < 0 ? '-' : '') + CUR + (Math.abs(v)/1e9).toFixed(2) + 'B' : isFinite(v) && Math.abs(v) >= 1e8 ? (v < 0 ? '-' : '') + CUR + (Math.abs(v)/1e6).toFixed(1) + 'M' : fmtMoney(v);
+const fmtAcct = v => !isFinite(v) ? '—' : v < 0 ? '(' + fmtMoney(-v) + ')' : fmtMoney(v);
+const fmtInt = v => isFinite(v) ? Math.round(v).toLocaleString('en-US') : '—';
+const fmtPct = (v, d = 1) => isFinite(v) ? v.toFixed(d) + '%' : '—';
+function fmtCompact(v){
+  if (!isFinite(v)) return '—';
+  const a = Math.abs(v), s = v < 0 ? '-' : '';
+  if (a >= 1e9) return s + CUR + (a/1e9).toFixed(a >= 1e10 ? 0 : 1) + 'B';
+  if (a >= 1e6) return s + CUR + (a/1e6).toFixed(a >= 1e7 ? 1 : 2) + 'M';
+  if (a >= 1e3) return s + CUR + (a/1e3).toFixed(a >= 1e5 ? 0 : 1) + 'K';
+  return s + CUR + a.toFixed(0);
+}
+const signed = (v, f) => (v > 0 ? '+' : v < 0 ? '−' : '±') + f(Math.abs(v));
+
+/* ---------- State ---------- */
+let ORIG = null, SRC = null, D = null, DATA = [], ORDER = 'desc', ACTIVE = 'overview', PENDING = null;
+const G = () => D.gran;
+const CH = () => ({month:'MoM', quarter:'QoQ', year:'YoY'})[G()];
+const ADJ = () => ({month:'monthly', quarter:'quarterly', year:'annual'})[G()];
+const UNIT = () => ({month:'month', quarter:'quarter', year:'year'})[G()];
+const plabel = r => G() === 'year' ? String(r.y) : G() === 'quarter' ? `Q${Math.ceil(r.m/3)} ${r.y}` : `${MON[r.m-1]} ${r.y}`;
+const pshort = r => G() === 'year' ? String(r.y) : G() === 'quarter' ? `Q${Math.ceil(r.m/3)} '${String(r.y).slice(2)}` : `${MON[r.m-1]} '${String(r.y).slice(2)}`;
+const margin = r => r.rev ? r.np / r.rev * 100 : NaN;
+const firstF = k => DATA.find(r => isFinite(r[k]));
+const lastF = k => { for (let i = DATA.length - 1; i >= 0; i--) if (isFinite(DATA[i][k])) return DATA[i]; return null; };
+
+/* ---------- SVG chart ---------- */
+function niceTicks(min, max, count = 4){
+  if (min === max) { const pad = Math.abs(min) * .1 || 1; min -= pad; max += pad; }
+  const raw = (max - min) / count, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1,2,2.5,5,10].map(x => x * mag).find(s => raw <= s);
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(10));
+  return ticks;
+}
+const S = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+function drawChart(host, recs, values, o){
+  host.innerHTML = '';
+  const fv = values.filter(isFinite); if (!fv.length) return;
+  const W = host.clientWidth || 600, H = o.height || 240, narrow = W < 420;
+  const pad = {l:narrow ? 46 : 58, r:12, t:12, b:26};
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, n = values.length;
+  let lo = Math.min(...fv), hi = Math.max(...fv);
+  if (o.zero) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+  else { const p = (hi - lo) * .12 || Math.abs(hi) * .05 || 1; lo -= p; hi += p; }
+  const ticks = niceTicks(lo, hi, narrow ? 3 : 4), y0 = ticks[0], y1 = ticks[ticks.length - 1], step = iw / n;
+  const x = i => o.type === 'bar' ? pad.l + step * (i + .5) : pad.l + (n === 1 ? iw / 2 : iw * i / (n - 1));
+  const y = v => pad.t + ih - (v - y0) / (y1 - y0) * ih;
+  const svg = S('svg', {viewBox:`0 0 ${W} ${H}`, height:H});
+  const gid = 'g' + Math.random().toString(36).slice(2, 8), defs = S('defs', {}), lg = S('linearGradient', {id:gid, x1:0, y1:0, x2:0, y2:1});
+  lg.append(S('stop', {offset:'0%', 'stop-color':o.color, 'stop-opacity':.28}), S('stop', {offset:'100%', 'stop-color':o.color, 'stop-opacity':0}));
+  defs.append(lg); svg.append(defs);
+  const ax = S('g', {class:'axis'});
+  for (const t of ticks) {
+    ax.append(S('line', {x1:pad.l, x2:W - pad.r, y1:y(t), y2:y(t), stroke:t === 0 && y0 < 0 ? '#3a5a47' : 'var(--grid)', 'stroke-width':1}));
+    const tx = S('text', {x:pad.l - 10, y:y(t) + 3.5, 'text-anchor':'end'}); tx.textContent = o.axisFmt(t); ax.append(tx);
+  }
+  const showAll = n <= (narrow ? 6 : 13), every = Math.ceil(n / (narrow ? 4 : 8));
+  let lastX = -1e9;
+  recs.forEach((r, i) => {
+    const want = showAll || (G() === 'year' ? i % every === 0 : (r.m === 1 || i === 0));
+    if (!want) return;
+    const xx = x(i); if (xx - lastX < (narrow ? 40 : 46)) return; lastX = xx;
+    const tx = S('text', {x:xx, y:H - 6, 'text-anchor':i === 0 && o.type !== 'bar' ? 'start' : 'middle'});
+    tx.textContent = showAll || G() === 'year' ? pshort(r) : (r.m === 1 ? String(r.y) : pshort(r));
+    ax.append(tx);
+  });
+  svg.append(ax);
+  if (o.type === 'bar') {
+    const bw = Math.max(1.5, step * .62), base = y(Math.max(y0, Math.min(0, y1)));
+    values.forEach((v, i) => {
+      if (!isFinite(v)) return;
+      const yy = y(v), col = o.signColor && v < 0 ? 'var(--neg)' : o.color;
+      svg.append(S('rect', {x:x(i) - bw / 2, y:Math.min(yy, base), width:bw, height:Math.max(1, Math.abs(base - yy)), rx:Math.min(2, bw / 3), fill:col, opacity:.82}));
+    });
+  } else {
+    let d = '', pen = false, lastI = -1;
+    values.forEach((v, i) => { if (!isFinite(v)) { pen = false; return; } d += (pen ? ' L' : ' M') + x(i).toFixed(1) + ',' + y(v).toFixed(1); pen = true; lastI = i; });
+    if (o.type === 'area' && fv.length === n && n > 1) {
+      const base = y(Math.max(y0, 0));
+      svg.append(S('path', {d:`M${x(0)},${base} L${d.trim().slice(1).replace(/ L/g, ' L')} L${x(n-1)},${base} Z`, fill:`url(#${gid})`}));
+    }
+    svg.append(S('path', {d:d.trim(), fill:'none', stroke:o.color, 'stroke-width':2, 'stroke-linejoin':'round', 'stroke-linecap':'round'}));
+    if (lastI >= 0) svg.append(S('circle', {cx:x(lastI), cy:y(values[lastI]), r:3.5, fill:o.color, stroke:'var(--card)', 'stroke-width':2}));
+  }
+  const guide = S('line', {y1:pad.t, y2:pad.t + ih, stroke:'var(--gold)', 'stroke-width':1, 'stroke-dasharray':'3 3', opacity:0});
+  const dot = S('circle', {r:4.5, fill:o.color, stroke:'#0a130e', 'stroke-width':2, opacity:0});
+  const hit = S('rect', {x:pad.l, y:pad.t, width:iw, height:ih, fill:'transparent'});
+  svg.append(guide, dot, hit); host.append(svg);
+  const tip = document.createElement('div'); tip.className = 'tip'; host.append(tip);
+  hit.addEventListener('mousemove', ev => {
+    const rect = svg.getBoundingClientRect(), mx = (ev.clientX - rect.left) * (W / rect.width);
+    let i = o.type === 'bar' ? Math.floor((mx - pad.l) / step) : Math.round((mx - pad.l) / iw * (n - 1));
+    i = Math.max(0, Math.min(n - 1, i));
+    const v = values[i], xx = x(i), yy = isFinite(v) ? y(v) : pad.t + ih / 2;
+    guide.setAttribute('x1', xx); guide.setAttribute('x2', xx); guide.setAttribute('opacity', .6);
+    dot.setAttribute('cx', xx); dot.setAttribute('cy', yy); dot.setAttribute('opacity', isFinite(v) ? 1 : 0);
+    tip.innerHTML = `<div class="t">${plabel(recs[i])}</div><div class="v">${isFinite(v) ? o.tipFmt(v) : 'Not reported'}</div>`;
+    tip.style.opacity = 1;
+    const px = xx * rect.width / W, tw = tip.offsetWidth;
+    tip.style.left = Math.min(Math.max(px - tw / 2, 0), rect.width - tw) + 'px';
+    tip.style.top = Math.max(0, yy * rect.height / H - tip.offsetHeight - 14) + 'px';
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.opacity = 0; guide.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); });
+}
+function sparkline(values, color){
+  const v = values.filter(isFinite); if (v.length < 2) return '';
+  const w = 92, h = 30, n = v.length, lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
+  const pts = v.map((x, i) => `${(i / (n - 1) * w).toFixed(1)},${(h - 3 - (x - lo) / r * (h - 6)).toFixed(1)}`);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}"><path d="M${pts.join(' L')}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>`;
+}
+
+/* ---------- Rendering ---------- */
+function renderKPIs(){
+  const L = DATA[DATA.length - 1], P = DATA[DATA.length - 2], last12 = DATA.slice(-12);
+  const pct = (a, b) => isFinite(a) && isFinite(b) && b ? (a - b) / Math.abs(b) * 100 : NaN;
+  const cards = [
+    {label:'Revenue', ok:true, v:L.rev, show:fmtBig(L.rev), spark:last12.map(r => r.rev), up:true,
+     diff:P ? L.rev - P.rev : NaN, txt:P ? signed(pct(L.rev, P.rev), x => x.toFixed(1) + '%') : '',
+     sub:P && isFinite(P.rev) ? `${signed(L.rev - P.rev, fmtBig)} vs ${plabel(P)}` : 'No prior period'},
+    {label:'Net Profit Margin', ok:D.has.np, v:margin(L), show:fmtPct(margin(L)), spark:last12.map(margin), up:true,
+     diff:P ? margin(L) - margin(P) : NaN, txt:P ? signed(margin(L) - margin(P), x => x.toFixed(1) + ' pts') : '',
+     sub:P && isFinite(margin(P)) ? `${fmtPct(margin(P))} in ${plabel(P)}` : 'No prior period', miss:'No Net Profit column in this file'},
+    {label:'Active Customers', ok:D.has.act, v:L.act, show:fmtInt(L.act), spark:last12.map(r => r.act), up:true,
+     diff:P ? L.act - P.act : NaN, txt:P ? signed(pct(L.act, P.act), x => x.toFixed(1) + '%') : '',
+     sub:P && isFinite(P.act) ? `${signed(L.act - P.act, fmtInt)} customers vs ${plabel(P)}` : 'No prior period', miss:'No customer count column in this file'},
+    {label:'Churn Rate', ok:D.has.churn, v:L.churn, show:fmtPct(L.churn, 2), spark:last12.map(r => r.churn), up:false,
+     diff:P ? L.churn - P.churn : NaN, txt:P ? signed(L.churn - P.churn, x => x.toFixed(2) + ' pts') : '',
+     sub:P && isFinite(P.churn) ? `${fmtPct(P.churn, 2)} in ${plabel(P)} · lower is better` : 'Lower is better', miss:'No churn column in this file'},
+  ];
+  $('kpis').innerHTML = cards.map(c => {
+    if (!c.ok) return `<div class="kpi na"><div class="kpi-label">${c.label}</div><div class="kpi-value">—</div><div class="kpi-foot"><button class="link" data-map>Match a column</button></div><div class="kpi-sub">${c.miss}</div></div>`;
+    if (!isFinite(c.v)) return `<div class="kpi na"><div class="kpi-label">${c.label}</div><div class="kpi-value">—</div><div class="kpi-sub">Not reported for ${plabel(L)}</div></div>`;
+    let chip = `<span class="delta flat">n/a ${CH()}</span>`, col = 'var(--muted)';
+    if (isFinite(c.diff)) {
+      const good = c.diff === 0 ? null : (c.diff > 0) === c.up;
+      col = good === null ? 'var(--muted)' : good ? 'var(--pos)' : 'var(--neg)';
+      chip = `<span class="delta ${good === null ? 'flat' : good ? 'pos' : 'neg'}"><span class="arr">${c.diff > 0 ? '▲' : c.diff < 0 ? '▼' : '■'}</span>${c.txt} ${CH()}</span>`;
+    }
+    return `<div class="kpi"><div class="kpi-label">${c.label}</div><div class="kpi-value">${c.show}</div><div class="kpi-foot">${chip}${sparkline(c.spark, col)}</div><div class="kpi-sub">${c.sub}</div></div>`;
+  }).join('');
+}
+function emptyCard(id, title, what){
+  $(id).innerHTML = `<div class="card-head"><div><div class="card-title">${title}</div><div class="card-big" style="color:var(--dim)">—</div></div></div><div class="empty"><div>No ${what} column was found in this file.<br><button class="link" data-map>Match a column</button></div></div>`;
+}
+function card(id, title, key, fmt, meta){
+  const L = DATA[DATA.length - 1];
+  $(id).innerHTML = `<div class="card-head"><div><div class="card-title">${title}</div><div class="card-big">${fmt(L[key])}</div></div><div class="card-meta">${meta}</div></div><div class="chart"></div>`;
+  return $(id).querySelector('.chart');
+}
+function sinceMeta(key, fmt, lowerBetter){
+  const a = firstF(key), b = lastF(key); if (!a || !b) return '';
+  const ch = a[key] ? (b[key] - a[key]) / Math.abs(a[key]) * 100 : NaN, ptsMode = key === 'churn';
+  const absMode = !ptsMode && a[key] <= 0;  // % change from a zero/negative base is meaningless
+  const delta = ptsMode || absMode ? b[key] - a[key] : ch;
+  const good = lowerBetter ? delta <= 0 : delta >= 0;
+  const txt = !isFinite(delta) ? '' : ptsMode ? signed(delta, v => v.toFixed(2) + ' pts') : absMode ? signed(delta, fmt) : signed(delta, v => v.toFixed(1) + '%');
+  return `Since ${plabel(a)}<br><span class="v">${fmt(a[key])} → ${fmt(b[key])}</span><br><span style="color:${good ? 'var(--pos)' : 'var(--neg)'}">${txt}${lowerBetter ? ' · lower is better' : ''}</span>`;
+}
+function renderOverview(){
+  let c = card('c-rev', `Revenue · ${ADJ()}`, 'rev', fmtBig, sinceMeta('rev', fmtCompact));
+  drawChart(c, DATA, DATA.map(r => r.rev), {type:'area', zero:true, color:'#c9a85c', height:280, axisFmt:fmtCompact, tipFmt:v => fmtMoney(v)});
+  if (D.has.arr) {
+    c = card('c-arr', D.arrDerived ? 'ARR · MRR × 12' : 'ARR', 'arr', fmtBig, sinceMeta('arr', fmtCompact));
+    drawChart(c, DATA, DATA.map(r => r.arr), {type:'area', zero:true, color:'#86c39a', height:230, axisFmt:fmtCompact, tipFmt:v => fmtMoney(v)});
+  } else emptyCard('c-arr', 'ARR', 'ARR or MRR');
+  if (D.has.np) {
+    c = card('c-np', `Net Profit · ${ADJ()}`, 'np', v => v < 0 ? '(' + fmtBig(-v) + ')' : fmtBig(v), sinceMeta('np', fmtCompact));
+    drawChart(c, DATA, DATA.map(r => r.np), {type:'bar', zero:true, signColor:true, color:'#86c39a', height:230, axisFmt:fmtCompact, tipFmt:fmtAcct});
+  } else emptyCard('c-np', 'Net Profit', 'Net Profit');
+}
+function renderCustomers(){
+  let c;
+  if (D.has.act) { c = card('c-act', 'Active Customers', 'act', fmtInt, sinceMeta('act', fmtInt));
+    drawChart(c, DATA, DATA.map(r => r.act), {type:'area', color:'#86c39a', height:220, axisFmt:fmtInt, tipFmt:fmtInt}); }
+  else emptyCard('c-act', 'Active Customers', 'active customer');
+  if (D.has.newc) {
+    const f = firstF('newc'), l = lastF('newc'), tot = DATA.reduce((s, r) => s + (isFinite(r.newc) ? r.newc : 0), 0);
+    c = card('c-new', `New Customers · ${ADJ()}`, 'newc', fmtInt, `Total ${plabel(f)} – ${plabel(l)}<br><span class="v">${fmtInt(tot)} new customers</span>`);
+    drawChart(c, DATA, DATA.map(r => r.newc), {type:'bar', zero:true, color:'#c9a85c', height:220, axisFmt:fmtInt, tipFmt:fmtInt});
+  } else emptyCard('c-new', 'New Customers', 'new customer');
+  if (D.has.cac) { c = card('c-cac', 'CAC', 'cac', v => fmtMoney(v, 2), sinceMeta('cac', v => fmtMoney(v, 2), true));
+    drawChart(c, DATA, DATA.map(r => r.cac), {type:'line', color:'#d8c08a', height:220, axisFmt:v => fmtCompact(v), tipFmt:v => fmtMoney(v, 2)}); }
+  else emptyCard('c-cac', 'CAC', 'CAC');
+  if (D.has.churn) { c = card('c-churn', 'Churn Rate', 'churn', v => fmtPct(v, 2), sinceMeta('churn', v => fmtPct(v, 2), true));
+    drawChart(c, DATA, DATA.map(r => r.churn), {type:'line', color:'#c47a5a', height:220, axisFmt:v => v.toFixed(1) + '%', tipFmt:v => fmtPct(v, 2)}); }
+  else emptyCard('c-churn', 'Churn Rate', 'churn');
+}
+function renderPnL(){
+  const cols = [['rev','Revenue'],['cogs','COGS'],['opex','Operating Expenses'],['np','Net Profit']].filter(([k]) => k === 'rev' || D.has[k]);
+  const showM = D.has.np;
+  const DIV = Math.max(...DATA.map(r => Math.abs(r.rev)).filter(isFinite)) >= 1e9 ? 1e6 : 1, SUF = DIV > 1 ? ` (${CUR.trim()}M)` : '';
+  const unitName = UNIT()[0].toUpperCase() + UNIT().slice(1);
+  $('pnlTitle').textContent = `Profit & Loss, ${UNIT()} by ${UNIT()}`;
+  const maxM = Math.max(...DATA.map(r => Math.abs(margin(r))).filter(isFinite), 1);
+  const mcell = m => !isFinite(m) ? '<td>—</td>' : `<td><span class="mbar"><span class="${m < 0 ? 'neg' : ''}">${fmtPct(m)}</span><i class="${m < 0 ? 'neg' : ''}" style="width:${Math.max(2, Math.abs(m) / maxM * 56).toFixed(0)}px"></i></span></td>`;
+  const money = (v, cls = '', partial = '') => `<td class="${cls}${v < 0 ? ' neg' : ''}"${partial ? ` title="${partial}"` : ''}>${fmtAcct(v / DIV)}${partial ? '<sup>*</sup>' : ''}</td>`;
+  const rowHtml = r => `<tr class="m"><td class="mo">${plabel(r)}</td>${cols.map(([k]) => money(r[k], k === 'np' ? 'np' : '')).join('')}${showM ? mcell(margin(r)) : ''}</tr>`;
+  let html = `<thead><tr><th>${unitName}</th>${cols.map(c => `<th>${c[1]}${SUF}</th>`).join('')}${showM ? '<th>Net Margin %</th>' : ''}</tr></thead><tbody>`;
+  if (G() === 'year') {
+    const rows = ORDER === 'desc' ? DATA.slice().reverse() : DATA;
+    html += rows.map(rowHtml).join('');
+  } else {
+    const years = [...new Set(DATA.map(r => r.y))]; if (ORDER === 'desc') years.reverse();
+    const full = G() === 'quarter' ? 4 : 12;
+    for (const y of years) {
+      let rows = DATA.filter(r => r.y === y);
+      const tot = {}, part = {};
+      for (const [k] of cols) { const f = rows.filter(r => isFinite(r[k])); tot[k] = f.length ? f.reduce((s, r) => s + r[k], 0) : NaN; part[k] = f.length && f.length < rows.length ? `Sum of ${f.length} of ${rows.length} ${UNIT()}s with values` : ''; }
+      const span = rows.length === full ? 'Full year' : `${rows.length} ${UNIT()}${rows.length > 1 ? 's' : ''} (${pshort(rows[0])} – ${pshort(rows[rows.length - 1])})`;
+      html += `<tr class="yr"><td>${y} <span style="font-family:var(--sans);font-size:11px;color:var(--muted)">· ${span}</span></td>${cols.map(([k]) => money(tot[k], '', part[k])).join('')}${showM ? mcell(tot.rev && isFinite(tot.np) ? tot.np / tot.rev * 100 : NaN) : ''}</tr>`;
+      if (ORDER === 'desc') rows = rows.slice().reverse();
+      html += rows.map(rowHtml).join('');
+    }
+  }
+  $('pnl').innerHTML = html + '</tbody>';
+}
+function renderActive(){ if (ACTIVE === 'overview') renderOverview(); else if (ACTIVE === 'customers') renderCustomers(); else renderPnL(); }
+function renderAll(){
+  const F = DATA[0], L = DATA[DATA.length - 1], n = DATA.length, co = SRC.company || 'Company';
+  $('company').textContent = co;
+  $('brandName').textContent = co; $('brandName').title = co;
+  $('brandMark').textContent = (co.replace(/^the\s+/i, '').match(/[A-Za-z0-9]/) || ['C'])[0].toUpperCase();
+  document.title = `${co} · CFO Dashboard`;
+  $('period').innerHTML = `Latest ${UNIT()} <b>${plabel(L)}</b><br>${plabel(F)} – ${plabel(L)} · ${n} ${UNIT()}${n > 1 ? 's' : ''}`;
+  $('srcName').textContent = SRC.name + (SRC.sheet ? ` · ${SRC.sheet}` : '');
+  $('srcMeta').textContent = `${n} ${UNIT()}s · ${pshort(F)} – ${pshort(L)}`;
+  $('resetBtn').style.display = SRC.isOriginal ? 'none' : 'block';
+  $('ovNote').textContent = $('cuNote').textContent = `Full history · ${plabel(F)} – ${plabel(L)}`;
+  const defs = ['Net Profit Margin = Net Profit ÷ Revenue.', `${CH()} changes compare ${plabel(L)} with the ${UNIT()} before it.`];
+  if (G() !== 'year') defs.push('Year rows in the P&L add up the periods shown for that calendar year.');
+  $('foot').innerHTML = `All figures come straight from <b style="color:var(--muted)">${esc(SRC.name)}</b>. ${esc([...defs, ...D.notes].join(' '))} Green means a favorable move and rust an unfavorable one, so a fall in churn or CAC shows green.${SRC.isOriginal && SOURCE_NOTE ? '<br>' + esc(SOURCE_NOTE) : ''}`;
+  renderKPIs(); renderActive();
+}
+
+/* ---------- Loading, saving, matching ---------- */
+const cleanName = n => n.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+function apply(src){
+  const b = build(src);
+  SRC = src; D = b; DATA = b.recs; CUR = src.opts.cur;
+  renderAll();
+  if (src.isOriginal) lsDel(LS_UPLOAD);
+  else if (!lsSet(LS_UPLOAD, JSON.stringify({name:src.name, sheet:src.sheet, company:src.company, L:{header:src.L.header, data:src.L.data, title:src.L.title, unitsHint:src.L.unitsHint, orient:src.L.orient}, map:src.map, opts:src.opts}))) lsDel(LS_UPLOAD);
+  return b;
+}
+function makeSource(L, name, sheet, isOriginal){
+  const fromTitle = L.title ? L.title.split(/\s[-–—|:]\s/)[0].trim() : '';
+  const co = isOriginal ? (lsGet(LS_ORIG_CO) || fromTitle || cleanName(name)) : fromTitle || cleanName(name);
+  return {L, name, sheet, isOriginal, company:co, map:{...L.map}, opts:autoOpts(L)};
+}
+function summary(b){
+  const found = ['rev','cogs','opex','np','arr','act','newc','churn','cac'].filter(k => b.has[k]).map(k => k === 'arr' && b.arrDerived ? 'ARR (from MRR)' : M[k].label);
+  const miss = ['cogs','opex','np','arr','act','newc','churn','cac'].filter(k => !b.has[k]).map(k => M[k].label);
+  return `Found: ${found.join(', ')}.` + (miss.length ? ` Not in this file: ${miss.join(', ')}. Those panels say so.` : '');
+}
+function showAlert(msg, kind, withMap){
+  const a = $('alert'); a.className = 'alert ' + kind; a.textContent = msg;
+  if (withMap) { const b = document.createElement('button'); b.className = 'link'; b.textContent = 'Review column matching'; b.dataset.map = ''; a.append(b); }
+  clearTimeout(showAlert.t);
+  if (kind === 'ok') showAlert.t = setTimeout(() => { a.className = 'alert'; }, 12000);
+}
+async function handleFile(file){
+  if (!file) return;
+  try {
+    const name = file.name, ext = name.split('.').pop().toLowerCase();
+    let sheets;
+    if (ext === 'csv' || ext === 'txt' || ext === 'tsv') sheets = [{name:'', rows:parseCSV(await file.text())}];
+    else if (ext === 'xlsx' || ext === 'xlsm') sheets = await parseXLSX(await file.arrayBuffer());
+    else if (ext === 'xls') throw new Error('Older .xls files cannot be read. Save it as .xlsx or .csv and upload again.');
+    else throw new Error('Please upload a .csv or .xlsx file.');
+    let best = null;
+    for (const s of sheets) { if (s.rows.length < 2) continue; const L = layoutFromRows(s.rows); if (!best || L.score > best.L.score) best = {L, sheet:s.name}; }
+    if (!best) throw new Error('The file is empty.');
+    const src = makeSource(best.L, name, sheets.length > 1 ? best.sheet : '', false);
+    try {
+      const b = apply(src);
+      showAlert(`Loaded ${name}${src.sheet ? ` (sheet “${src.sheet}”)` : ''}: ${DATA.length} ${UNIT()}s, ${plabel(DATA[0])} – ${plabel(DATA[DATA.length - 1])}. ${summary(b)}`, 'ok', true);
+    } catch (e) {
+      if (SRC) renderAll();
+      openMap(src, e.message);
+    }
+  } catch (e) {
+    showAlert(`Could not read “${file.name}”: ${e.message} The dashboard still shows the previous data.`, 'err');
+  }
+}
+function openMap(src, err){
+  PENDING = {...src, map:{...src.map}, opts:{...src.opts}};
+  const L = PENDING.L;
+  $('mapSub').textContent = `${src.name}${src.sheet ? ` · sheet “${src.sheet}”` : ''} · ${L.data.length} data rows · ${L.orient === 'cols' ? 'periods run across the columns' : 'periods run down the rows'}. Check each match and change any that are wrong.`;
+  const opts = `<option value="-1">— Not in this file —</option>` + L.header.map((h, i) => `<option value="${i}">${esc(h || `Column ${i + 1}`)}</option>`).join('');
+  const sample = i => { if (i < 0) return ''; const v = L.data.map(r => r[i]).find(c => !isBlank(c)); return v === undefined ? '' : String(v); };
+  $('mapGrid').innerHTML = `<div class="map-row hd"><div>Dashboard metric</div><div>Column in your file</div><div>First value</div></div>` + DISPLAY.map(k => `<div class="map-row"><div>${M[k].label}${M[k].req ? '<span class="req">required</span>' : ''}</div><div><select data-k="${k}" aria-label="${esc(M[k].label)}">${opts}</select></div><div class="smp" id="smp-${k}">${esc(sample(PENDING.map[k]))}</div></div>`).join('');
+  $('mapGrid').querySelectorAll('select').forEach(s => {
+    s.value = String(PENDING.map[s.dataset.k]);
+    s.addEventListener('change', () => { PENDING.map[s.dataset.k] = +s.value; $('smp-' + s.dataset.k).textContent = sample(+s.value); });
+  });
+  $('optCur').innerHTML = CURRENCIES.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  $('optCur').value = PENDING.opts.cur; $('optScale').value = String(PENDING.opts.scale); $('optChurn').checked = !!PENDING.opts.churnFrac;
+  $('mapErr').textContent = err || '';
+  $('mapModal').hidden = false;
+  $('mapGrid').querySelector('select').focus();
+}
+function closeMap(){ $('mapModal').hidden = true; PENDING = null; }
+$('mapApply').addEventListener('click', () => {
+  if (!PENDING) return;
+  const used = {}; for (const k of KEYS) { const c = PENDING.map[k]; if (c >= 0) { if (used[c]) { $('mapErr').textContent = `“${PENDING.L.header[c]}” is chosen for both ${M[used[c]].label} and ${M[k].label}.`; return; } used[c] = k; } }
+  PENDING.opts.cur = $('optCur').value; PENDING.opts.scale = +$('optScale').value; PENDING.opts.churnFrac = $('optChurn').checked;
+  try {
+    const src = PENDING, b = apply(src); closeMap();
+    showAlert(`Updated column matching for ${src.name}. ${summary(b)}`, 'ok');
+  } catch (e) { $('mapErr').textContent = e.message; }
+});
+$('mapCancel').addEventListener('click', closeMap);
+$('mapModal').addEventListener('click', e => { if (e.target === $('mapModal')) closeMap(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mapModal').hidden) closeMap(); });
+document.addEventListener('click', e => { if (e.target.closest('[data-map]') && SRC) openMap(SRC); });
+$('mapBtn').addEventListener('click', () => openMap(SRC));
+
+/* Company name: editable, remembered in this browser */
+const co = $('company');
+co.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); co.blur(); } });
+co.addEventListener('blur', () => {
+  const v = co.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
+  SRC.company = v || (SRC.isOriginal ? ((SRC.L.title || '').split(/\s[-–—|:]\s/)[0].trim() || cleanName(SRC.name)) : SRC.company);
+  if (SRC.isOriginal) { v ? lsSet(LS_ORIG_CO, SRC.company) : lsDel(LS_ORIG_CO); renderAll(); }
+  else apply(SRC);
+});
+
+/* ---------- Navigation & wiring ---------- */
+const TITLES = {overview:'Overview', pnl:'Profit & Loss', customers:'Customers'};
+function go(sec){
+  ACTIVE = sec;
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('active', a.dataset.sec === sec));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'sec-' + sec));
+  $('pageTitle').textContent = TITLES[sec];
+  renderActive();
+  if (location.hash !== '#' + sec) history.replaceState(null, '', '#' + sec);
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('.nav a').forEach(a => a.addEventListener('click', () => go(a.dataset.sec)));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (TITLES[h] && h !== ACTIVE) go(h); });
+document.querySelectorAll('.chip[data-order]').forEach(b => b.addEventListener('click', () => {
+  ORDER = b.dataset.order; document.querySelectorAll('.chip[data-order]').forEach(x => x.classList.toggle('on', x === b)); renderPnL();
+}));
+$('uploadBtn').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+$('resetBtn').addEventListener('click', () => { apply(ORIG); showAlert('Restored the original dataset.', 'ok'); });
+const dz = $('dropzone');
+['dragenter','dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); dz.classList.add('drag'); }));
+['dragleave','drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || !e.relatedTarget) dz.classList.remove('drag'); }));
+document.addEventListener('drop', e => handleFile(e.dataTransfer.files[0]));
+let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (ACTIVE !== 'pnl') renderActive(); }, 120); });
+
+/* ---------- Start: original data, or this browser's last upload ---------- */
+ORIG = makeSource(layoutFromRows(ORIGINAL_ROWS), ORIGINAL_NAME, '', true);
+let restored = false;
+const saved = lsGet(LS_UPLOAD);
+if (saved) {
+  try {
+    const s = JSON.parse(saved);
+    apply({L:s.L, name:s.name, sheet:s.sheet, company:s.company, isOriginal:false, map:s.map, opts:s.opts});
+    restored = true;
+    showAlert(`Showing your last upload, ${s.name}, which is saved in this browser only. Use “Restore original data” to go back.`, 'ok');
+  } catch (e) { lsDel(LS_UPLOAD); }
+}
+if (!restored) apply(ORIG);
+const startSec = location.hash.slice(1);
+if (TITLES[startSec]) go(startSec);
+}
+</script>
+</body>
+</html>
