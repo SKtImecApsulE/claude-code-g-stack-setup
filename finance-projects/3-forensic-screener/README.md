@@ -1,48 +1,77 @@
-# Forensic Red-Flag Screener
+# Forensic Red-Flag Screener: Zetwerk Manufacturing Businesses Ltd
 
-*Educational project only. Its language is "red flag", "needs verification" and "inconsistent with"; it never states that a company committed fraud. It gives no buy/sell/hold view.*
+*Educational project only. The language is "red flag", "needs verification" and "inconsistent with". Nothing here says the company did anything wrong. No buy/sell/hold view.*
 
-## Status: engine built, company data not yet loaded
+## Company and data
 
-The planned case is the guide's own back-test: **Satyam Computer Services, FY2003–FY2008** (6 years, consolidated), to be compared with Infosys and Wipro.
-- BSE's annual-report archive can only be reached through its API, which this environment can't use.
-- The other official copy is the companies' Form 20-F filings with the US SEC. Satyam, Infosys and Wipro were all US-listed and reported consolidated US GAAP figures, so using them throughout avoids any GAAP mixing.
-- Access to SEC EDGAR was blocked in this session. SEC's fair-access policy asks automated clients for a real contact in the User-Agent, and that needs your approval.
+- **Company:** Zetwerk Manufacturing Businesses Ltd, listed 23 Oct 2026.
+- **Basis:** **consolidated restated** figures throughout (Ind AS), in ₹ million.
+- **Source:** the final Prospectus filed with SEBI (Oct 2026), Restated Consolidated Financial Information:
+  - balance sheet: PDF p.438
+  - P&L: p.439
+  - cash flow: p.442
+  - related-party summary: pp.93–97
+  - auditor changes: p.119
+  - emphasis of matter: pp.38–40
+  - CFO changes: p.504
+- **Cross-check:** the FY2024–26 balance sheet was checked against the UDRHP (Aug 2026).
+- **Page references:** every input cell carries its page on the `Inputs` sheet.
 
-No figures have been made up. The model and the report are ready to run as soon as the inputs are filled from the filings.
+**Why Zetwerk.**
+- **Company sites blocked:** company investor sites, BSE's archive and the RBI blocked this cloud environment, so SEBI offer documents were the only reachable official source.
+- **Not Infosys:** Infosys listed in 1993 and has no SEBI offer document.
+- **Why Zetwerk:** it was picked from the IPO sample because it is a manufacturing business with heavy receivables.
+
+**Coverage gap.** Only **three fiscal years (FY2024–FY2026)** are public, against the six the prompt asks for. That means:
+- M-Score and accruals cover FY2025–26.
+- 3-year cash conversion covers FY2026 only.
+
+## Result: Forensic Risk Score 41 / 100 (85% of the weight computable)
+
+| Check | FY2024 | FY2025 | FY2026 | Status |
+|---|---|---|---|---|
+| Beneish M-Score | – | −2.55 | −2.55 | GREEN (below −2.22) |
+| Accruals (NP − CFO) / average TA | – | 0.2% | −7.8% | GREEN |
+| 3-yr cash conversion (CFO / EBITDA) | – | – | **−213%** | **RED**: CFO negative every year while operating EBITDA was positive |
+| Receivables growth − revenue growth | – | −6pp | −20pp | GREEN; receivable days fell from 73 to 59 |
+| Implied yield on cash | – | 8.1% | 6.2% | not scored: official FD rate NOT FOUND |
+| Governance items | 2 | 2 | 1 | **RED** |
+
+**Governance items by year:**
+- **FY2024:** the previous auditor resigned (casual vacancy filled 20 Oct 2023), and a CFO was appointed.
+- **FY2025:** emphasis of matter on a ₹815.65 mn Bangladesh receivable, and a CFO change.
+- **FY2026:** emphasis of matter on ₹886.06 mn of receivables.
+- **Related-party sales** were 1.6–4.9% of revenue, below the 10% threshold.
+
+These are red flags that need verification, not findings of wrongdoing. The "What to verify next" page lists the follow-ups.
 
 ## Files
 
-| File | What it does |
+| File | What it is |
 |---|---|
-| `build_forensic_model.py` | Builds `Forensic_Screener_<company>.xlsx` from an inputs JSON (each value carries its report and page) |
-| `make_report.py` | Turns the recalculated workbook into the 4-page **Forensic Risk Report** PDF |
+| `Forensic_Risk_Report_Zetwerk.pdf` | The 4-page report: score summary; green/amber/red table of checks by year with the 8 M-Score variables; charts (M-Score trend, CFO vs net profit, interest-on-cash); "What to verify next" plus method and limits |
+| `Forensic_Screener_Zetwerk.xlsx` | Inputs (with page references), Checks, Score and Sources, all as live formulas |
+| `zetwerk_inputs.json`, `zetwerk_report_notes.json` | The extracted figures and the report notes |
+| `build_forensic_model.py`, `make_report.py` | Reusable engine for any company |
 
-## Model (all live formulas)
+## Limits
 
-| Check | Formula | Study threshold |
-|---|---|---|
-| Beneish M-Score | −4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI − 0.172 SGAI + 4.679 TATA − 0.327 LVGI (all 8 variables shown) | RED if > −1.78, AMBER if > −2.22 |
-| Accruals ratio | (net profit − CFO) / average total assets | RED if > 10% |
-| Cash conversion | 3-year rolling CFO / EBITDA | RED if < 50% |
-| Receivables vs revenue | receivables growth − revenue growth, plus receivable days | RED if > 10pp for 2+ years in a row |
-| Interest-on-cash | interest income / average(cash + bank + liquid investments), compared with the bank FD rate | RED if cash is over 20% of assets and the yield is under half the FD rate |
-| Governance | auditor change, qualified opinion or emphasis of matter, RPT % of revenue, promoter pledge %, CFO changes | RED if any present |
+- **Three years only:** there are 3 years of data, not 6.
+- **Scope mismatch:** net profit and CFO include discontinued operations, because the cash-flow statement doesn't split them. EBITDA is continuing operations only.
+- **Proxies:** SG&A = employee benefits + other expenses. COGS = materials + stock-in-trade + change in inventories.
+- **Promoter pledge per year:** NOT FOUND. Only pre-RHP pledges are disclosed: 1.85% of capital by the promoters and 4.80% by the promoter group and others.
+- **Bank FD rate:** NOT FOUND (the RBI website was unreachable), so interest-on-cash is excluded from the score.
 
-**Score (0–100).** The weights are M-Score 20, accruals 15, cash conversion 15, receivables 15, interest-on-cash 15 and governance 20. Points = weight × (RED years + 0.5 × AMBER years) / years checked, rescaled to the weight that could be computed (the coverage is reported).
-
-**Testing.** Tested on synthetic scratch numbers only (not shipped): the formulas match hand calculations and the PDF renders 4 pages.
-
-## Run
+## Run (any company)
 
 ```bash
-python3 build_forensic_model.py inputs.json Forensic_Screener_Satyam.xlsx
+python3 build_forensic_model.py zetwerk_inputs.json Forensic_Screener_Zetwerk.xlsx
 ```
 
 ```bash
-soffice --headless --convert-to xlsx --outdir recalc Forensic_Screener_Satyam.xlsx
+soffice --headless --convert-to xlsx --outdir recalc Forensic_Screener_Zetwerk.xlsx
 ```
 
 ```bash
-python3 make_report.py recalc/Forensic_Screener_Satyam.xlsx Forensic_Risk_Report_Satyam.pdf
+python3 make_report.py recalc/Forensic_Screener_Zetwerk.xlsx Forensic_Risk_Report_Zetwerk.pdf zetwerk_report_notes.json
 ```

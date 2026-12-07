@@ -61,7 +61,7 @@ def build(inp, out):
 
     # ---------- Inputs ----------
     wi = wb.active; wi.title = "Inputs"
-    wi["A1"] = f"{inp['company']} - {inp['basis']} figures throughout (Rs crore unless stated). Educational screen only."
+    wi["A1"] = f"{inp['company']} - {inp['basis']} figures throughout ({inp.get('unit','Rs crore')} unless stated). Educational screen only."
     wi["A1"].font = b
     wi["A2"] = "Every figure carries its report and page. Missing = NOT FOUND (never estimated)."
     head = ["Key", "Line item"] + yrs + [f"{y} source (report, page)" for y in yrs]
@@ -124,7 +124,7 @@ def build(inp, out):
     add("FD", "Prevailing bank FD rate", "input", lambda j: f'=IF(ISNUMBER({I("fdrate",j)}),{I("fdrate",j)}/100,"")', "0.00%", 0)
     add("GOVN", "Governance items present (count of 5)", "flag if any", lambda j: (
         f'=IF(COUNT({I("auditor_change",j)},{I("qualified",j)},{I("rpt_pct",j)},{I("pledge_pct",j)},{I("cfo_changes",j)})=0,"",'
-        f'N({I("auditor_change",j)}>0)+N({I("qualified",j)}>0)+N({I("rpt_pct",j)}>{TH["rpt"]})+N({I("pledge_pct",j)}>{TH["pledge"]})+N({I("cfo_changes",j)}>0))'), "0", 0)
+        f'N(AND(ISNUMBER({I("auditor_change",j)}),N({I("auditor_change",j)})>0))+N(AND(ISNUMBER({I("qualified",j)}),N({I("qualified",j)})>0))+N(AND(ISNUMBER({I("rpt_pct",j)}),N({I("rpt_pct",j)})>{TH["rpt"]}))+N(AND(ISNUMBER({I("pledge_pct",j)}),N({I("pledge_pct",j)})>{TH["pledge"]}))+N(AND(ISNUMBER({I("cfo_changes",j)}),N({I("cfo_changes",j)})>0)))'), "0", 0)
     # status rows
     wc.cell(4 + len(crow) + 1, 1, "STATUS BY YEAR").font = b
     srow = {}

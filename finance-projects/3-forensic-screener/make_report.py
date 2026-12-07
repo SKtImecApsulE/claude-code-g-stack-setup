@@ -15,9 +15,12 @@ from reportlab.lib import colors
 from reportlab.lib.units import mm
 
 src, out = sys.argv[1], sys.argv[2]
+import json as _json
+EXTRA = _json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}
 wb = openpyxl.load_workbook(src, data_only=True)
 wi, wc, ws = wb["Inputs"], wb["Checks"], wb["Score"]
 company = wi["A1"].value.split(" - ")[0]; basis = wi["A1"].value.split(" - ")[1].split(" figures")[0]
+import re as _re; unit = (_re.search(r"\((Rs [a-z]+)", wi["A1"].value) or [None,"Rs crore"])[1]
 yrs = [c.value for c in wc[3][2:] if c.value]
 ny = len(yrs)
 def rowvals(label_prefix, sheet=wc):
@@ -119,7 +122,7 @@ cfo, np_ = inp("cfo"), inp("np")
 fig, ax = plt.subplots(figsize=(7.5, 2.8)); import numpy as np
 x = np.arange(ny)
 ax.bar(x - .2, [v or 0 for v in np_], .4, label="Net profit", color="#E0A800"); ax.bar(x + .2, [v or 0 for v in cfo], .4, label="Cash flow from operations", color="#3F51B5")
-ax.set_xticks(x, yrs); ax.set_title("Cash from operations vs net profit (Rs crore)"); ax.legend(fontsize=8); ax.grid(axis="y", alpha=.3)
+ax.set_xticks(x, yrs); ax.set_title(f"Cash from operations vs net profit ({unit})"); ax.legend(fontsize=8); ax.grid(axis="y", alpha=.3)
 story += [Image(fig_png(fig), width=170 * mm, height=64 * mm)]
 yl, fd = rowvals("Implied yield"), rowvals("Prevailing bank FD")
 fig, ax = plt.subplots(figsize=(7.5, 2.4))
@@ -138,6 +141,7 @@ if reds("Cash conversion"): todo.append(f"Weak cash conversion in {', '.join(red
 if reds("Receivables vs revenue"): todo.append(f"Receivables outgrowing revenue in {', '.join(reds('Receivables vs revenue'))}: check ageing, top debtors, and subsequent collections.")
 if reds("Governance"): todo.append(f"Governance items in {', '.join(reds('Governance'))}: read the auditor's report, related-party note, shareholding pattern (pledges) and board changes.")
 if not todo: todo.append("No RED status was computable. First fill the NOT FOUND inputs from the annual reports, then re-run.")
+for x in EXTRA.get("verify", []): todo.append(x)
 todo.append("Run the same screen on 2-3 peers from the same years to see how many false alarms it raises.")
 todo.append("Re-check at least 3 input figures against the original report pages listed on the Inputs sheet.")
 for k, s in enumerate(todo, 1): story.append(Paragraph(f"{k}. {s}", P))
@@ -145,7 +149,7 @@ story += [Paragraph("Method and limits", H2),
           Paragraph(f"All figures are {basis.lower()} and taken from the annual filings listed on the workbook's Sources sheet, with page numbers on the Inputs sheet. "
                     "Values not available from an official filing are marked NOT FOUND and never estimated. The thresholds are study settings, not rules. "
                     "A screen finds red flags that need verification; it does not establish wrongdoing.", P),
-          Spacer(1, 8), Paragraph("Educational only. Not investment advice and not a buy/sell/hold view.", SM)]
+          ] + [Paragraph("- " + x, P) for x in EXTRA.get("limits", [])] + [Spacer(1, 8), Paragraph("Educational only. Not investment advice and not a buy/sell/hold view.", SM)]
 SimpleDocTemplate(out, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=18 * mm,
                   title=f"Forensic Risk Report - {company}").build(story, onFirstPage=footer, onLaterPages=footer)
 print("saved", out)
