@@ -11,4 +11,4 @@ It's one self-contained file: open `index.html` in a browser.
 3. **Trip sheet:** "Keep" adds a ticket card and a snapshot of the seat's best view.
    Date, departure time and direction re-seed the booked seats. Late trains pass Fuji after dark.
 
-The timetable is sample data. All scenery is drawn on a canvas in code.
+The timetable is sample data. The window scenery is footage cut from the reference clip (`scenery/s0-s3.jpg`, 77 frames at 15 fps, 20 per sheet), mapped to journey minutes and blended between frames. Sea-side seats see it mirrored, and eastbound trips play it backward. If the sheets fail to load, it falls back to scenery drawn in code.

@@ -160,7 +160,7 @@ body.bare .hd{top:calc(12px + env(safe-area-inset-top,0px))}
   </section>
   <div id="toast" role="status"></div>
  </div></div></div>
- <p class="cap">Sample timetable. Scenery is drawn in code, not filmed.</p>
+ <p class="cap">Sample timetable. Window footage from your reference clip.</p>
 </div>
 <script>
 {
@@ -169,7 +169,12 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DUR=141, ROWS=17, CAR=7, RATE=15;
 const STA=[0,7,18,94,128,141];
 // westbound minute, scene, title westbound, title eastbound
-const SEG=[[0,'city','Leaving Tokyo','Arriving Tokyo'],[7,'city','Shinagawa','Shinagawa'],[16,'suburb','Shin-Yokohama','Shin-Yokohama'],[28,'forest','First glimpse','Fuji behind you'],[37,'fuji','Fuji fills the right side','Fuji fills the right side'],[50,'tea','Shizuoka tea fields','Tea fields, Fuji ahead'],[76,'lake','Lake Hamana','Lake Hamana'],[92,'city','Nagoya','Nagoya'],[104,'hills','Sekigahara','Sekigahara'],[124,'town','Kyoto','Kyoto'],[133,'city','Into Shin-Osaka','Leaving Shin-Osaka']];
+const SEG=[[0,'city','Leaving Tokyo','Arriving Tokyo'],[7,'city','Shinagawa','Shinagawa'],[16,'suburb','Shin-Yokohama','Shin-Yokohama'],[27,'forest','Odawara hills','Fuji behind you'],[34,'fuji','First glimpse','Last glimpse'],[38,'fuji','Fuji fills the right side','Fuji fills the right side'],[44,'town','Fuji city','Fuji city'],[46,'tea','Shizuoka tea fields','Tea fields, Fuji ahead'],[60,'lake','Lake Hamana','Lake Hamana'],[72,'town','Toyohashi','Toyohashi'],[89,'city','Nagoya','Nagoya'],[100,'hills','Sekigahara','Sekigahara'],[124,'town','Kyoto','Kyoto'],[133,'city','Into Shin-Osaka','Leaving Shin-Osaka']];
+// footage from the reference recording: [westbound minute from, to, frame from, to]; 77 frames at 15 fps, 20 per sheet
+const FOOT=[[0,2,0,10],[2,16,66,70],[16,27,57,65],[27,30,11,13],[30,34,14,17],[34,38,18,29],[38,44,30,41],[44,46,42,45],[46,60,46,53],[60,72,54,56],[72,89,57,65],[89,100,66,70],[100,124,71,76],[124,133,57,65],[133,139,66,70],[139,141,0,10]];
+const FOOT_L=[34,46,57,65], FW=430, FH=322;
+const sheets=[0,1,2,3].map(i=>{const im=new Image();im.onload=()=>{if(sheets.every(x=>x.complete&&x.naturalWidth)){footOK=true;if(st.scr==='view')paint();if(st.kept&&$('#thumb'))thumb(st.kept,thumbM)}};im.src=`scenery/s${i}.jpg`;return im});
+let footOK=false,thumbM=0;
 const SCN={city:{g:'#9a9f9d',hl:.14,mid:'city',near:'wall'},suburb:{g:'#8b977c',hl:.3,mid:'suburb',near:'fence'},forest:{g:'#4f7a3a',hl:.5,mid:'trees',near:'trees'},fuji:{g:'#6f9450',hl:.36,mid:'town',near:'fence'},tea:{g:'#5f8f3e',hl:.42,mid:'tea',near:'fence'},lake:{g:'#7d9a6a',hl:.38,mid:'lake',near:'none'},hills:{g:'#5d8443',hl:.62,mid:'trees',near:'fence'},town:{g:'#8b9480',hl:.46,mid:'town',near:'wall'}};
 const DEPS=[360,420,480,720,960], NUM={W:[1,9,17,41,65],E:[2,10,18,42,66]};
 const VIDEO_TAKEN=['9B','9E','10C','11A','11E','12B','13D','13E','14A','14D','14E'];
@@ -187,8 +192,8 @@ const segI=w=>{let i=0;SEG.forEach((s,k)=>{if(s[0]<=w)i=k});return i};
 const side=id=>'DE'.includes(id.slice(-1))?'R':'L';
 const kind=id=>({A:'window',E:'window',B:'middle',C:'aisle',D:'aisle'})[id.slice(-1)];
 const fujiSeat=id=>({E:1,D:.75})[id.slice(-1)]||0;
-const fujiVis=w=>ss(28,39.5,w)*(1-ss(42.5,52,w));
-const fujiMin=()=>st.dir==='W'?42:DUR-42;
+const fujiVis=w=>ss(30,38,w)*(1-ss(44,47,w));
+const fujiMin=()=>st.dir==='W'?41:DUR-41;
 const darkAt=m=>{const h=(st.dep+m)/60;return Math.max(ss(16.3,17.3,h),1-ss(5.9,6.6,h))};
 const spdAt=w=>cl(Math.min(...STA.map(s=>Math.abs(w-s)))/5,.03,1);
 const dayDate=d=>{const x=new Date();x.setDate(x.getDate()+d);return x};
@@ -272,7 +277,18 @@ function fujiDraw(c,x,w,h,hz,wm,a){
  c.fillStyle='#f7f9fc';c.beginPath();c.moveTo(cx-sc,hz-sc*1.1);c.lineTo(cx+sc,hz-sc*1.1);for(let k=0;k<=12;k++){const px=cx+sc*.62-k*sc*1.24/12;c.lineTo(px,hz-sc*(.52+.13*hash(k,30))-Math.abs(px-cx)*-.15)}c.closePath();c.fill();
  c.fillStyle='rgba(120,135,160,.25)';c.fillRect(cx,hz-sc*1.1,sc,sc*1.2);c.restore();
 }
+function pieceAt(w,L){if(L&&w>=FOOT_L[0]&&w<FOOT_L[1])return FOOT_L;return FOOT.find(p=>w<p[1])||FOOT[FOOT.length-1]}
+function frameOf(p,w){return p[2]+(p[3]-p[2])*cl((w-p[0])/(p[1]-p[0]))}
+function blit(c,n,x,y,w,h,a,flip){n=cl(Math.round(n),0,76);const im=sheets[Math.floor(n/20)],k=n%20,sx=(k%4)*FW+FW*.17,sy=Math.floor(k/4)*FH+3,sw=FW*.83-3,sh=FH-6,sc=Math.max(w/sw,h/sh),dw=sw*sc,dh=sh*sc;
+ c.save();c.globalAlpha=a;if(flip){c.translate(2*x+w,0);c.scale(-1,1)}c.drawImage(im,sx,sy,sw,sh,x+(w-dw)/2,y+(h-dh)*.3,dw,dh);c.restore()}
+function footage(c,x,y,w,h,o){
+ const L=o.side==='L',p=pieceAt(o.wm,L),f=frameOf(p,o.wm),fl=Math.floor(f);
+ const fp=L!==o.im;blit(c,fl,x,y,w,h,1,fp);if(f-fl>.02)blit(c,fl+1,x,y,w,h,f-fl,fp);
+ const into=o.wm-p[0];if(into<1.2&&p[0]>0){const q=pieceAt(p[0]-.01,L);if(q!==p)blit(c,q[3],x,y,w,h,1-into/1.2,fp)}
+ if(o.dark>0){c.fillStyle=`rgba(16,20,46,${o.dark*.6})`;c.fillRect(x,y,w,h)}
+}
 function scenery(c,x,y,w,h,o){
+ if(footOK)return footage(c,x,y,w,h,o);
  const hz=y+h*.56,d=o.dark,i=segI(o.wm),A=SEG[i][1],nx=SEG[i+1];let f=0,B=A;
  if(nx){B=nx[1];f=ss(nx[0]-SEG[i][0]-2.5,nx[0]-SEG[i][0],o.wm-SEG[i][0])}
  const sky=c.createLinearGradient(0,y,0,hz),dt=d<.5?d*2:1,nt=d<.5?0:(d-.5)*2;
@@ -293,7 +309,7 @@ function scenery(c,x,y,w,h,o){
 }
 function drawView(c,W,H,o){
  c.save();
- if(o.side==='L'){c.translate(W,0);c.scale(-1,1)}
+ if(o.im){c.translate(W,0);c.scale(-1,1)}
  const wall=c.createLinearGradient(0,0,0,H);wall.addColorStop(0,'#e3e0db');wall.addColorStop(1,'#c9c5bf');c.fillStyle=wall;c.fillRect(0,0,W,H);
  const k={window:1,middle:.84,aisle:.7}[o.kind];
  c.save();c.translate(W*.5,H*.4);c.scale(k,k);c.translate(-W*.5,-H*.4);
@@ -311,7 +327,7 @@ function drawView(c,W,H,o){
  c.fillStyle='#efeeea';c.fillRect(-W,wy+wh+8,W*3,H*.014);c.fillStyle='rgba(0,0,0,.1)';c.fillRect(-W,wy+wh+8+H*.014,W*3,3);
  c.restore();
  // seat in front, toward the front of the train
- const sx=-W*.03,sw=W*.2,sy=H*.37;
+ const sx=-W*.03,sw=W*.215,sy=H*.37;
  c.fillStyle=fab;rr(c,sx,sy+H*.07,sw,H*.62,28);c.fill();
  const sh=c.createLinearGradient(sx,0,sx+sw,0);sh.addColorStop(0,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,10,40,.35)');c.fillStyle=sh;c.fill();
  c.fillStyle='#f3f3f1';rr(c,sx,sy,sw*.93,H*.13,16);c.fill();c.fillStyle='rgba(0,0,0,.06)';c.fillRect(sx+sw*.6,sy+4,sw*.3,H*.12);
@@ -323,7 +339,7 @@ function drawView(c,W,H,o){
 }
 let raf=0,last=0;
 function size(){const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dp),h=Math.round(cv.clientHeight*dp);if(w&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}return dp}
-function opts(id,t){const w=wb(t);return{wm:w,dist,side:side(id),kind:kind(id),spd:spdAt(w),dark:darkAt(t),fuji:fujiVis(w)*fujiSeat(id),sun:st.sun}}
+function opts(id,t){const w=wb(t);return{wm:w,dist,im:(side(id)==='L')!==(st.dir==='E'),side:side(id),kind:kind(id),spd:spdAt(w),dark:darkAt(t),fuji:fujiVis(w)*fujiSeat(id),sun:st.sun}}
 function paint(){const dp=size();g.setTransform(dp,0,0,dp,0,0);drawView(g,cv.clientWidth,cv.clientHeight,opts(st.seat,st.t))}
 function frame(ts){
  if(st.scr!=='view'){raf=0;return}
@@ -347,7 +363,7 @@ function setupView(){
 }
 let lastTitle='';
 function card(force){
- const w=wb(st.t),s=SEG[segI(w)],ttl=st.dir==='W'?s[2]:s[3];
+ const w=wb(st.t),s=SEG[segI(w)],ttl=side(st.seat)==='L'&&fujiVis(w)>.05?'Fuji is on the E side':st.dir==='W'?s[2]:s[3];
  if(ttl!==lastTitle||force){$('#vTitle').textContent=ttl;lastTitle=ttl}
  $('#vTime').textContent=fmt(st.dep+st.t);
  const p=st.t/DUR*100;$('#th').style.left=p+'%';$('#fl').style.width=p+'%';$('#scrub').setAttribute('aria-valuenow',Math.round(st.t));$('#scrub').setAttribute('aria-valuetext',fmt(st.dep+st.t));
@@ -388,15 +404,15 @@ function renderHome(fresh){
  $('#meta').textContent=`${train()} · ${fmt(st.dep)} → ${fmt(st.dep+DUR)} · ${dayLabel(st.day,true)}`;
  const k=st.kept;
  if(!k){$('#tix').innerHTML=`<div class="tk seatc"><small>Car ${CAR}</small><b>—</b></div><button class="tk empty" id="pick">No seat yet.<br>Tap to choose one.</button>`;$('#pick').onclick=toMap;return}
- const fs=fujiSeat(k)>0,hm=fs?fujiMin()+2:(st.dir==='W'?80:DUR-80);
+ const fs=fujiSeat(k)>0,hm=fs?fujiMin()+2:(st.dir==='W'?65:DUR-65);
  $('#tix').innerHTML=`<div class="tk seatc"><small>Car ${CAR}</small><span class="stamp${fresh?' pop':''}">${k}<em>${fs?'FUJI':'SEA'}</em></span><b>${k}</b></div><button class="tk vw" id="peek" aria-label="Open the view from ${k}"><canvas id="thumb"></canvas><svg class="go" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 11 11 3M5 3h6v6"/></svg><span class="lb"><small>${fs?'Fuji':'Lake Hamana'}</small><b>${fmt(st.dep+hm)}</b></span></button>`;
  $('#peek').onclick=()=>{st.seat=k;openView(k,null,hm-6)};
- requestAnimationFrame(()=>thumb(k,hm));
+ thumbM=hm;requestAnimationFrame(()=>thumb(k,hm));
 }
 function thumb(id,m){
  const t=$('#thumb');if(!t)return;const dp=Math.min(2,devicePixelRatio||1),W=390,H=844,off=document.createElement('canvas');off.width=W;off.height=H;
  const c=off.getContext('2d'),o=opts(id,m);o.spd=.15;o.sun=false;drawView(c,W,H,o);
- const tw=t.clientWidth,th=t.clientHeight;t.width=tw*dp;t.height=th*dp;const sx=o.side==='L'?W*.28:W*.1;
+ const tw=t.clientWidth,th=t.clientHeight;t.width=tw*dp;t.height=th*dp;const sx=o.im?W*.24:W*.2;
  t.getContext('2d').drawImage(off,sx,H*.21,W*.65,H*.36,0,0,t.width,t.height);
 }
 function reseed(){st.kept=null;seed();buildMap();renderHome()}
