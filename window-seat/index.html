@@ -47,20 +47,16 @@ body.bare .top{top:calc(12px + env(safe-area-inset-top,0px))}
 #car::-webkit-scrollbar{display:none}
 #car.zoom{transform:scale(3.4);opacity:0;filter:blur(3px)}
 #car.snap{transition:none}
-.end{height:150px;margin:0 4px;background:linear-gradient(#cfd0d3,#dcdddf);border-radius:46px 46px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;color:#7b808a;font-size:13px;font-weight:600}
+.end{height:150px;margin:0;background:linear-gradient(#cdcfd2,#d9dadc);border-radius:46px 46px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;color:#7b808a;font-size:13px;font-weight:600}
 .end.btm{border-radius:0 0 46px 46px;align-items:flex-start;padding:16px 0 0;height:190px}
-.row{display:grid;grid-template-columns:18px repeat(3,minmax(0,1fr)) minmax(0,1.05fr) repeat(2,minmax(0,1fr)) 18px;column-gap:5px;height:116px;padding:0 4px;align-items:end;background:#d6d7d9}
-.wall{height:100%;background:linear-gradient(90deg,#ececea,#dcdcda);display:grid;place-items:center}
-.row>.wall:last-child{background:linear-gradient(270deg,#ececea,#dcdcda)}
-.win{width:9px;height:64px;border-radius:6px;background:linear-gradient(#f6faef,#dde8d4);box-shadow:inset 0 0 0 2px #c3c6ca}
-.aisle{height:100%;background:#b4b5b8 repeating-linear-gradient(-62deg,transparent 0 46px,rgba(255,255,255,.3) 46px 60px,transparent 60px 104px);background-size:100% 2100px;background-position:0 calc(var(--r)*-116px)}
-.seat{position:relative;height:100px;margin-bottom:9px;border-radius:13px 13px 7px 7px;background:linear-gradient(90deg,#c4c7cc 0 4px,transparent 4px calc(100% - 4px),#c4c7cc calc(100% - 4px)),linear-gradient(#2c3c66,#22305a 58%,#1a2547 60%,#22305a);box-shadow:0 6px 0 -1px #3a3e47,0 2px 4px rgba(0,0,0,.25);transition:transform .15s}
-.seat:hover{transform:translateY(-2px)}
+.row{position:relative;aspect-ratio:576/178;background:#d6d7d9 url(scenery/row.jpg) 0 0/100% 100%}
+.seat{position:absolute;top:0;height:100%;background-color:#22305a;background-image:url(scenery/seats.jpg);background-repeat:no-repeat;border-radius:10px;transition:filter .15s,transform .15s}
+.seat:hover{filter:brightness(1.08)}
 .seat:active{transform:scale(.96)}
-.seat b{position:absolute;left:13%;right:13%;bottom:7px;height:27px;border-radius:5px;background:linear-gradient(#fbfbfa,#e7e8ea);display:grid;place-items:center;font-size:11px;font-weight:600;color:#8c919b}
-.seat.taken{background:linear-gradient(90deg,#d6d8db 0 4px,transparent 4px calc(100% - 4px),#d6d8db calc(100% - 4px)),linear-gradient(#c3c6cc,#b9bcc2 58%,#a9acb2 60%,#b9bcc2);cursor:not-allowed}
-.seat.taken b{background:#e9eaec;color:#a6aab2}
-.seat.kept{box-shadow:0 6px 0 -1px #3a3e47,0 0 0 3px #e0344f}
+.seat b{position:absolute;top:80.4%;transform:translate(-50%,-50%);font-size:10px;font-weight:600;color:#7d828c;line-height:1;pointer-events:none}
+.seat.taken{background-color:#babdc3;cursor:not-allowed}
+.seat.taken b{color:#a3a7ae}
+.seat.kept{box-shadow:inset 0 0 0 3px #e0344f}
 .seat.shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .hint{position:absolute;z-index:5;left:16px;right:16px;bottom:calc(34px + env(safe-area-inset-bottom,0px));height:46px;border-radius:23px;display:grid;place-items:center;font-weight:600;font-size:14px;color:#2b3142;pointer-events:none}
@@ -180,6 +176,8 @@ const sheets=[0,1,2,3].map(i=>{const im=new Image();im.onload=()=>{if(sheets.eve
 let footOK=false,thumbM=0;
 const SCN={city:{g:'#9a9f9d',hl:.14,mid:'city',near:'wall'},suburb:{g:'#8b977c',hl:.3,mid:'suburb',near:'fence'},forest:{g:'#4f7a3a',hl:.5,mid:'trees',near:'trees'},fuji:{g:'#6f9450',hl:.36,mid:'town',near:'fence'},tea:{g:'#5f8f3e',hl:.42,mid:'tea',near:'fence'},lake:{g:'#7d9a6a',hl:.38,mid:'lake',near:'none'},hills:{g:'#5d8443',hl:.62,mid:'trees',near:'fence'},town:{g:'#8b9480',hl:.46,mid:'town',near:'wall'}};
 const DEPS=[360,420,480,720,960], NUM={W:[1,9,17,41,65],E:[2,10,18,42,66]};
+// seat tiles cut from the reference clip: column x in a 576-wide row, tile width, label x in tile, x in seats.jpg
+const SC={A:[28,81,39,0],B:[109,80,39,81],C:[189,84,40,161],D:[380,80,41,245],E:[460,84,36,325]};
 const VIDEO_TAKEN=['9B','9E','10C','11A','11E','12B','13D','13E','14A','14D','14E'];
 const st={scr:'map',seat:null,kept:null,dir:'W',dep:420,day:0,t:0,sun:false};
 let taken=new Set(), playing=false, dist=0, S=1;
@@ -212,9 +210,9 @@ function seed(){
  if(k==='0|420|W'){for(let r=9;r<=14;r++)for(const c of 'ABCDE')taken.delete(r+c);VIDEO_TAKEN.forEach(x=>taken.add(x))}
 }
 function buildMap(){
- const seat=(r,c)=>`<button class="seat${taken.has(r+c)?' taken':''}${st.kept===r+c?' kept':''}" data-id="${r}${c}" aria-label="Seat ${r}${c}${taken.has(r+c)?', taken':''}"><b>${r}${c}</b></button>`;
+ const seat=(r,c)=>{const [x0,w,lx,sx]=SC[c],tk=taken.has(r+c);return`<button class="seat${tk?' taken':''}${st.kept===r+c?' kept':''}" data-id="${r}${c}" aria-label="Seat ${r}${c}${tk?', taken':''}" style="left:${x0/5.76}%;width:${w/5.76}%;background-size:${409/w*100}% 200%;background-position:${sx/(409-w)*100}% ${tk?100:0}%"><b style="left:${lx/w*100}%">${r}${c}</b></button>`};
  let h=`<div class="end">Car ${CAR} · Reserved · ${st.dir==='W'?'Shin-Osaka':'Tokyo'} ahead</div>`;
- for(let r=1;r<=ROWS;r++)h+=`<div class="row" id="r${r}"><div class="wall"><i class="win"></i></div>${seat(r,'A')}${seat(r,'B')}${seat(r,'C')}<div class="aisle" style="--r:${r}"></div>${seat(r,'D')}${seat(r,'E')}<div class="wall"><i class="win"></i></div></div>`;
+ for(let r=1;r<=ROWS;r++)h+=`<div class="row" id="r${r}">${[...'ABCDE'].map(c=>seat(r,c)).join('')}</div>`;
  $('#car').innerHTML=h+`<div class="end btm">Car ${CAR+1} behind</div>`;
  $('#mapPill').textContent=`${fmt(st.dep)} · ${st.dir==='W'?'Westbound':'Eastbound'}`;
 }
