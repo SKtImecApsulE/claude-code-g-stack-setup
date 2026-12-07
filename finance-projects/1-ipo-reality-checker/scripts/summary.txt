@@ -1,0 +1,7 @@
+Cut-off date: 7 December 2026, fixed. The sample is the 40 most recent mainboard IPOs (issuers with a SEBI offer document) whose shares first traded on BSE, from 17 September to 3 December 2026. Issue price and the fresh/OFS split come from the final prospectuses filed with SEBI; listing-day open and close prices come from BSE's daily bhavcopy.
+
+The first finding is a data gap. Final category-wise subscription (QIB, NII, Retail, Total) is published only on the NSE and BSE bid-detail pages, which refused automated access, so all 160 values are NOT FOUND. The QIB buckets, Spearman correlations, leave-one-out hit rate and charts (a)-(c) therefore cannot be computed yet; the workbook's formulas and charts fill in once official figures are entered.
+
+What the data does show: 33 of the 40 IPOs have an official final issue price (7 have only an RHP on SEBI). Their median listing-day gain was 12.2% on the close and 7.5% on the open. 26 of 33 (79%) closed above the issue price, but gains ranged from -18% to +85%, so one typical number hides a wide spread.
+
+Limits: 40 IPOs from one three-month market phase is a small sample; BSE prices only; NSE-only listings are excluded.

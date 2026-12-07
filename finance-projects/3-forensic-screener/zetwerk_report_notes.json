@@ -1,0 +1,16 @@
+{
+ "verify": [
+  "Cash conversion is negative: cash from operations was negative in all three years (FY2024-26) while operating EBITDA was positive. Read the working-capital notes (other financial and current assets, supplier advances, acceptances) on prospectus pp. 438-443.",
+  "Emphasis of matter in FY2025 and FY2026 on receivables from Bangladesh customers (Rs 815.65 mn and Rs 886.06 mn): check subsequent collections and the loss allowance (Rs 5,116.66 mn charged in the June 2026 quarter).",
+  "Exceptional items are large (Rs 8,358 mn in FY2026 incl. a Rs 7,964 mn fair value charge for increased diluted holding, and Rs 4,160 mn provision for unbilled revenue): read note 54 to separate one-offs from recurring items.",
+  "Previous statutory auditor resigned; S.R. Batliboi filled the casual vacancy on 20 Oct 2023: read the resignation reasons disclosed in the offer document.",
+  "Interest-on-cash test not scored: implied yield was 8.1% (FY2025) and 6.2% (FY2026) on cash, bank balances and liquid investments, but the official FD benchmark could not be retrieved. Note the interest figure includes interest on loans and deposits."
+ ],
+ "limits": [
+  "Only three fiscal years (FY2024-FY2026) of restated consolidated statements are public: the M-Score and accruals cover two years and 3-year cash conversion one year, not the six years the prompt asks for.",
+  "Net profit and cash from operations both include discontinued operations (the cash-flow statement does not split them); EBITDA is continuing operations only.",
+  "SG&A is taken as employee benefits plus other expenses; COGS as materials consumed plus stock-in-trade plus change in inventories.",
+  "Promoter pledge per year: NOT FOUND (the prospectus discloses pledges of 1.85% and 4.80% of fully diluted capital before the RHP, not a per-year series).",
+  "Bank FD rate: NOT FOUND (the RBI website refused access from the build environment), so interest-on-cash is excluded and the score covers 85% of the weight."
+ ]
+}
