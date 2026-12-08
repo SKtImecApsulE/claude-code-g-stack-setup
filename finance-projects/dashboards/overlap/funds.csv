@@ -1,0 +1,6 @@
+code,short_name,scheme,amc,allocation,portfolio_as_of,equity_pct_of_nav,source_file
+A,SBI Large Cap,SBI Large Cap Fund,SBI Mutual Fund,0.2,2026-10-31,97.73,https://www.sbimf.com/docs/default-source/scheme-portfolios/all-schemes-monthly-portfolio---as-on-31st-october-2026.xlsx?sfvrsn=95fe7a7e_2
+B,Nippon Large Cap,Nippon India Large Cap Fund,Nippon India Mutual Fund,0.2,2026-10-31,97.78,https://mf.nipponindiaim.com/InvestorServices/FactsheetsDocuments/NIMF-MONTHLY-PORTFOLIO-31-Oct-26.xls
+C,PPFAS Flexi Cap,Parag Parikh Flexi Cap Fund,PPFAS Mutual Fund,0.2,2026-10-31,86.66,https://amc.ppfas.com/downloads/portfolio-disclosure/2026/PPFCF_PPFAS_Monthly_Portfolio_Report_October_31_2026.xlsx?09112026
+D,Nippon Growth Mid Cap,Nippon India Growth Mid Cap Fund,Nippon India Mutual Fund,0.2,2026-10-31,99.86,https://mf.nipponindiaim.com/InvestorServices/FactsheetsDocuments/NIMF-MONTHLY-PORTFOLIO-31-Oct-26.xls
+E,SBI Small Cap,SBI Small Cap Fund,SBI Mutual Fund,0.2,2026-10-31,83.88,https://www.sbimf.com/docs/default-source/scheme-portfolios/all-schemes-monthly-portfolio---as-on-31st-october-2026.xlsx?sfvrsn=95fe7a7e_2

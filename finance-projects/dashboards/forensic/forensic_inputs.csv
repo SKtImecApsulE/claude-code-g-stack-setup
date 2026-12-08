@@ -1,0 +1,61 @@
+item,label,fy,value,source,pdf_page
+sales,Revenue from operations,FY2024,123643.72,Prospectus Annexure II,439
+sales,Revenue from operations,FY2025,113318.56,Prospectus Annexure II,439
+sales,Revenue from operations,FY2026,159133.23,Prospectus Annexure II,439
+cogs,Cost of revenue,FY2024,114176.96,Prospectus Annexure II (materials + stock-in-trade + change in inventories),439
+cogs,Cost of revenue,FY2025,99651.53,Prospectus Annexure II (materials + stock-in-trade + change in inventories),439
+cogs,Cost of revenue,FY2026,139828.13,Prospectus Annexure II (materials + stock-in-trade + change in inventories),439
+sga,SG&A (employee benefits + other expenses),FY2024,9249.88,Prospectus Annexure II (employee benefits + other expenses),439
+sga,SG&A (employee benefits + other expenses),FY2025,10889.92,Prospectus Annexure II (employee benefits + other expenses),439
+sga,SG&A (employee benefits + other expenses),FY2026,15959.99,Prospectus Annexure II (employee benefits + other expenses),439
+dep,Depreciation & amortisation,FY2024,1817.77,Prospectus Annexure II,439
+dep,Depreciation & amortisation,FY2025,1610.14,Prospectus Annexure II,439
+dep,Depreciation & amortisation,FY2026,1966.93,Prospectus Annexure II,439
+ebitda,Operating EBITDA (excl. other income),FY2024,216.88,Prospectus Annexure II (loss before JV share & exceptional + finance + D&A - other income),439
+ebitda,Operating EBITDA (excl. other income),FY2025,2777.11,Prospectus Annexure II (same derivation),439
+ebitda,Operating EBITDA (excl. other income),FY2026,3345.11,Prospectus Annexure II (same derivation),439
+np,"Net profit/(loss), incl. discontinued",FY2024,-9179.49,"Prospectus Annexure II (restated loss, continuing + discontinued)",439
+np,"Net profit/(loss), incl. discontinued",FY2025,-3707.08,"Prospectus Annexure II (restated loss, continuing + discontinued)",439
+np,"Net profit/(loss), incl. discontinued",FY2026,-16061.71,"Prospectus Annexure II (restated loss, continuing + discontinued)",439
+cfo,Cash flow from operations,FY2024,-2815.4,Prospectus Annexure IV (continuing + discontinued),442
+cfo,Cash flow from operations,FY2025,-3862.85,Prospectus Annexure IV,442
+cfo,Cash flow from operations,FY2026,-6815.29,Prospectus Annexure IV,442
+rec,Trade receivables (current + non-current),FY2024,24577.16,"Prospectus Annexure I (current 21,115.76 + non-current 3,461.40)",438
+rec,Trade receivables (current + non-current),FY2025,21160.9,"Prospectus Annexure I (17,528.29 + 3,632.61)",438
+rec,Trade receivables (current + non-current),FY2026,25534.79,"Prospectus Annexure I (23,299.28 + 2,235.51)",438
+ca,Total current assets,FY2024,87138.7,Prospectus Annexure I,438
+ca,Total current assets,FY2025,78400.82,Prospectus Annexure I,438
+ca,Total current assets,FY2026,98405.49,"Prospectus Annexure I (incl. 13,876.81 held for sale)",438
+ppe,"Net property, plant & equipment",FY2024,3259.49,Prospectus Annexure I,438
+ppe,"Net property, plant & equipment",FY2025,5960.35,Prospectus Annexure I,438
+ppe,"Net property, plant & equipment",FY2026,8215.33,Prospectus Annexure I,438
+ta,Total assets,FY2024,103308.5,Prospectus Annexure I,438
+ta,Total assets,FY2025,103554.3,Prospectus Annexure I,438
+ta,Total assets,FY2026,133846.27,Prospectus Annexure I,438
+cl,Total current liabilities,FY2024,60635.43,Prospectus Annexure I,438
+cl,Total current liabilities,FY2025,56494.57,Prospectus Annexure I,438
+cl,Total current liabilities,FY2026,73268.7,"Prospectus Annexure I (incl. 14,162.73 held for sale)",438
+ltd,Non-current borrowings,FY2024,735.44,Prospectus Annexure I (non-current borrowings),438
+ltd,Non-current borrowings,FY2025,410.81,Prospectus Annexure I,438
+ltd,Non-current borrowings,FY2026,4753.28,Prospectus Annexure I,438
+cash,Cash + other bank balances,FY2024,11503.39,"Prospectus Annexure I (cash 7,256.07 + other bank balances 4,247.32)",438
+cash,Cash + other bank balances,FY2025,19081.89,"Prospectus Annexure I (8,841.42 + 10,240.47)",438
+cash,Cash + other bank balances,FY2026,24437.92,"Prospectus Annexure I (13,219.47 + 11,218.45)",438
+liqinv,Current investments,FY2024,3985.08,Prospectus Annexure I (current investments),438
+liqinv,Current investments,FY2025,2803.59,Prospectus Annexure I,438
+liqinv,Current investments,FY2026,1280.0,Prospectus Annexure I,438
+intinc,Interest income,FY2024,1667.31,"Prospectus Annexure IV (interest income, all sources)",442
+intinc,Interest income,FY2025,1521.15,Prospectus Annexure IV,442
+intinc,Interest income,FY2026,1479.94,Prospectus Annexure IV,442
+auditor_change,Auditor resignation or mid-term change (1/0),FY2024,1,"Prospectus 'General Information': casual vacancy after resignation of previous auditor, filled 20 Oct 2023",119
+auditor_change,Auditor resignation or mid-term change (1/0),FY2025,0,Prospectus 'General Information' (same firm appointed for 5-yr term 14 Nov 2024),119
+auditor_change,Auditor resignation or mid-term change (1/0),FY2026,0,Prospectus 'General Information',119
+qualified,Qualified opinion or emphasis of matter (1/0),FY2024,0,Prospectus risk factor 6 (only modifications under Other Legal & Regulatory Requirements),40
+qualified,Qualified opinion or emphasis of matter (1/0),FY2025,1,"Prospectus risk factor 6: emphasis of matter, Bangladesh receivable Rs 815.65 mn",39
+qualified,Qualified opinion or emphasis of matter (1/0),FY2026,1,"Prospectus risk factor 6: emphasis of matter, receivables Rs 886.06 mn",39
+rpt_pct,"Related-party sales, % of revenue",FY2024,4.84,Prospectus 'Summary of Related Party Transactions' (sum of rows with revenue denominator),93-97
+rpt_pct,"Related-party sales, % of revenue",FY2025,4.94,same,93-97
+rpt_pct,"Related-party sales, % of revenue",FY2026,1.55,same,93-97
+cfo_changes,CFO changes in year,FY2024,1,Prospectus 'Our Management': CFO appointed 11 Aug 2023,504
+cfo_changes,CFO changes in year,FY2025,1,Prospectus 'Our Management': CFO resigned 31 Jul 2024; new CFO from 1 Sep 2024,504
+cfo_changes,CFO changes in year,FY2026,0,Prospectus 'Our Management',504

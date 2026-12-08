@@ -1,0 +1,314 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.fr { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.fr h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.fr h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-sm); }
+.fr .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fr .lede { max-width: 72ch; margin: 0 0 var(--cds-gap-lg); }
+.fr .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cds-gap-md); }
+.fr .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.fr .card .label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fr .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.fr .tablewrap { overflow-x: auto; }
+.fr table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.fr th, .fr td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.fr th:first-child, .fr td:first-child { text-align: left; }
+.fr th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.fr td.RED { background: color-mix(in srgb, var(--color-bad) 22%, transparent); }
+.fr td.AMBER { background: color-mix(in srgb, var(--color-warn) 22%, transparent); }
+.fr td.GREEN { background: color-mix(in srgb, var(--color-ok) 18%, transparent); }
+.fr .chartbox { position: relative; min-height: 260px; }
+.fr .chartbox svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.fr .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.fr .legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fr .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.fr ol li, .fr details li { margin-bottom: var(--cds-gap-xs); max-width: 85ch; }
+.fr details { margin-top: var(--cds-gap-xl); }
+.fr .filterbar { display: flex; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; margin: 0 0 var(--cds-gap-md); }
+.fr .filterbar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.fr .reset-btn { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); cursor: pointer; }
+.fr .reset-btn:disabled { color: var(--color-fg-muted); cursor: default; opacity: 0.6; }
+.fr .dlbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin: var(--cds-gap-sm) 0; }
+</style>
+<div class="fr">
+  <h1 id="title">Forensic Red-Flag Screener: Zetwerk Manufacturing Businesses Ltd</h1>
+  <p class="muted">Restated consolidated figures (Ind AS, ₹ million), FY2024–FY2026, from the final Prospectus filed with SEBI (Oct 2026) · Educational screen: red flags to verify, not proof of wrongdoing · No buy/sell/hold view</p>
+  <div class="filterbar" id="year-filter"><label for="fr-year">Year</label><select id="fr-year" class="dash-select" aria-label="Year"><option value="">All years (FY2024–26)</option><option value="FY2024">FY2024</option><option value="FY2025">FY2025</option><option value="FY2026">FY2026</option></select><button type="button" id="fr-reset" class="reset-btn">Reset to all years</button><span class="muted">The score, component table, checks tables, year cards and chart highlight follow the year chosen.</span></div>
+  <p class="lede" id="takeaway">For <b data-draw="scope">—</b>, the screen scores <b class="dash-skeleton" data-draw="score" data-source="score" data-field="score" data-row="0">—</b> out of 100, computed on <b class="dash-skeleton" data-draw="cover" data-source="score" data-field="coverage" data-row="0">—</b> of the weight. Across FY2024–26 the red flags are cash conversion (3-year cash from operations was <b class="dash-skeleton" data-draw="cc" data-source="checks" data-field="cash_conv" data-where="fy=FY2026">—</b> of EBITDA) and governance items in every year; the M-Score, accruals and receivables checks raise no flag.</p>
+
+  <div class="hero" id="cards">
+    <div class="card"><div class="label">Forensic Risk Score</div><div class="big dash-skeleton" data-draw="score2" data-source="score" data-field="score" data-row="0">—</div><div class="muted">0 = no flags, 100 = every check flagged every year</div></div>
+    <div class="card"><div class="label">Beneish M-Score, <span data-draw="yr1">—</span></div><div class="big dash-skeleton" data-draw="m26" data-source="checks" data-field="m_score">—</div><div class="muted">flag above −1.78; blank where no prior year</div></div>
+    <div class="card"><div class="label">Cash from operations, FY2024–26</div><div class="big dash-skeleton" data-draw="cfo3" data-source="score" data-field="cfo_3yr" data-row="0">—</div><div class="muted">₹ million, sum of three years</div></div>
+    <div class="card"><div class="label">Receivable days, <span data-draw="yr2">—</span></div><div class="big dash-skeleton" data-draw="rd26" data-source="checks" data-field="rec_days">—</div><div class="muted">trade receivables ÷ revenue × 365</div></div>
+  </div>
+
+  <h2 id="score-heading">Score by component</h2>
+  <div class="tablewrap">
+    <table id="components-table" data-source="components" data-row-key="component">
+      <thead><tr><th data-field="component">Check</th><th data-field="weight">Weight</th><th data-field="checked">Years checked</th><th data-field="red">RED years</th><th data-field="amber">AMBER years</th><th data-field="points">Points</th></tr></thead>
+      <tbody data-draw="comptable"></tbody>
+    </table>
+  </div>
+  <p class="muted">Points = weight × (RED years + 0.5 × AMBER years) ÷ years checked. The score is rescaled to the weight that could be computed. A single year scores only the checks computable for it (FY2024 has only governance, since the others need a prior year). Interest-on-cash is not scored because the official bank FD rate could not be retrieved.</p>
+  <div class="dlbar" id="score-download-bar"><button type="button" id="fr-dls" class="reset-btn" hidden>Download CSV of the score summary</button><span id="fr-dls-na" class="muted" hidden>Downloads aren't available in this view.</span><span id="fr-dls-ok" class="muted" hidden>Saved.</span><span id="fr-dls-no" class="muted" hidden>Download cancelled.</span><span id="fr-dls-err" class="muted" hidden>The download didn't work. Try again once the score has loaded.</span></div>
+
+  <h2 id="checks-heading">Checks by year</h2>
+  <div class="legend"><span><i style="background: color-mix(in srgb, var(--color-bad) 40%, transparent)"></i>RED: needs verification</span><span><i style="background: color-mix(in srgb, var(--color-warn) 40%, transparent)"></i>AMBER: near threshold</span><span><i style="background: color-mix(in srgb, var(--color-ok) 35%, transparent)"></i>GREEN: no flag</span></div>
+  <div class="dlbar" id="download-bar"><button type="button" id="fr-dl" class="reset-btn" hidden>Download CSV of the checks in view</button><span id="fr-dl-na" class="muted" hidden>Downloads aren't available in this view; use Sources to download the input figures.</span><span id="fr-dl-ok" class="muted" hidden>Saved.</span><span id="fr-dl-no" class="muted" hidden>Download cancelled.</span><span id="fr-dl-err" class="muted" hidden>The download didn't work. Try again once the tables have loaded.</span></div>
+  <div class="tablewrap">
+    <table id="checks-table" data-source="checks" data-row-key="fy">
+      <thead><tr><th data-field="fy">Year</th><th data-field="m_score">M-Score</th><th data-field="accruals">Accruals ratio</th><th data-field="cash_conv">3-yr cash conversion</th><th data-field="rec_gap">Receivables − revenue growth</th><th data-field="rec_days">Receivable days</th><th data-field="cash_yield">Implied yield on cash</th><th data-field="gov_items">Governance items (of 5)</th></tr></thead>
+      <tbody data-draw="checkstable"></tbody>
+    </table>
+  </div>
+  <p class="muted">Thresholds (study settings): M-Score above −1.78 (Beneish 1999; AMBER above −2.22); accruals above 10% of average assets; 3-year cash conversion below 50%; receivables growing 10pp+ faster than revenue for 2+ years; any governance item present. Blank = not computable with three years of data.</p>
+
+  <h2 id="mvars-heading">M-Score variables</h2>
+  <div class="tablewrap">
+    <table id="mvars-table" data-source="checks" data-row-key="fy">
+      <thead><tr><th data-field="fy">Year</th><th data-field="dsri">DSRI</th><th data-field="gmi">GMI</th><th data-field="aqi">AQI</th><th data-field="sgi">SGI</th><th data-field="depi">DEPI</th><th data-field="sgai">SGAI</th><th data-field="lvgi">LVGI</th><th data-field="tata">TATA</th></tr></thead>
+      <tbody data-draw="mvarstable"></tbody>
+    </table>
+  </div>
+  <p class="muted">M = −4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI − 0.172 SGAI + 4.679 TATA − 0.327 LVGI. Built on US firms of the 1980s–90s; fast-growing honest firms can score high.</p>
+  <div class="dlbar" id="inputs-download-bar"><button type="button" id="fr-dli" class="reset-btn" hidden>Download CSV of the input figures, with sources and pages</button><span id="fr-dli-na" class="muted" hidden>Downloads aren't available in this view; use Sources to download the input file.</span><span id="fr-dli-ok" class="muted" hidden>Saved.</span><span id="fr-dli-no" class="muted" hidden>Download cancelled.</span><span id="fr-dli-err" class="muted" hidden>The download didn't work. Try again once the page has loaded.</span></div>
+
+  <h2 id="cash-heading">Cash from operations vs net profit</h2>
+  <div class="legend"><span><i style="background: var(--cds-chart-muted)"></i>Net profit/(loss)</span><span id="cfo-key"><i data-draw="cfokey"></i>Cash flow from operations</span></div>
+  <div class="chartbox" id="cash-chart" data-draw="cashchart" data-source="inputs"></div>
+
+  <h2 id="verify-heading">What to verify next</h2>
+  <ol>
+    <li>Cash from operations was negative in all three years while operating EBITDA was positive: read the working-capital notes (other financial and current assets, supplier advances, acceptances) on Prospectus pp. 438–443.</li>
+    <li>Emphasis of matter in FY2025 and FY2026 on receivables from Bangladesh customers (₹815.65 mn and ₹886.06 mn): check later collections and the loss allowance.</li>
+    <li>Large exceptional items in FY2026, including a ₹7,964 mn fair-value charge and a ₹4,160 mn provision for unbilled revenue: separate one-offs from recurring items.</li>
+    <li>The previous statutory auditor resigned and the casual vacancy was filled on 20 Oct 2023: read the reasons disclosed.</li>
+    <li>Interest-on-cash is not scored: implied yield on cash, bank balances and liquid investments was <span data-draw="y25" data-source="checks" data-field="cash_yield" data-where="fy=FY2025">—</span> in FY2025 and <span data-draw="y26" data-source="checks" data-field="cash_yield" data-where="fy=FY2026">—</span> in FY2026, but no official FD benchmark could be retrieved.</li>
+    <li>Run the same screen on 2–3 listed peers for the same years to see how many false alarms it raises.</li>
+  </ol>
+
+  <details id="method">
+    <summary>Method, sources and limits</summary>
+    <ul>
+      <li><b>Source:</b> Restated Consolidated Financial Information in the final Prospectus filed with SEBI: balance sheet PDF p.438, P&amp;L p.439, cash flow p.442; related-party summary pp.93–97; auditor changes p.119; emphasis of matter pp.38–40; CFO changes p.504. Each input row in Sources carries its page.</li>
+      <li><b>Why only three years:</b> the offer documents carry three fiscal years (FY2024–FY2026), not the six the study asks for, so the M-Score and accruals cover two years and 3-year cash conversion one.</li>
+      <li><b>Definitions:</b> net profit and cash from operations include discontinued operations (the cash-flow statement does not split them); EBITDA is continuing operations only; SG&amp;A = employee benefits + other expenses; cost of revenue = materials + stock-in-trade + change in inventories.</li>
+      <li><b>NOT FOUND:</b> promoter pledge per year (only pre-offer pledges of 1.85% and 4.80% of capital are disclosed) and the bank FD rate (the RBI website was unreachable).</li>
+      <li>Language rule: “red flag”, “needs verification”, “inconsistent with”. Nothing here states that the company did anything wrong.</li>
+    </ul>
+  </details>
+</div>
+<script>
+const TH = { m: -1.78, mAmber: -2.22, accr: 0.10, cconv: 0.50, recgap: 0.10, rpt: 10 };
+dash.calc('checks', {
+  title: 'Checks by year',
+  description: 'Beneish M-Score and its 8 variables, accruals, 3-year cash conversion, receivables vs revenue, receivable days, implied yield on cash and governance items, with a status per check.',
+  inputs: ['inputs'],
+  fn: (inputs) => {
+    const yrs = ['FY2024', 'FY2025', 'FY2026'];
+    const v = (item, fy) => { const r = inputs.find((x) => x.item === item && x.fy === fy); return r && r.value !== '' && r.value != null ? +r.value : null; };
+    return yrs.map((fy, i) => {
+      const p = yrs[i - 1], row = { fy };
+      const ok = (...a) => a.every((x) => x !== null && x !== undefined && !isNaN(x));
+      const S = (k, y) => v(k, y);
+      if (p) {
+        row.dsri = (S('rec', fy) / S('sales', fy)) / (S('rec', p) / S('sales', p));
+        row.gmi = ((S('sales', p) - S('cogs', p)) / S('sales', p)) / ((S('sales', fy) - S('cogs', fy)) / S('sales', fy));
+        row.aqi = (1 - (S('ca', fy) + S('ppe', fy)) / S('ta', fy)) / (1 - (S('ca', p) + S('ppe', p)) / S('ta', p));
+        row.sgi = S('sales', fy) / S('sales', p);
+        const dr = (y) => S('dep', y) / (S('dep', y) + S('ppe', y));
+        row.depi = dr(p) / dr(fy);
+        row.sgai = (S('sga', fy) / S('sales', fy)) / (S('sga', p) / S('sales', p));
+        row.lvgi = ((S('cl', fy) + S('ltd', fy)) / S('ta', fy)) / ((S('cl', p) + S('ltd', p)) / S('ta', p));
+        row.accruals = (S('np', fy) - S('cfo', fy)) / ((S('ta', fy) + S('ta', p)) / 2);
+        row.rec_gap = (S('rec', fy) / S('rec', p) - 1) - (S('sales', fy) / S('sales', p) - 1);
+        row.cash_yield = S('intinc', fy) / (((S('cash', fy) + (S('liqinv', fy) || 0)) + (S('cash', p) + (S('liqinv', p) || 0))) / 2);
+      }
+      row.tata = (S('np', fy) - S('cfo', fy)) / S('ta', fy);
+      if (p) row.m_score = -4.84 + 0.92 * row.dsri + 0.528 * row.gmi + 0.404 * row.aqi + 0.892 * row.sgi + 0.115 * row.depi - 0.172 * row.sgai + 4.679 * row.tata - 0.327 * row.lvgi;
+      if (i >= 2) row.cash_conv = d3.sum(yrs.slice(i - 2, i + 1), (y) => S('cfo', y)) / d3.sum(yrs.slice(i - 2, i + 1), (y) => S('ebitda', y));
+      row.rec_days = S('rec', fy) / S('sales', fy) * 365;
+      const g = (k) => S(k, fy);
+      row.gov_items = [g('auditor_change') > 0, g('qualified') > 0, g('rpt_pct') !== null && g('rpt_pct') > TH.rpt, g('cfo_changes') > 0].filter(Boolean).length;
+      row.st_m = ok(row.m_score) ? (row.m_score > TH.m ? 'RED' : row.m_score > TH.mAmber ? 'AMBER' : 'GREEN') : '';
+      row.st_accruals = ok(row.accruals) ? (row.accruals > TH.accr ? 'RED' : row.accruals > 0.05 ? 'AMBER' : 'GREEN') : '';
+      row.st_cash_conv = ok(row.cash_conv) ? (row.cash_conv < TH.cconv ? 'RED' : row.cash_conv < 0.7 ? 'AMBER' : 'GREEN') : '';
+      row.st_gov = row.gov_items > 0 ? 'RED' : 'GREEN';
+      return row;
+    }).map((row, i, all) => {
+      const prev = all[i - 1];
+      row.st_rec_gap = row.rec_gap === undefined ? '' : (row.rec_gap > TH.recgap && prev && prev.rec_gap > TH.recgap ? 'RED' : row.rec_gap > TH.recgap ? 'AMBER' : 'GREEN');
+      return row;
+    });
+  },
+});
+dash.calc('components', {
+  title: 'Score by component',
+  description: 'Weight, years checked, RED and AMBER years, and points for each check, for the year chosen or all years (interest-on-cash not scored: no official FD rate).',
+  inputs: ['checks'],
+  fn: (checks) => {
+    const year = dash.params().year || '';
+    const rows = year ? checks.filter((c) => c.fy === year) : checks;
+    return [
+    ['Beneish M-Score', 20, 'st_m'], ['Accruals ratio', 15, 'st_accruals'], ['Cash conversion', 15, 'st_cash_conv'],
+    ['Receivables vs revenue', 15, 'st_rec_gap'], ['Interest-on-cash', 15, null], ['Governance', 20, 'st_gov'],
+  ].map(([component, weight, k]) => {
+    const st = k ? rows.map((c) => c[k]).filter((s) => s) : [];
+    const red = st.filter((s) => s === 'RED').length, amber = st.filter((s) => s === 'AMBER').length;
+    return { component, weight, checked: st.length, red, amber, points: st.length ? weight * (red + 0.5 * amber) / st.length : null };
+  });
+  },
+});
+dash.calc('score', {
+  title: 'Forensic Risk Score',
+  description: 'Sum of points rescaled to the weight that could be computed, the coverage, and 3-year cash from operations.',
+  inputs: ['components', 'inputs'],
+  fn: (components, inputs) => {
+    const w = d3.sum(components.filter((c) => c.checked > 0), (c) => c.weight);
+    return [{
+      score: w ? d3.sum(components, (c) => c.points || 0) / w * 100 : null,
+      coverage: w / 100,
+      cfo_3yr: d3.sum(inputs.filter((r) => r.item === 'cfo'), (r) => +r.value),
+    }];
+  },
+});
+</script>
+<script>
+const f2 = (v) => (v == null || isNaN(v) ? '' : d3.format('.2f')(v));
+const pc1 = (v) => (v == null || isNaN(v) ? '' : d3.format('.1%')(v));
+const drawVal = (name, src, fn) => dash.draw(name, (el) => {
+  const d = dash.data(src);
+  if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+  el.textContent = d.status === 'ok' && d.data && d.data.length ? (fn(d.data) || '—') : '—';
+});
+const fy = (rows, y, k) => (rows.find((r) => r.fy === y) || {})[k];
+drawVal('score', 'score', (r) => d3.format('.0f')(r[0].score));
+drawVal('score2', 'score', (r) => d3.format('.0f')(r[0].score) + ' / 100');
+drawVal('cover', 'score', (r) => d3.format('.0%')(r[0].coverage));
+drawVal('cfo3', 'score', (r) => d3.format(',.0f')(r[0].cfo_3yr));
+drawVal('cc', 'checks', (r) => d3.format('.0%')(fy(r, 'FY2026', 'cash_conv')));
+const selYear = () => dash.params().year || 'FY2026';
+dash.draw('m26', (el) => { el.setAttribute('data-where', 'fy=' + selYear()); const d = dash.data('checks'); if (d.status !== 'loading') el.classList.remove('dash-skeleton'); el.textContent = d.status === 'ok' && d.data.length ? (f2(fy(d.data, selYear(), 'm_score')) || '—') : '—'; });
+dash.draw('rd26', (el) => { el.setAttribute('data-where', 'fy=' + selYear()); const d = dash.data('checks'); if (d.status !== 'loading') el.classList.remove('dash-skeleton'); el.textContent = d.status === 'ok' && d.data.length ? d3.format('.0f')(fy(d.data, selYear(), 'rec_days')) : '—'; });
+dash.draw('yr1', (el) => { el.textContent = selYear(); });
+dash.draw('yr2', (el) => { el.textContent = selYear(); });
+dash.draw('scope', (el) => { const y = dash.params().year; el.textContent = y ? y + ' alone' : 'all three years'; });
+document.querySelectorAll('#fr-year').forEach((sel) => { sel.addEventListener('change', () => dash.setParams({ year: sel.value || null })); });
+document.querySelectorAll('#fr-reset').forEach((btn) => btn.addEventListener('click', () => dash.resetParams()));
+dash.onData(() => { const any = !!dash.params().year; document.querySelectorAll('#fr-reset').forEach((btn) => { btn.disabled = !any; }); });
+dash.onData(() => { document.querySelectorAll('#fr-year').forEach((sel) => { if (document.activeElement !== sel) sel.value = dash.params().year || ''; }); });
+drawVal('y25', 'checks', (r) => pc1(fy(r, 'FY2025', 'cash_yield')));
+drawVal('y26', 'checks', (r) => pc1(fy(r, 'FY2026', 'cash_yield')));
+const table = (tb, src, cols, byYear) => {
+  const d = dash.data(src);
+  tb.replaceChildren();
+  if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.textContent = 'This table could not load its data.'; return; }
+  if (d.status !== 'ok') return;
+  const y = byYear ? dash.params().year : '';
+  d.data.filter((r) => !y || r.fy === y).forEach((r) => { const tr = tb.insertRow(); cols.forEach(([fn, st]) => { const td = tr.insertCell(); td.textContent = fn(r); if (st && r[st]) td.className = r[st]; }); });
+};
+dash.draw('comptable', (tb) => table(tb, 'components', [[(r) => r.component], [(r) => r.weight], [(r) => r.checked], [(r) => r.red], [(r) => r.amber], [(r) => (r.points == null ? 'not scored' : d3.format('.1f')(r.points))]]));
+dash.draw('checkstable', (tb) => table(tb, 'checks', [[(r) => r.fy], [(r) => f2(r.m_score), 'st_m'], [(r) => pc1(r.accruals), 'st_accruals'], [(r) => pc1(r.cash_conv), 'st_cash_conv'], [(r) => (r.rec_gap === undefined ? '' : d3.format('+.1%')(r.rec_gap)), 'st_rec_gap'], [(r) => d3.format('.0f')(r.rec_days)], [(r) => pc1(r.cash_yield)], [(r) => r.gov_items, 'st_gov']], true));
+dash.draw('mvarstable', (tb) => table(tb, 'checks', [[(r) => r.fy], ...['dsri', 'gmi', 'aqi', 'sgi', 'depi', 'sgai', 'lvgi', 'tata'].map((k) => [(r) => (r[k] == null ? '' : d3.format('.3f')(r[k]))])], true));
+dash.draw('cfokey', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('cashchart', (el) => {
+  const d = dash.data('inputs');
+  el.replaceChildren();
+  if (d.status === 'error') { el.textContent = 'The chart could not load its data.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const yrs = ['FY2024', 'FY2025', 'FY2026'];
+  const val = (item, y) => +((d.data.find((r) => r.item === item && r.fy === y) || {}).value);
+  const rows = yrs.map((y) => ({ fy: y, np: val('np', y), cfo: val('cfo', y) }));
+  const W = el.clientWidth || 500, H = 250, m = { t: 10, r: 10, b: 26, l: 64 };
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Grouped bars of net profit and cash flow from operations for FY2024 to FY2026; all values are negative');
+  const x0 = d3.scaleBand().domain(yrs).range([m.l, W - m.r]).padding(0.25), x1 = d3.scaleBand().domain(['np', 'cfo']).range([0, x0.bandwidth()]).padding(0.1);
+  const y = d3.scaleLinear().domain([Math.min(0, d3.min(rows, (r) => Math.min(r.np, r.cfo))), Math.max(0, d3.max(rows, (r) => Math.max(r.np, r.cfo)))]).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(',.0f'))).call((a) => a.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').attr('transform', `translate(0,${y(0)})`).call(d3.axisTop(x0).tickSize(0)).call((a) => a.selectAll('path').style('stroke', 'var(--cds-chart-reference)')).call((a) => a.selectAll('text').attr('dy', '-0.4em'));
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  const bars = rows.flatMap((r) => [{ fy: r.fy, k: 'np', v: r.np }, { fy: r.fy, k: 'cfo', v: r.cfo }]);
+  svg.append('g').selectAll('rect').data(bars).join('rect').attr('x', (b) => x0(b.fy) + x1(b.k)).attr('width', x1.bandwidth())
+    .attr('y', (b) => Math.min(y(0), y(b.v))).attr('height', (b) => Math.abs(y(b.v) - y(0)))
+    .style('fill', (b) => (b.k === 'cfo' ? dash.colors[0] : 'var(--cds-chart-muted)'))
+    .style('opacity', (b) => (!dash.params().year || dash.params().year === b.fy ? 1 : 0.3))
+    .on('pointermove', (ev, b) => { const [mx, my] = d3.pointer(ev, el); tip.style('display', null).text(`${b.fy} · ${b.k === 'cfo' ? 'Cash from operations' : 'Net profit/(loss)'}: ₹${d3.format(',.0f')(b.v)} mn`); const tw = tip.node().offsetWidth; tip.style('left', Math.max(0, Math.min(mx + 12, W - tw)) + 'px').style('top', (my + 12) + 'px'); })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+</script>
+<script>
+window.frDl = null;
+claude.use('downloads').then((d) => {
+  window.frDl = d;
+  document.querySelectorAll('#fr-dl').forEach((b) => { b.hidden = !d; });
+  document.querySelectorAll('#fr-dl-na').forEach((s) => { s.hidden = !!d; });
+});
+const frDlMsg = (id) => { ['fr-dl-ok', 'fr-dl-no', 'fr-dl-err'].forEach((k) => document.querySelectorAll('#' + k).forEach((el) => { el.hidden = k !== id; })); };
+window.frCsv = () => {
+  const c = dash.data('checks');
+  if (c.status !== 'ok') return null;
+  const y = dash.params().year || '';
+  const NC = 'not computable';
+  const n = (v, dp) => (v == null || isNaN(v) ? NC : Number(v).toFixed(dp));
+  const s = (v) => (v ? v : NC);
+  const cols = ['fiscal_year', 'm_score', 'm_score_status', 'dsri', 'gmi', 'aqi', 'sgi', 'depi', 'sgai', 'lvgi', 'tata',
+    'accruals_ratio_pct', 'accruals_status', 'cash_conversion_3yr_pct', 'cash_conversion_status', 'receivables_minus_revenue_growth_pp', 'receivables_status',
+    'receivable_days', 'implied_yield_on_cash_pct', 'interest_on_cash_status', 'governance_items', 'governance_status'];
+  const lines = [cols.join(',')];
+  c.data.filter((r) => !y || r.fy === y).forEach((r) => {
+    lines.push([r.fy, n(r.m_score, 3), s(r.st_m), n(r.dsri, 3), n(r.gmi, 3), n(r.aqi, 3), n(r.sgi, 3), n(r.depi, 3), n(r.sgai, 3), n(r.lvgi, 3), n(r.tata, 3),
+      n(r.accruals == null ? null : r.accruals * 100, 2), s(r.st_accruals), n(r.cash_conv == null ? null : r.cash_conv * 100, 1), s(r.st_cash_conv),
+      n(r.rec_gap == null ? null : r.rec_gap * 100, 1), s(r.st_rec_gap), n(r.rec_days, 1), n(r.cash_yield == null ? null : r.cash_yield * 100, 2),
+      'not scored (FD rate NOT FOUND)', r.gov_items, s(r.st_gov)].join(','));
+  });
+  return lines.join('\r\n') + '\r\n';
+};
+document.querySelectorAll('#fr-dl').forEach((btn) => btn.addEventListener('click', async () => {
+  const csv = window.frCsv(), d = window.frDl;
+  if (!csv || !d) { frDlMsg('fr-dl-err'); return; }
+  const y = dash.params().year || 'FY2024-26';
+  try { await d.save({ filename: 'zetwerk_forensic_checks_' + y + '.csv', data: csv }); frDlMsg('fr-dl-ok'); }
+  catch (e) { frDlMsg(e && e.code === 'declined' ? 'fr-dl-no' : 'fr-dl-err'); }
+}));
+</script>
+<script>
+const frEsc = (x) => { const s = x == null ? '' : String(x); const t = /^[=+\-@\t\r]/.test(s) && isNaN(Number(s)) ? "'" + s : s; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+const frMsg2 = (prefix, id) => { ['ok', 'no', 'err'].forEach((k) => document.querySelectorAll('#' + prefix + '-' + k).forEach((el) => { el.hidden = k !== id; })); };
+claude.use('downloads').then((d) => {
+  ['fr-dls', 'fr-dli'].forEach((p) => {
+    document.querySelectorAll('#' + p).forEach((b) => { b.hidden = !d; });
+    document.querySelectorAll('#' + p + '-na').forEach((s) => { s.hidden = !!d; });
+  });
+});
+window.frScoreCsv = () => {
+  const c = dash.data('components'), s = dash.data('score');
+  if (c.status !== 'ok' || s.status !== 'ok' || !s.data.length) return null;
+  const y = dash.params().year || 'FY2024-26 (all years)';
+  const lines = [['scope', 'component', 'weight', 'years_checked', 'red_years', 'amber_years', 'points'].join(',')];
+  c.data.forEach((r) => lines.push([y, r.component, r.weight, r.checked, r.red, r.amber, r.points == null ? 'not scored' : r.points.toFixed(2)].map(frEsc).join(',')));
+  const sc = s.data[0];
+  lines.push([y, 'Forensic Risk Score (0-100)', '', '', '', '', sc.score == null ? 'NO DATA' : sc.score.toFixed(1)].map(frEsc).join(','));
+  lines.push([y, 'Weight coverage (share of 100 weight points computed, %)', '', '', '', '', (sc.coverage * 100).toFixed(0)].map(frEsc).join(','));
+  return lines.join('\r\n') + '\r\n';
+};
+window.frInputsCsv = () => {
+  const d = dash.data('inputs');
+  if (d.status !== 'ok') return null;
+  const y = dash.params().year || '';
+  const lines = [['item', 'label', 'fiscal_year', 'value', 'unit', 'source', 'pdf_page'].join(',')];
+  d.data.filter((r) => !y || r.fy === y).forEach((r) => {
+    const unit = ['auditor_change', 'qualified', 'cfo_changes'].includes(r.item) ? 'count / flag' : r.item === 'rpt_pct' ? '% of revenue' : 'Rs million';
+    lines.push([r.item, r.label, r.fy, r.value === '' || r.value == null ? 'NOT FOUND' : r.value, unit, r.source, r.pdf_page].map(frEsc).join(','));
+  });
+  return lines.join('\r\n') + '\r\n';
+};
+const frSave = async (prefix, build, name) => {
+  const csv = build(), d = await claude.use('downloads');
+  if (!csv || !d) { frMsg2(prefix, 'err'); return; }
+  try { await d.save({ filename: name + '_' + (dash.params().year || 'FY2024-26') + '.csv', data: csv }); frMsg2(prefix, 'ok'); }
+  catch (e) { frMsg2(prefix, e && e.code === 'declined' ? 'no' : 'err'); }
+};
+document.querySelectorAll('#fr-dls').forEach((b) => b.addEventListener('click', () => frSave('fr-dls', window.frScoreCsv, 'zetwerk_forensic_score_summary')));
+document.querySelectorAll('#fr-dli').forEach((b) => b.addEventListener('click', () => frSave('fr-dli', window.frInputsCsv, 'zetwerk_forensic_input_figures')));
+</script>
