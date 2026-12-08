@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0e14" />
+    <meta name="description" content="A stadium built in code. Pick the stand, the block, the row and the seat, fly down to it and get a ticket with the view from that seat." />
+    <title>Parkside Arena · Pick your seat</title>
+  </head>
+  <body>
+    <canvas id="c" aria-label="3D stadium"></canvas>
+
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <b>Parkside Arena</b>
+          <small>Final · Sat 19 Dec · 18:00</small>
+        </div>
+      </div>
+      <nav id="crumbs" class="crumbs" aria-label="Where you are"></nav>
+      <button id="tour" class="pill" aria-label="Play the auto tour">▶ Tour</button>
+    </header>
+
+    <div id="tip" class="tip" role="status" hidden></div>
+    <p id="hint" class="hint"></p>
+    <p id="stats" class="stats"></p>
+    <aside id="ticket" class="ticket" aria-live="polite" hidden></aside>
+    <div id="loading" class="loading">Building the stadium…</div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
