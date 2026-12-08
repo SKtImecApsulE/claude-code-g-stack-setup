@@ -16,7 +16,8 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = true;
+// Phones skip shadows: the shadow pass draws the whole scene a second time each frame.
+renderer.shadowMap.enabled = !small;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
@@ -38,8 +39,8 @@ scene.add(sky);
 scene.add(new THREE.HemisphereLight('#dbe8ff', '#4d5a3a', 0.75));
 const sun = new THREE.DirectionalLight('#ffd9a8', 2.7);
 sun.position.set(-230, 150, 130);
-sun.castShadow = true;
-sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
+sun.castShadow = !small;
+sun.shadow.mapSize.setScalar(4096);
 Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 20, far: 800 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.6;
@@ -625,4 +626,4 @@ setTimeout(async () => {
 }, 500);
 
 // Expose a tiny hook for automated checks.
-window.__stadium = { hoverFor, boxAt, flight, st, seats, blocks, boxes, goStand, goBlock, goSeat, goVip, goBox, goOverview, BOX_FLOOR };
+window.__stadium = { shadows: renderer.shadowMap.enabled, hoverFor, boxAt, flight, st, seats, blocks, boxes, goStand, goBlock, goSeat, goVip, goBox, goOverview, BOX_FLOOR };
