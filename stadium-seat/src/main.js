@@ -626,4 +626,4 @@ setTimeout(async () => {
 }, 500);
 
 // Expose a tiny hook for automated checks.
-window.__stadium = { shadows: renderer.shadowMap.enabled, hoverFor, boxAt, flight, st, seats, blocks, boxes, goStand, goBlock, goSeat, goVip, goBox, goOverview, BOX_FLOOR };
+window.__stadium = { scene, shadows: renderer.shadowMap.enabled, hoverFor, boxAt, flight, st, seats, blocks, boxes, goStand, goBlock, goSeat, goVip, goBox, goOverview, BOX_FLOOR };

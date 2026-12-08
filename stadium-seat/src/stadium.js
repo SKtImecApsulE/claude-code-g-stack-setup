@@ -371,9 +371,10 @@ function buildBoxes(scene) {
   return boxes;
 }
 
-function buildRoof(scene) {
+function buildRoof(scene, lite) {
   const { dIn, dOut, hIn, hOut, trusses } = ROOF;
-  const segs = 720, rad = 10;
+  // segs stays a multiple of the truss count so a vertex sits under every truss.
+  const segs = lite ? 336 : 720, rad = 10;
   const pos = [], idx = [];
   for (let j = 0; j <= segs; j++) {
     const t = (j / segs) * TAU;
@@ -426,7 +427,7 @@ function buildRoof(scene) {
       const [x, z] = ring(d, (i / 400) * TAU);
       pts.push(new THREE.Vector3(x, h, z));
     }
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 600, r, 8, true), steel);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), lite ? 240 : 600, r, 8, true), steel);
     tube.castShadow = true;
     scene.add(tube);
   }
@@ -529,10 +530,12 @@ function buildPark(scene, lite) {
 
 // lite: phones and other small screens get fewer trees and simpler seats.
 export function buildStadium(scene, { lite = false } = {}) {
+  // Around the ring: 240 segments stay within 1.3 cm of the true curve (480: 0.3 cm).
+  const segs = lite ? 240 : 480;
   const concrete = concreteTexture();
   concrete.repeat.set(1, 1);
   const bowl = new THREE.Mesh(
-    sweep(bowlProfile(), { segs: 480, uRepeat: 240, vScale: 0.25 }),
+    sweep(bowlProfile(), { segs, uRepeat: 240, vScale: 0.25 }),
     new THREE.MeshStandardMaterial({ map: concrete, color: '#d8d3ca', roughness: 0.95, side: THREE.DoubleSide }),
   );
   bowl.castShadow = bowl.receiveShadow = true;
@@ -540,7 +543,7 @@ export function buildStadium(scene, { lite = false } = {}) {
 
   const facadeTex = facadeTexture();
   const facade = new THREE.Mesh(
-    sweep([[FACADE_D, 0], [FACADE_D, TIERS[2].hTop + 2.6]], { segs: 480, uRepeat: 150, vScale: 1 / (TIERS[2].hTop + 2.6) }),
+    sweep([[FACADE_D, 0], [FACADE_D, TIERS[2].hTop + 2.6]], { segs, uRepeat: 150, vScale: 1 / (TIERS[2].hTop + 2.6) }),
     new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide }),
   );
   facade.castShadow = facade.receiveShadow = true;
@@ -553,7 +556,7 @@ export function buildStadium(scene, { lite = false } = {}) {
     [TIERS[1].d0 - 0.08, TIERS[0].hTop + 1.2, TIERS[1].h0 - 0.3, 14],
     [TIERS[2].d0 - 0.08, BOX_FLOOR + 0.5, TIERS[2].h0 - 0.4, 18],
   ]) {
-    scene.add(new THREE.Mesh(sweep([[d, h1], [d, h2]], { segs: 480, uRepeat: rep }), ledMat));
+    scene.add(new THREE.Mesh(sweep([[d, h1], [d, h2]], { segs, uRepeat: rep }), ledMat));
   }
 
   const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture() });
@@ -572,7 +575,7 @@ export function buildStadium(scene, { lite = false } = {}) {
   buildPitch(scene);
   const seats = buildSeats(scene, lite);
   const boxes = buildBoxes(scene);
-  const roofMat = buildRoof(scene);
+  const roofMat = buildRoof(scene, lite);
   buildPark(scene, lite);
   return { seats, boxes, roofMat, bowl };
 }
