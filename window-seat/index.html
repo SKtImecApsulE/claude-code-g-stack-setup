@@ -47,8 +47,14 @@ body.bare .top{top:calc(12px + env(safe-area-inset-top,0px))}
 #car::-webkit-scrollbar{display:none}
 #car.zoom{transform:scale(3.4);opacity:0;filter:blur(3px)}
 #car.snap{transition:none}
-.end{height:150px;margin:0;background:linear-gradient(#cdcfd2,#d9dadc);border-radius:46px 46px 0 0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:16px;color:#7b808a;font-size:13px;font-weight:600}
-.end.btm{border-radius:0 0 46px 46px;align-items:flex-start;padding:16px 0 0;height:190px}
+.end{position:relative;aspect-ratio:576/340;background:#8f8f93 url(scenery/floor.jpg) 0 100%/100% auto repeat-y;overflow:hidden}
+.end.btm{background-position:0 0}
+.end::before{content:"";position:absolute;left:0;right:0;top:0;height:32%;background:linear-gradient(#9fa0a4,#929397)}
+.end.btm::before{top:auto;bottom:0;height:39%;background:linear-gradient(#929397,#9fa0a4)}
+.end .wl{position:absolute;left:0;right:0;top:32%;height:11%;background:linear-gradient(#efeeeb,#d4d3d0);box-shadow:0 10px 14px -8px rgba(0,0,0,.4)}
+.end.btm .wl{top:auto;bottom:39%;background:linear-gradient(#d4d3d0,#efeeeb);box-shadow:0 -10px 14px -8px rgba(0,0,0,.4)}
+.end .dr{position:absolute;left:48.6%;width:16.2%;top:0;bottom:0;background:linear-gradient(#97989c,#8d8e92);box-shadow:inset 3px 0 0 #c4c5c8,inset -3px 0 0 #c4c5c8}
+.end .dr::after{content:"";position:absolute;left:8%;width:46%;top:36%;height:28%;border-radius:2px;background:linear-gradient(90deg,#dfe7ec,#c9d3da);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 .row{position:relative;aspect-ratio:576/178;background:#d6d7d9 url(scenery/row.jpg) 0 0/100% 100%}
 .seat{position:absolute;top:0;height:100%;background-color:#22305a;background-image:url(scenery/seats.jpg);background-repeat:no-repeat;border-radius:10px;transition:filter .15s,transform .15s}
 .seat:hover{filter:brightness(1.08)}
@@ -216,9 +222,9 @@ function seed(){
 }
 function buildMap(){
  const seat=(r,c)=>{const [x0,w,lx,sx]=SC[c],tk=taken.has(r+c);return`<button class="seat${tk?' taken':''}${st.kept===r+c?' kept':''}" data-id="${r}${c}" aria-label="Seat ${r}${c}${tk?', taken':''}" style="left:${x0/5.76}%;width:${w/5.76}%;background-size:${409/w*100}% 200%;background-position:${sx/(409-w)*100}% ${tk?100:0}%"><b style="left:${lx/w*100}%">${r}${c}</b></button>`};
- let h=`<div class="end">Car ${CAR} · Reserved · ${st.dir==='W'?'Shin-Osaka':'Tokyo'} ahead</div>`;
+ let h=`<div class="end"><i class="wl"><b class="dr"></b></i></div>`;
  for(let r=1;r<=ROWS;r++)h+=`<div class="row" id="r${r}">${[...'ABCDE'].map(c=>seat(r,c)).join('')}</div>`;
- $('#car').innerHTML=h+`<div class="end btm">Car ${CAR+1} behind</div>`;
+ $('#car').innerHTML=h+`<div class="end btm"><i class="wl"><b class="dr"></b></i></div>`;
  $('#mapPill').textContent=`${fmt(st.dep)} · ${st.dir==='W'?'Westbound':'Eastbound'}`;
 }
 $('#car').addEventListener('click',e=>{
