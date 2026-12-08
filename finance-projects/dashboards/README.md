@@ -16,8 +16,8 @@ The dashboards are private until the owner shares them.
 
 | Dashboard | Filters | Reset | CSV downloads |
 |---|---|---|---|
-| IPO | Issue type (mostly fresh / mostly OFS), listing month, issue size band | Reset filters | The IPOs in view: all columns, gains, fresh share and source links |
-| Overlap | Fund picker (any 2–5 funds; the allocation is split equally) | Reset to all five | Combined portfolio (every stock, with its weight in each fund) and the overlap matrix with summary figures |
+| IPO | Issue type (mostly fresh / mostly OFS), listing month, issue size band | Reset filters | The IPOs in view (all columns, gains, fresh share, source links); summary stats for the current view and every issue type, month and size group |
+| Overlap | Fund picker (any 2–5 funds; the allocation is split equally) | Reset to all five | Combined portfolio (every stock, with its weight in each fund); overlap matrix with summary figures; stocks held by 3+ chosen funds; all industries (not just the top 5) |
 | Forensic | Year (all years / FY2024 / FY2025 / FY2026) | Reset to all years | Checks by year, score summary, and input figures with sources |
 
 Every figure on a page is computed in the page from its data file, and is marked so the dashboard's Sources panel can show where it came from. Downloads follow the current filters and ask the viewer to confirm before saving.
