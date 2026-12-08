@@ -50,7 +50,9 @@ field of view so the same width stays in shot, the ticket drops its snapshot
 no shadows (the shadow pass would draw the whole scene a second time each
 frame). Small screens also draw a lighter seat (the back as a box
 and the cushion as one top face: 28 vertices instead of 48) and about 500 trees
-kept near the stadium instead of about 1,300 across the whole park.
+kept near the stadium instead of about 1,300 across the whole park. The bowl, facade and LED
+rings use 240 segments around instead of 480 (within 1.3 cm of the true curve),
+and the roof 336 instead of 720.
 
 Picking does not raycast 100k instances: each tier has an invisible sloped
 shell, and the hit point is turned back into tier, row and block with the
