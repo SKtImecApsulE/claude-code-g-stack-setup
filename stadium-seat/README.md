@@ -47,7 +47,8 @@ sheet at the bottom, and its button goes in; tapping the same thing again does
 too. Drag to orbit or look around, pinch to zoom. Tall screens get a wider
 field of view so the same width stays in shot, the ticket drops its snapshot
 (the live view is right behind it), and rendering uses a lower pixel ratio and
-a smaller shadow map. Small screens also draw a lighter seat (the back as a box
+no shadows (the shadow pass would draw the whole scene a second time each
+frame). Small screens also draw a lighter seat (the back as a box
 and the cushion as one top face: 28 vertices instead of 48) and about 500 trees
 kept near the stadium instead of about 1,300 across the whole park.
 
