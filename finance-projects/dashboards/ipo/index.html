@@ -1,0 +1,276 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.ipo { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.ipo h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.ipo h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-sm); }
+.ipo .lede { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-lg); max-width: 70ch; }
+.ipo .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ipo .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.ipo .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.ipo .card .label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.ipo .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.ipo .gap { border-left: 3px solid var(--color-warn); background: var(--color-panel); padding: var(--cds-pad-md) var(--cds-pad-lg); border-radius: var(--cds-radius); margin-top: var(--cds-gap-lg); max-width: 80ch; }
+.ipo .chartbox { position: relative; min-height: 640px; }
+.ipo .chartbox svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.ipo .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.ipo .tablewrap { overflow-x: auto; }
+.ipo table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.ipo th, .ipo td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.ipo th:nth-child(-n+3), .ipo td:nth-child(-n+3) { text-align: left; }
+.ipo th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.ipo .nf { color: var(--color-fg-muted); }
+.ipo .pos { color: var(--color-ok); } .ipo .neg { color: var(--color-bad); }
+.ipo details { margin-top: var(--cds-gap-xl); max-width: 85ch; }
+.ipo details li { margin-bottom: var(--cds-gap-xs); }
+.ipo .filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-md); margin: 0 0 var(--cds-gap-md); }
+.ipo .filterbar label { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.ipo .reset-btn { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); cursor: pointer; }
+.ipo .reset-btn:disabled { color: var(--color-fg-muted); cursor: default; opacity: 0.6; }
+.ipo .dlbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin: 0 0 var(--cds-gap-sm); }
+</style>
+<div class="ipo">
+  <h1 id="title">IPO Listing Reality Checker</h1>
+  <p class="muted">Last 40 mainboard IPOs listed on BSE up to the fixed cut-off of 7 Dec 2026 · Official data only (SEBI, BSE) · Educational study, no view on any IPO, no grey market premium data</p>
+  <div class="filterbar" id="type-filter"><label for="ipo-type">Issue type</label><select id="ipo-type" class="dash-select" aria-label="Issue type"><option value="">All issue types</option><option value="fresh">Mostly fresh issue (fresh ≥ 50% of issue)</option><option value="ofs">Mostly offer for sale (OFS &gt; 50%)</option></select><label for="ipo-month">Listing month</label><select id="ipo-month" class="dash-select" aria-label="Listing month"><option value="">All months</option><option value="2026-09">Sep 2026</option><option value="2026-10">Oct 2026</option><option value="2026-11">Nov 2026</option><option value="2026-12">Dec 2026 (to cut-off)</option></select><label for="ipo-size">Issue size</label><select id="ipo-size" class="dash-select" aria-label="Issue size"><option value="">All sizes</option><option value="lt250">Under ₹250 cr</option><option value="250-750">₹250–750 cr</option><option value="750-2000">₹750–2,000 cr</option><option value="ge2000">₹2,000 cr and above</option></select><button type="button" id="ipo-reset" class="reset-btn">Reset filters</button><span class="muted">The filters combine. Issue type and issue size need the final prospectus, so the 7 IPOs without one drop out when either is chosen. Small groups (one month, one type) are too few to read much into.</span></div>
+  <p class="lede" id="takeaway"><b data-draw="scope">—</b>: of the <b class="dash-skeleton" data-draw="priced" data-source="stats" data-field="priced" data-row="0">—</b> IPOs with an official final issue price, the median closed <b class="dash-skeleton" data-draw="medclose" data-source="stats" data-field="median_close" data-row="0">—</b> above it on listing day, and <b class="dash-skeleton" data-draw="pctpos" data-source="stats" data-field="pct_positive" data-row="0">—</b> closed above issue price. The question the study asks, whether subscription explains listing gains, cannot be tested yet: no official subscription figures could be retrieved.</p>
+
+  <div class="cards" id="cards">
+    <div class="card"><div class="label">IPOs in sample</div><div class="big dash-skeleton" data-draw="sample" data-source="stats" data-field="sample" data-row="0">—</div><div class="muted">in view, of 40 listed 17 Sep – 3 Dec 2026</div></div>
+    <div class="card"><div class="label">Median listing gain, on close</div><div class="big dash-skeleton" data-draw="medclose2" data-source="stats" data-field="median_close" data-row="0">—</div><div class="muted">vs issue price</div></div>
+    <div class="card"><div class="label">Median listing gain, on open</div><div class="big dash-skeleton" data-draw="medopen" data-source="stats" data-field="median_open" data-row="0">—</div><div class="muted">vs issue price</div></div>
+    <div class="card"><div class="label">Worst / best close</div><div class="big dash-skeleton"><span data-draw="mingain" data-source="stats" data-field="min_gain" data-row="0">—</span> / <span data-draw="maxgain" data-source="stats" data-field="max_gain" data-row="0">—</span></div><div class="muted">listing-day gain on close</div></div>
+    <div class="card"><div class="label">Subscription figures found</div><div class="big dash-skeleton" data-draw="subfound" data-source="stats" data-field="sub_found" data-row="0">—</div><div class="muted">of <span data-draw="subneed" data-source="stats" data-field="sub_needed" data-row="0">—</span> needed (QIB, NII, Retail, Total per IPO)</div></div>
+  </div>
+
+  <div class="gap" id="data-gap">
+    <b>Why the bucket, correlation and hit-rate results are missing.</b> Final category-wise subscription (QIB, NII, Retail, Total) is published only on the NSE and BSE bid-detail pages, which refused automated access, so every value is NOT FOUND and nothing was estimated. The Excel workbook computes the QIB buckets (&lt;10x, 10–50x, 50–100x, &gt;100x), Spearman correlations and the leave-one-out ±5pp hit rate automatically once official final-day figures are entered.
+  </div>
+
+  <h2 id="gains-heading">Listing-day gain for each IPO with an official issue price, within the filters</h2>
+  <p class="muted">Bars: gain on the close. Dots: gain on the open. Dashed line: median on the close. Hover or tap a bar for values.</p>
+  <div class="chartbox" id="gains-chart" data-draw="gainschart" data-source="gains"></div>
+
+  <h2 id="table-heading">IPOs in view: <span data-draw="nrows" data-source="stats" data-field="sample" data-row="0">—</span></h2>
+  <p class="muted">NOT FOUND = not available from an official source reachable for this study. Seven issuers have only a red herring prospectus on SEBI, which gives a price band but no final price.</p>
+  <div class="dlbar" id="download-bar"><button type="button" id="ipo-dl" class="reset-btn" hidden>Download CSV of the IPOs in view</button><span id="ipo-dl-na" class="muted" hidden>Downloads aren't available in this view; use Sources to download the full file.</span><span id="ipo-dl-ok" class="muted" hidden>Saved.</span><span id="ipo-dl-no" class="muted" hidden>Download cancelled.</span><span id="ipo-dl-err" class="muted" hidden>The download didn't work. Try again once the table has loaded.</span></div>
+  <div class="tablewrap">
+    <table id="ipo-table" data-source="ipos" data-row-key="symbol">
+      <thead><tr>
+        <th data-field="symbol">Symbol</th><th data-field="company">Company</th><th data-field="listing_date">Listed</th>
+        <th data-field="issue_price">Issue price (₹)</th><th data-field="issue_size_cr">Size (₹ cr)</th><th data-field="fresh_cr">Fresh (₹ cr)</th><th data-field="ofs_cr">OFS (₹ cr)</th><th data-source="classified" data-field="fresh_share">Fresh share</th>
+        <th data-field="listing_open">Open (₹)</th><th data-field="listing_close">Close (₹)</th>
+        <th data-source="gains" data-field="gain_close">Gain on close</th><th data-source="gains" data-field="gain_open">Gain on open</th>
+        <th data-field="qib_x">QIB (x)</th>
+      </tr></thead>
+      <tbody data-draw="ipotable"></tbody>
+    </table>
+  </div>
+
+  <details id="method">
+    <summary>Method, sources and limits</summary>
+    <ul>
+      <li><b>Cut-off:</b> 7 Dec 2026, fixed. Sample: the 40 most recent mainboard IPOs (issuers with a SEBI offer document) whose shares first traded on BSE.</li>
+      <li><b>Listing date and prices:</b> BSE daily equity bhavcopy; the listing date is the first day a new ISIN trades with a previous close of 0.</li>
+      <li><b>Issue price, fresh issue, OFS:</b> final Prospectus filed with SEBI (cover page and the stated offer price page, cited per row). Each amount was checked as shares × offer price.</li>
+      <li><b>Listing gain</b> = (listing-day close − issue price) / issue price × 100; the same on the open price.</li>
+      <li><b>Excluded:</b> HGS (India), LIQVD Digital and Amtech Esters (no BSE listing found; NSE could not be checked) and Monomark Engineering and Swara Baby Products (not listed by the cut-off).</li>
+      <li><b>Limits:</b> 40 IPOs from one three-month market phase is a small sample; BSE prices only; subscription data missing. All data accessed 7 Dec 2026.</li>
+    </ul>
+  </details>
+</div>
+<script>
+const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+window.ipoType = (r) => {
+  const f = r.fresh_cr === '' || r.fresh_cr == null ? null : +r.fresh_cr, o = r.ofs_cr === '' || r.ofs_cr == null ? null : +r.ofs_cr;
+  if (f === null || o === null || f + o <= 0) return '';
+  return f / (f + o) >= 0.5 ? 'fresh' : 'ofs';
+};
+window.ipoSize = (r) => {
+  const v = r.issue_size_cr === '' || r.issue_size_cr == null ? null : +r.issue_size_cr;
+  if (v === null || isNaN(v)) return '';
+  return v < 250 ? 'lt250' : v < 750 ? '250-750' : v < 2000 ? '750-2000' : 'ge2000';
+};
+window.ipoInView = (r) => {
+  const p = dash.params(), t = p.issue_type || '', m = p.month || '', z = p.size || '';
+  return (!t || window.ipoType(r) === t) && (!m || String(r.listing_date).slice(0, 7) === m) && (!z || window.ipoSize(r) === z);
+};
+dash.calc('classified', {
+  title: 'Issue type',
+  description: 'Fresh issue as a share of issue size, and the issue type: mostly fresh (fresh ≥ 50%) or mostly OFS.',
+  inputs: ['ipos'],
+  fn: (ipos) => ipos.map((r) => {
+    const f = num(r.fresh_cr), o = num(r.ofs_cr);
+    const share = f !== null && o !== null && f + o > 0 ? f / (f + o) : null;
+    return { symbol: r.symbol, fresh_share: share, issue_type: share === null ? '' : share >= 0.5 ? 'fresh' : 'ofs' };
+  }),
+});
+dash.calc('gains', {
+  title: 'Listing-day gains',
+  description: 'Gain vs issue price on the listing-day close and open, for IPOs with an official issue price, within the issue type, listing month and issue size chosen.',
+  inputs: ['ipos'],
+  fn: (ipos) => { const p = dash.params(); return ipos.filter((r) => num(r.issue_price) && num(r.listing_close) !== null && (!p.issue_type || window.ipoType(r) === p.issue_type) && (!p.month || String(r.listing_date).slice(0, 7) === p.month) && (!p.size || window.ipoSize(r) === p.size)).map((r) => ({
+    symbol: r.symbol,
+    gain_close: (num(r.listing_close) - num(r.issue_price)) / num(r.issue_price) * 100,
+    gain_open: (num(r.listing_open) - num(r.issue_price)) / num(r.issue_price) * 100,
+  })); },
+});
+dash.calc('stats', {
+  title: 'Headline figures',
+  description: 'For the issue type, listing month and issue size chosen: IPOs in view, IPOs with an issue price, median gains, share closing above issue price, range, and subscription values found and needed.',
+  inputs: ['ipos', 'gains'],
+  fn: (all, gains) => {
+    const p = dash.params(), t = p.issue_type || '', m = p.month || '', z = p.size || '';
+    const ipos = all.filter((r) => (!t || window.ipoType(r) === t) && (!m || String(r.listing_date).slice(0, 7) === m) && (!z || window.ipoSize(r) === z));
+    const c = gains.map((g) => g.gain_close), o = gains.map((g) => g.gain_open);
+    const subs = ipos.reduce((n, r) => n + ['qib_x', 'nii_x', 'retail_x', 'total_x'].filter((k) => num(r[k]) !== null).length, 0);
+    return [{
+      sample: ipos.length, priced: gains.length,
+      median_close: d3.median(c), median_open: d3.median(o),
+      pct_positive: c.length ? c.filter((x) => x > 0).length / c.length * 100 : null,
+      min_gain: d3.min(c), max_gain: d3.max(c), sub_found: subs, sub_needed: ipos.length * 4,
+    }];
+  },
+});
+</script>
+<script>
+const pct = (v) => (v === null || v === undefined || isNaN(v) ? '—' : d3.format('+.1f')(v) + '%');
+const statDraw = (name, field, fmt) => dash.draw(name, (el) => {
+  const s = dash.data('stats');
+  if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+  if (el.parentElement) el.parentElement.classList.remove('dash-skeleton');
+  el.textContent = s.status === 'ok' && s.data && s.data[0] ? fmt(s.data[0][field]) : '—';
+});
+statDraw('priced', 'priced', (v) => String(v));
+statDraw('sample', 'sample', (v) => String(v));
+statDraw('medclose', 'median_close', pct);
+statDraw('medclose2', 'median_close', pct);
+statDraw('medopen', 'median_open', pct);
+statDraw('pctpos', 'pct_positive', (v) => (v == null ? '—' : d3.format('.0f')(v) + '%'));
+statDraw('mingain', 'min_gain', pct);
+statDraw('maxgain', 'max_gain', pct);
+statDraw('subfound', 'sub_found', (v) => String(v));
+statDraw('subneed', 'sub_needed', (v) => String(v));
+statDraw('nrows', 'sample', (v) => String(v));
+dash.draw('scope', (el) => {
+  const p = dash.params(), t = p.issue_type || '', m = p.month || '', z = p.size || '';
+  const months = { '2026-09': 'listed Sep 2026', '2026-10': 'listed Oct 2026', '2026-11': 'listed Nov 2026', '2026-12': 'listed Dec 2026' };
+  const sizes = { lt250: 'under ₹250 cr', '250-750': 'of ₹250–750 cr', '750-2000': 'of ₹750–2,000 cr', ge2000: 'of ₹2,000 cr and above' };
+  if (!t && !m && !z) { el.textContent = 'All 40 IPOs'; return; }
+  const a = t === 'fresh' ? 'Mostly fresh-issue IPOs' : t === 'ofs' ? 'Mostly offer-for-sale IPOs' : 'IPOs';
+  el.textContent = [a, z ? sizes[z] : '', m ? months[m] : ''].filter(Boolean).join(' ');
+});
+document.querySelectorAll('#ipo-reset').forEach((btn) => btn.addEventListener('click', () => dash.resetParams()));
+dash.onData(() => { const p = dash.params(); const any = !!(p.issue_type || p.month || p.size); document.querySelectorAll('#ipo-reset').forEach((btn) => { btn.disabled = !any; }); });
+document.querySelectorAll('#ipo-size').forEach((sel) => sel.addEventListener('change', () => dash.setParams({ size: sel.value || null })));
+dash.onData(() => { document.querySelectorAll('#ipo-size').forEach((sel) => { if (document.activeElement !== sel) sel.value = dash.params().size || ''; }); });
+document.querySelectorAll('#ipo-month').forEach((sel) => sel.addEventListener('change', () => dash.setParams({ month: sel.value || null })));
+dash.onData(() => { document.querySelectorAll('#ipo-month').forEach((sel) => { if (document.activeElement !== sel) sel.value = dash.params().month || ''; }); });
+document.querySelectorAll('#ipo-type').forEach((sel) => sel.addEventListener('change', () => dash.setParams({ issue_type: sel.value || null })));
+dash.onData(() => { document.querySelectorAll('#ipo-type').forEach((sel) => { if (document.activeElement !== sel) sel.value = dash.params().issue_type || ''; }); });
+</script>
+<script>
+dash.draw('gainschart', (el) => {
+  const g = dash.data('gains'), ip = dash.data('ipos');
+  el.replaceChildren();
+  if (g.status === 'error' || ip.status === 'error') { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'The chart could not load its data.'; el.append(p); return; }
+  if (g.status === 'ok' && ip.status === 'ok' && !g.data.length) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No IPO with an official issue price matches these filters.'; el.append(p); return; }
+  if (g.status !== 'ok' || ip.status !== 'ok') { el.textContent = '—'; return; }
+  const date = new Map(ip.data.map((r) => [r.symbol, r.listing_date]));
+  const rows = [...g.data].sort((a, b) => d3.descending(a.gain_close, b.gain_close));
+  const W = el.clientWidth || 600, rowH = 18, top = 8, bottom = 28;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('role', 'img')
+    .attr('aria-label', 'Horizontal bar chart of listing-day gain on close for each IPO, sorted from highest to lowest, with the gain on open as dots.');
+  const labels = svg.append('g');
+  labels.selectAll('text').data(rows).join('text').text((d) => d.symbol);
+  const lw = d3.max(labels.selectAll('text').nodes(), (n) => n.getComputedTextLength()) || 60;
+  labels.remove();
+  const left = lw + 12, right = 44;
+  const H = top + rows.length * rowH + bottom;
+  svg.attr('height', H);
+  const ext = d3.extent([0, ...rows.map((d) => d.gain_close), ...rows.map((d) => d.gain_open)]);
+  const x = d3.scaleLinear().domain(ext).nice().range([left, W - right]);
+  const y = d3.scaleBand().domain(rows.map((d) => d.symbol)).range([top, top + rows.length * rowH]).padding(0.2);
+  svg.append('g').attr('transform', `translate(0,${H - bottom})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - left) / 90))).tickFormat((v) => v + '%'))
+    .call((a) => a.selectAll('line,path').style('stroke', 'var(--cds-chart-axis)'));
+  svg.append('g').selectAll('line').data(x.ticks(Math.max(3, Math.floor((W - left) / 90)))).join('line')
+    .attr('x1', (d) => x(d)).attr('x2', (d) => x(d)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(rows).join('text').attr('x', left - 6).attr('y', (d) => y(d.symbol) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((d) => d.symbol);
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (d) => Math.min(x(0), x(d.gain_close))).attr('width', (d) => Math.abs(x(d.gain_close) - x(0)))
+    .attr('y', (d) => y(d.symbol)).attr('height', y.bandwidth())
+    .style('fill', (d) => (d.gain_close >= 0 ? dash.colors[0] : 'var(--cds-chart-status-critical)'));
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (d) => x(d.gain_open)).attr('cy', (d) => y(d.symbol) + y.bandwidth() / 2).attr('r', 3).style('fill', 'var(--color-fg)');
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)');
+  const med = d3.median(rows, (d) => d.gain_close);
+  svg.append('line').attr('x1', x(med)).attr('x2', x(med)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', 0).attr('width', W).attr('y', (d) => y(d.symbol)).attr('height', y.step()).style('fill', 'transparent')
+    .on('pointermove', (ev, d) => {
+      const [mx, my] = d3.pointer(ev, el);
+      tip.style('display', null).text(`${d.symbol} · listed ${date.get(d.symbol)} · close ${d3.format('+.1f')(d.gain_close)}% · open ${d3.format('+.1f')(d.gain_open)}%`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.max(0, Math.min(mx + 12, W - tw)) + 'px').style('top', (my + 14) + 'px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+</script>
+<script>
+dash.draw('ipotable', (tb) => {
+  const ip = dash.data('ipos'), g = dash.data('gains'), cl = dash.data('classified');
+  tb.replaceChildren();
+  if (ip.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 13; td.textContent = 'The table could not load its data.'; return; }
+  const share = new Map((cl.status === 'ok' ? cl.data : []).map((r) => [r.symbol, r.fresh_share]));
+  if (ip.status !== 'ok') return;
+  const gm = new Map((g.status === 'ok' ? g.data : []).map((r) => [r.symbol, r]));
+  const money = (v) => (v === '' || v == null ? 'NOT FOUND' : d3.format(',.2f')(+v));
+  ip.data.filter(window.ipoInView).forEach((r) => {
+    const tr = tb.insertRow();
+    const gg = gm.get(r.symbol);
+    const sh = share.get(r.symbol);
+    const cells = [r.symbol, r.company, r.listing_date, money(r.issue_price), money(r.issue_size_cr), money(r.fresh_cr), money(r.ofs_cr), sh == null ? 'NOT FOUND' : d3.format('.0%')(sh), money(r.listing_open), money(r.listing_close),
+      gg ? d3.format('+.1f')(gg.gain_close) + '%' : 'NOT FOUND', gg ? d3.format('+.1f')(gg.gain_open) + '%' : 'NOT FOUND', r.qib_x === '' || r.qib_x == null ? 'NOT FOUND' : r.qib_x];
+    cells.forEach((c, i) => {
+      const td = tr.insertCell(); td.textContent = c;
+      if (c === 'NOT FOUND') td.className = 'nf';
+      else if (i === 10 || i === 11) td.className = (i === 10 ? gg.gain_close : gg.gain_open) >= 0 ? 'pos' : 'neg';
+    });
+  });
+});
+</script>
+<script>
+window.ipoDl = null;
+claude.use('downloads').then((d) => {
+  window.ipoDl = d;
+  document.querySelectorAll('#ipo-dl').forEach((b) => { b.hidden = !d; });
+  document.querySelectorAll('#ipo-dl-na').forEach((s) => { s.hidden = !!d; });
+});
+const ipoDlMsg = (id) => { ['ipo-dl-ok', 'ipo-dl-no', 'ipo-dl-err'].forEach((k) => document.querySelectorAll('#' + k).forEach((el) => { el.hidden = k !== id; })); };
+window.ipoCsv = () => {
+  const ip = dash.data('ipos'), g = dash.data('gains'), cl = dash.data('classified');
+  if (ip.status !== 'ok') return null;
+  const gm = new Map((g.status === 'ok' ? g.data : []).map((r) => [r.symbol, r]));
+  const sm = new Map((cl.status === 'ok' ? cl.data : []).map((r) => [r.symbol, r.fresh_share]));
+  const NF = 'NOT FOUND';
+  const v = (x) => (x === '' || x == null ? NF : x);
+  const txt = (x) => { const s = x == null ? '' : String(x); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+  const esc = (x) => { const s = String(x); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const cols = ['symbol', 'company', 'listing_date', 'issue_price_rs', 'issue_size_rs_cr', 'fresh_issue_rs_cr', 'ofs_rs_cr', 'fresh_share_pct', 'listing_open_rs', 'listing_close_rs', 'gain_on_close_pct', 'gain_on_open_pct', 'qib_x', 'nii_x', 'retail_x', 'total_x', 'offer_document', 'offer_document_pages', 'listing_price_source', 'note'];
+  const lines = [cols.join(',')];
+  ip.data.filter(window.ipoInView).forEach((r) => {
+    const gg = gm.get(r.symbol), sh = sm.get(r.symbol);
+    const row = [r.symbol, txt(r.company), r.listing_date, v(r.issue_price), v(r.issue_size_cr), v(r.fresh_cr), v(r.ofs_cr), sh == null ? NF : (sh * 100).toFixed(1),
+      v(r.listing_open), v(r.listing_close), gg ? gg.gain_close.toFixed(2) : NF, gg ? gg.gain_open.toFixed(2) : NF,
+      v(r.qib_x), v(r.nii_x), v(r.retail_x), v(r.total_x), v(r.offer_doc), v(r.offer_doc_pages), v(r.price_source), txt(r.note)];
+    lines.push(row.map(esc).join(','));
+  });
+  return lines.join('\r\n') + '\r\n';
+};
+document.querySelectorAll('#ipo-dl').forEach((btn) => btn.addEventListener('click', async () => {
+  const csv = window.ipoCsv(), d = window.ipoDl;
+  if (!csv || !d) { ipoDlMsg('ipo-dl-err'); return; }
+  const p = dash.params(), tag = [p.issue_type, p.month, p.size].filter(Boolean).join('_');
+  try { await d.save({ filename: 'ipo_listing_reality_checker' + (tag ? '_' + tag : '_all') + '.csv', data: csv }); ipoDlMsg('ipo-dl-ok'); }
+  catch (e) { ipoDlMsg(e && e.code === 'declined' ? 'ipo-dl-no' : 'ipo-dl-err'); }
+}));
+</script>

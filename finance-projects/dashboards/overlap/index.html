@@ -1,0 +1,354 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.mf { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.mf h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.mf h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-xl) 0 var(--cds-gap-sm); }
+.mf .lede { margin: 0 0 var(--cds-gap-lg); max-width: 72ch; }
+.mf .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.mf .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.mf .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.mf .card .label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.mf .card .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.mf .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+.mf .chartbox { position: relative; min-height: 340px; }
+.mf .chartbox svg text { font-size: var(--cds-font-size-caption); }
+.mf .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.mf .tablewrap { overflow-x: auto; }
+.mf table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.mf th, .mf td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.mf th:first-child, .mf td:first-child { text-align: left; white-space: normal; }
+.mf th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.mf details { margin-top: var(--cds-gap-xl); max-width: 85ch; }
+.mf details li { margin-bottom: var(--cds-gap-xs); }
+.mf .filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-xs) var(--cds-gap-md); margin: 0 0 var(--cds-gap-md); padding: var(--cds-pad-sm) var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.mf .filterbar .lbl { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); }
+.mf .filterbar label { font-size: var(--cds-font-size-caption); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.mf .filterbar .muted { flex-basis: 100%; }
+.mf .reset-btn { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); cursor: pointer; }
+.mf .reset-btn:disabled { color: var(--color-fg-muted); cursor: default; opacity: 0.6; }
+.mf .dlbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); margin: 0 0 var(--cds-gap-sm); }
+</style>
+<div class="mf">
+  <h1 id="title">Mutual Fund Overlap Checker</h1>
+  <p class="muted">Five equity funds, equal weight across those chosen · Portfolios as of 31 Oct 2026 from each AMC's own monthly disclosure · Stocks matched by ISIN · Describes overlap only; not a recommendation on any fund</p>
+  <div class="filterbar" id="fund-picker"><span class="lbl">Funds</span><label><input type="checkbox" class="mf-fund" value="A" checked> A · SBI Large Cap</label><label><input type="checkbox" class="mf-fund" value="B" checked> B · Nippon Large Cap</label><label><input type="checkbox" class="mf-fund" value="C" checked> C · PPFAS Flexi Cap</label><label><input type="checkbox" class="mf-fund" value="D" checked> D · Nippon Growth Mid Cap</label><label><input type="checkbox" class="mf-fund" value="E" checked> E · SBI Small Cap</label><button type="button" id="mf-reset" class="reset-btn">Reset to all five</button><span class="muted">Untick a fund to drop it. At least two stay ticked; the allocation is split equally among the funds ticked. The heatmap keeps all five, with dropped funds faded.</span></div>
+  <p class="lede" id="takeaway">In holdings terms the <b data-draw="nsel" data-source="summary" data-field="n_sel" data-row="0">—</b> funds chosen diversify like about <b class="dash-skeleton" data-draw="neff" data-source="summary" data-field="neff" data-row="0">—</b> independent funds. Average pairwise overlap is <b class="dash-skeleton" data-draw="avg" data-source="summary" data-field="avg_overlap" data-row="0">—</b>, and the two most similar funds share <b class="dash-skeleton" data-draw="maxov" data-source="summary" data-field="max_overlap" data-row="0">—</b> of their equity weight.</p>
+
+  <div class="cards" id="cards">
+    <div class="card"><div class="label">Effective number of funds</div><div class="big dash-skeleton" data-draw="neff2" data-source="summary" data-field="neff" data-row="0">—</div><div class="muted">N_eff = 1 / Σ aᵢ aⱼ Oᵢⱼ, out of <span data-draw="nsel2" data-source="summary" data-field="n_sel" data-row="0">—</span></div></div>
+    <div class="card"><div class="label">Average pairwise overlap</div><div class="big dash-skeleton" data-draw="avg2" data-source="summary" data-field="avg_overlap" data-row="0">—</div><div class="muted"><span data-draw="npairs" data-source="summary" data-field="n_pairs" data-row="0">—</span> fund pairs</div></div>
+    <div class="card"><div class="label">Stocks held by <span data-draw="thr1" data-source="summary" data-field="threshold" data-row="0">—</span>+ chosen funds</div><div class="big dash-skeleton" data-draw="ncommon" data-source="summary" data-field="n_common" data-row="0">—</div><div class="muted">of <span data-draw="nunique" data-source="summary" data-field="n_unique" data-row="0">—</span> distinct stocks</div></div>
+    <div class="card"><div class="label">Top 15 stocks, share of combined portfolio</div><div class="big dash-skeleton" data-draw="top15" data-source="summary" data-field="top15_share" data-row="0">—</div><div class="muted">look-through, equal weight per chosen fund</div></div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2 id="heatmap-heading">Pairwise overlap</h2>
+      <p class="muted">Overlap = sum over shared stocks of the smaller weight. 0% = nothing in common, 100% = identical.</p>
+      <div class="chartbox" id="heatmap" data-draw="heatmap" data-source="overlap"></div>
+      <div class="dlbar" id="matrix-download-bar"><button type="button" id="mf-dlm" class="reset-btn" hidden>Download CSV of the overlap matrix</button><span id="mf-dlm-na" class="muted" hidden>Downloads aren't available in this view.</span><span id="mf-dlm-ok" class="muted" hidden>Saved.</span><span id="mf-dlm-no" class="muted" hidden>Download cancelled.</span><span id="mf-dlm-err" class="muted" hidden>The download didn't work. Try again once the heatmap has loaded.</span></div>
+    </div>
+    <div>
+      <h2 id="map-heading">Overlap map</h2>
+      <p class="muted">Line thickness = overlap. Pairs below 20% are hidden. Only the chosen funds are shown.</p>
+      <div class="chartbox" id="map" data-draw="map" data-source="overlap chosen"></div>
+    </div>
+  </div>
+
+  <h2 id="lookthrough-heading">Top 15 stocks in the combined portfolio</h2>
+  <p class="muted">Look-through weight = Σ (allocation to fund × stock's weight in that fund), with each fund's equity rescaled to 100%.</p>
+  <div class="dlbar" id="download-bar"><button type="button" id="mf-dl" class="reset-btn" hidden>Download CSV of the combined portfolio (all stocks)</button><span id="mf-dl-na" class="muted" hidden>Downloads aren't available in this view; use Sources to download the holdings file.</span><span id="mf-dl-ok" class="muted" hidden>Saved.</span><span id="mf-dl-no" class="muted" hidden>Download cancelled.</span><span id="mf-dl-err" class="muted" hidden>The download didn't work. Try again once the tables have loaded.</span></div>
+  <div class="tablewrap">
+    <table id="top15-table" data-source="lookthrough" data-row-key="isin">
+      <thead><tr><th data-field="stock">Stock</th><th data-field="isin">ISIN</th><th data-field="n_funds">Funds holding</th><th data-field="weight">Look-through weight</th></tr></thead>
+      <tbody data-draw="top15table"></tbody>
+    </table>
+  </div>
+
+  <div class="two">
+    <div>
+      <h2 id="common-heading">Stocks held by <span data-draw="thr2" data-source="summary" data-field="threshold" data-row="0">—</span> or more of the chosen funds</h2>
+      <div class="tablewrap">
+        <table id="common-table" data-source="common" data-row-key="isin">
+          <thead><tr><th data-field="stock">Stock</th><th data-field="A">A</th><th data-field="B">B</th><th data-field="C">C</th><th data-field="D">D</th><th data-field="E">E</th><th data-field="avg">Average (chosen)</th></tr></thead>
+          <tbody data-draw="commontable"></tbody>
+        </table>
+      </div>
+      <p class="muted">A SBI Large Cap · B Nippon Large Cap · C PPFAS Flexi Cap · D Nippon Growth Mid Cap · E SBI Small Cap. Average is across the chosen funds (0 where not held). The bar is 3 funds, or every chosen fund when fewer than 3 are ticked.</p>
+    </div>
+    <div>
+      <h2 id="sector-heading">Top 5 industries, look-through</h2>
+      <div class="tablewrap">
+        <table id="sector-table" data-source="sectors" data-row-key="industry">
+          <thead><tr><th data-field="industry">Industry (as named in the AMC files)</th><th data-field="weight">Weight</th></tr></thead>
+          <tbody data-draw="sectortable"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <details id="method">
+    <summary>Method, sources and limits</summary>
+    <ul>
+      <li><b>Funds:</b> SBI Large Cap Fund and SBI Small Cap Fund (SBI MF all-schemes monthly portfolio), Nippon India Large Cap Fund and Nippon India Growth Mid Cap Fund (Nippon India MF monthly portfolio), Parag Parikh Flexi Cap Fund (PPFAS monthly portfolio), all as of 31 Oct 2026, accessed 7 Dec 2026. File links are in Sources.</li>
+      <li><b>Equity holdings:</b> listed Indian equity shares and foreign equity in each file's equity section. REITs, debt, T-bills, CP/CDs, TREPS, fund units, cash and derivatives are excluded. Weights are rescaled so each fund's equity sums to 100%.</li>
+      <li><b>Limits:</b> one month's snapshot; overlap of holdings is not correlation of returns; PPFAS's small hedged (arbitrage) positions are kept as disclosed.</li>
+    </ul>
+  </details>
+</div>
+<script>
+dash.calc('weights', {
+  title: 'Equity weights rescaled to 100%',
+  description: 'Each fund\'s equity holdings, summed by ISIN and rescaled so the fund adds to 100%.',
+  inputs: ['holdings'],
+  fn: (holdings) => {
+    const tot = d3.rollup(holdings, (v) => d3.sum(v, (r) => +r.pct_of_nav), (r) => r.fund);
+    const by = d3.rollup(holdings, (v) => ({ stock: v[0].stock, industry: v[0].industry, pct: d3.sum(v, (r) => +r.pct_of_nav) }), (r) => r.fund, (r) => r.isin);
+    const out = [];
+    for (const [fund, m] of by) for (const [isin, x] of m) out.push({ fund, isin, stock: x.stock, industry: x.industry, w: x.pct / tot.get(fund) });
+    return out;
+  },
+});
+dash.calc('overlap', {
+  title: 'Pairwise overlap',
+  description: 'For each pair of funds, the sum over shared stocks of the smaller rescaled weight.',
+  inputs: ['weights', 'funds'],
+  fn: (weights, funds) => {
+    const codes = funds.map((f) => f.code);
+    const W = new Map(codes.map((c) => [c, new Map(weights.filter((r) => r.fund === c).map((r) => [r.isin, r.w]))]));
+    const out = [];
+    for (const a of codes) for (const b of codes) {
+      let s = 0; for (const [isin, wb] of W.get(b)) s += Math.min(W.get(a).get(isin) || 0, wb);
+      out.push({ pair: a + '-' + b, a, b, overlap: s });
+    }
+    return out;
+  },
+});
+dash.calc('chosen', {
+  title: 'Funds chosen and their allocation',
+  description: 'The funds ticked in the picker, with their allocations rescaled to add to 100%.',
+  inputs: ['funds'],
+  fn: (funds) => {
+    const sel = dash.params().funds;
+    const keep = funds.filter((f) => !Array.isArray(sel) || sel.length < 2 || sel.includes(f.code));
+    const tot = d3.sum(keep, (f) => +f.allocation);
+    return keep.map((f) => ({ code: f.code, short_name: f.short_name, allocation: +f.allocation / tot }));
+  },
+});
+dash.calc('lookthrough', {
+  title: 'Look-through portfolio',
+  description: 'Weight of each stock across the chosen funds at their rescaled allocations, and how many chosen funds hold it.',
+  inputs: ['weights', 'chosen'],
+  fn: (weights, chosen) => {
+    const alloc = new Map(chosen.map((f) => [f.code, f.allocation]));
+    return Array.from(d3.group(weights.filter((r) => alloc.has(r.fund)), (r) => r.isin), ([isin, v]) => ({
+      isin, stock: v[0].stock, industry: v[0].industry, n_funds: v.length, weight: d3.sum(v, (r) => alloc.get(r.fund) * r.w),
+    })).sort((x, y) => y.weight - x.weight);
+  },
+});
+dash.calc('common', {
+  title: 'Stocks held by 3+ chosen funds',
+  description: 'Each stock held by three or more of the chosen funds (all of them when fewer than 3 are chosen), with its rescaled weight in each fund and the average across the chosen funds.',
+  inputs: ['weights', 'lookthrough', 'chosen'],
+  fn: (weights, lookthrough, chosen) => {
+    const codes = chosen.map((f) => f.code), thr = Math.min(3, codes.length);
+    return lookthrough.filter((r) => r.n_funds >= thr).map((r) => {
+      const row = { isin: r.isin, stock: r.stock };
+      ['A', 'B', 'C', 'D', 'E'].forEach((c) => { const x = weights.find((w) => w.fund === c && w.isin === r.isin); row[c] = x ? x.w : 0; });
+      row.avg = d3.mean(codes, (c) => row[c]);
+      return row;
+    });
+  },
+});
+dash.calc('sectors', {
+  title: 'Industries, look-through',
+  description: 'Look-through weight by industry, using the industry name from the first fund file that lists the stock.',
+  inputs: ['lookthrough'],
+  fn: (lookthrough) => Array.from(d3.rollup(lookthrough, (v) => d3.sum(v, (r) => r.weight), (r) => r.industry), ([industry, weight]) => ({ industry, weight }))
+    .sort((x, y) => y.weight - x.weight).slice(0, 5),
+});
+dash.calc('summary', {
+  title: 'Headline figures',
+  description: 'For the chosen funds: effective number of funds, average and highest pairwise overlap, stocks held by 3+ of them, and the top-15 share.',
+  inputs: ['overlap', 'chosen', 'lookthrough'],
+  fn: (overlap, chosen, lookthrough) => {
+    const alloc = new Map(chosen.map((f) => [f.code, f.allocation]));
+    const inSel = overlap.filter((o) => alloc.has(o.a) && alloc.has(o.b));
+    const off = inSel.filter((o) => o.a < o.b);
+    const thr = Math.min(3, chosen.length);
+    return [{
+      n_sel: chosen.length, n_pairs: off.length, threshold: thr,
+      neff: 1 / d3.sum(inSel, (o) => alloc.get(o.a) * alloc.get(o.b) * o.overlap),
+      avg_overlap: d3.mean(off, (o) => o.overlap),
+      max_overlap: d3.max(off, (o) => o.overlap),
+      n_common: lookthrough.filter((r) => r.n_funds >= thr).length,
+      n_unique: lookthrough.length,
+      top15_share: d3.sum(lookthrough.slice(0, 15), (r) => r.weight),
+    }];
+  },
+});
+</script>
+<script>
+const P = (v) => (v == null || isNaN(v) ? '—' : d3.format('.1%')(v));
+const sd = (name, field, fmt) => dash.draw(name, (el) => {
+  const s = dash.data('summary');
+  if (s.status !== 'loading') el.classList.remove('dash-skeleton');
+  el.textContent = s.status === 'ok' && s.data && s.data[0] ? fmt(s.data[0][field]) : '—';
+});
+sd('neff', 'neff', (v) => d3.format('.1f')(v));
+sd('neff2', 'neff', (v) => d3.format('.2f')(v));
+sd('avg', 'avg_overlap', P); sd('avg2', 'avg_overlap', P); sd('maxov', 'max_overlap', P);
+sd('ncommon', 'n_common', String); sd('nunique', 'n_unique', String); sd('top15', 'top15_share', P);
+sd('nsel', 'n_sel', String); sd('nsel2', 'n_sel', String); sd('npairs', 'n_pairs', String); sd('thr1', 'threshold', String); sd('thr2', 'threshold', String);
+const syncPicker = () => {
+  const sel = dash.params().funds;
+  const boxes = Array.from(document.querySelectorAll('.mf-fund'));
+  boxes.forEach((b) => { b.checked = !Array.isArray(sel) || sel.length < 2 || sel.includes(b.value); });
+  const n = boxes.filter((b) => b.checked).length;
+  boxes.forEach((b) => { b.disabled = b.checked && n <= 2; });
+};
+document.querySelectorAll('.mf-fund').forEach((box) => box.addEventListener('change', () => {
+  const picked = Array.from(document.querySelectorAll('.mf-fund')).filter((b) => b.checked).map((b) => b.value);
+  if (picked.length < 2) { box.checked = true; return; }
+  dash.setParams({ funds: picked });
+}));
+dash.onData(syncPicker);
+document.querySelectorAll('#mf-reset').forEach((btn) => btn.addEventListener('click', () => dash.resetParams()));
+dash.onData(() => { const sel = dash.params().funds; const all = !Array.isArray(sel) || sel.length < 2 || sel.length >= 5; document.querySelectorAll('#mf-reset').forEach((btn) => { btn.disabled = all; }); });
+window.mfShort = { A: 'SBI Large Cap', B: 'Nippon Large Cap', C: 'PPFAS Flexi Cap', D: 'Nippon Growth Mid Cap', E: 'SBI Small Cap' };
+</script>
+<script>
+dash.draw('heatmap', (el) => {
+  const o = dash.data('overlap');
+  el.replaceChildren();
+  if (o.status === 'error') { el.textContent = 'The heatmap could not load its data.'; return; }
+  if (o.status !== 'ok' || !o.data.length) { el.textContent = '—'; return; }
+  const codes = ['A', 'B', 'C', 'D', 'E'];
+  const W = el.clientWidth || 320, left = 26, top = 22, size = Math.min((W - left - 4) / 5, 70);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', top + size * 5 + 6).attr('role', 'img')
+    .attr('aria-label', '5 by 5 heatmap of pairwise portfolio overlap between funds A to E');
+  const cell = new Map(o.data.map((d) => [d.pair, d.overlap]));
+  svg.append('g').selectAll('text').data(codes).join('text').attr('x', (d, i) => left + i * size + size / 2).attr('y', top - 6).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').text((d) => d);
+  svg.append('g').selectAll('text').data(codes).join('text').attr('x', left - 8).attr('y', (d, i) => top + i * size + size / 2).attr('dy', '0.35em').attr('text-anchor', 'end').style('fill', 'var(--cds-text-secondary)').text((d) => d);
+  const tip = d3.select(el).append('div').attr('class', 'tip').style('display', 'none');
+  const data = codes.flatMap((a, i) => codes.map((b, j) => ({ a, b, i, j, v: cell.get(a + '-' + b) })));
+  const g = svg.append('g').selectAll('g').data(data).join('g').attr('transform', (d) => `translate(${left + d.j * size},${top + d.i * size})`);
+  const selF = dash.params().funds, on = (c) => !Array.isArray(selF) || selF.length < 2 || selF.includes(c);
+  g.style('opacity', (d) => (on(d.a) && on(d.b) ? 1 : 0.25));
+  g.append('rect').attr('width', size - 2).attr('height', size - 2).attr('rx', 3)
+    .style('fill', dash.colors[0]).style('fill-opacity', (d) => 0.08 + 0.92 * d.v);
+  g.append('text').attr('x', size / 2 - 1).attr('y', size / 2 - 1).attr('dy', '0.35em').attr('text-anchor', 'middle')
+    .style('fill', (d) => (d.v > 0.55 ? 'var(--color-bg)' : 'var(--color-fg)')).text((d) => d3.format('.0%')(d.v));
+  g.on('pointermove', (ev, d) => {
+    const [mx, my] = d3.pointer(ev, el);
+    tip.style('display', null).text(`${window.mfShort[d.a]} vs ${window.mfShort[d.b]}: ${d3.format('.1%')(d.v)}`);
+    const tw = tip.node().offsetWidth;
+    tip.style('left', Math.max(0, Math.min(mx + 12, W - tw)) + 'px').style('top', (my + 12) + 'px');
+  }).on('pointerleave', () => tip.style('display', 'none'));
+});
+dash.draw('map', (el) => {
+  const o = dash.data('overlap');
+  el.replaceChildren();
+  if (o.status === 'error') { el.textContent = 'The map could not load its data.'; return; }
+  if (o.status !== 'ok' || !o.data.length) { el.textContent = '—'; return; }
+  const W = el.clientWidth || 320, H = 320;
+  const pos = { C: [0.5, 0.16], A: [0.18, 0.46], B: [0.82, 0.46], D: [0.28, 0.84], E: [0.72, 0.84] };
+  const P2 = (c) => [pos[c][0] * W, pos[c][1] * H];
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Network map of funds; lines connect pairs whose overlap is at least 20 percent, thicker for more overlap');
+  const selF = dash.params().funds, on = (c) => !Array.isArray(selF) || selF.length < 2 || selF.includes(c);
+  const edges = o.data.filter((d) => d.a < d.b && d.overlap >= 0.2 && on(d.a) && on(d.b));
+  const eg = svg.append('g').selectAll('g').data(edges).join('g');
+  eg.append('line').attr('x1', (d) => P2(d.a)[0]).attr('y1', (d) => P2(d.a)[1]).attr('x2', (d) => P2(d.b)[0]).attr('y2', (d) => P2(d.b)[1])
+    .style('stroke', dash.colors[1] || dash.colors[0]).style('stroke-width', (d) => 2 + d.overlap * 22).style('stroke-linecap', 'round').style('opacity', 0.85);
+  eg.append('text').attr('x', (d) => (P2(d.a)[0] + P2(d.b)[0]) / 2).attr('y', (d) => (P2(d.a)[1] + P2(d.b)[1]) / 2).attr('dy', '0.35em').attr('text-anchor', 'middle')
+    .style('fill', 'var(--color-fg)').style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').style('stroke-width', 4).style('font-weight', 600).text((d) => d3.format('.0%')(d.overlap));
+  const ng = svg.append('g').selectAll('g').data(Object.keys(pos).filter(on)).join('g').attr('transform', (c) => `translate(${P2(c)[0]},${P2(c)[1]})`);
+  ng.append('circle').attr('r', 20).style('fill', dash.colors[0]);
+  ng.append('text').attr('dy', '0.35em').attr('text-anchor', 'middle').style('fill', 'var(--color-bg)').style('font-weight', 600).text((c) => c);
+  ng.append('text').attr('y', (c) => (c === 'C' ? -28 : 34)).attr('text-anchor', 'middle').style('fill', 'var(--cds-text-secondary)').text((c) => window.mfShort[c]);
+});
+</script>
+<script>
+const fillTable = (tb, src, n, cols) => {
+  const d = dash.data(src);
+  tb.replaceChildren();
+  if (d.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.textContent = 'This table could not load its data.'; return; }
+  if (d.status !== 'ok') return;
+  if (!d.data.length) { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.textContent = 'No stock meets this bar for the funds chosen.'; return; }
+  d.data.slice(0, n).forEach((r) => { const tr = tb.insertRow(); cols.forEach((f) => { tr.insertCell().textContent = f(r); }); });
+};
+const pc = (v) => d3.format('.2%')(v);
+dash.draw('top15table', (tb) => fillTable(tb, 'lookthrough', 15, [(r) => r.stock, (r) => r.isin, (r) => r.n_funds, (r) => pc(r.weight)]));
+dash.draw('commontable', (tb) => fillTable(tb, 'common', 100, [(r) => r.stock, (r) => pc(r.A), (r) => pc(r.B), (r) => pc(r.C), (r) => pc(r.D), (r) => pc(r.E), (r) => pc(r.avg)]));
+dash.draw('sectortable', (tb) => fillTable(tb, 'sectors', 5, [(r) => r.industry, (r) => pc(r.weight)]));
+</script>
+<script>
+window.mfDl = null;
+claude.use('downloads').then((d) => {
+  window.mfDl = d;
+  document.querySelectorAll('#mf-dl').forEach((b) => { b.hidden = !d; });
+  document.querySelectorAll('#mf-dl-na').forEach((s) => { s.hidden = !!d; });
+});
+const mfDlMsg = (id) => { ['mf-dl-ok', 'mf-dl-no', 'mf-dl-err'].forEach((k) => document.querySelectorAll('#' + k).forEach((el) => { el.hidden = k !== id; })); };
+window.mfCsv = () => {
+  const lt = dash.data('lookthrough'), w = dash.data('weights'), ch = dash.data('chosen');
+  if (lt.status !== 'ok' || w.status !== 'ok' || ch.status !== 'ok') return null;
+  const codes = ['A', 'B', 'C', 'D', 'E'];
+  const wmap = new Map(w.data.map((r) => [r.fund + '|' + r.isin, r.w]));
+  const chosen = new Set(ch.data.map((f) => f.code));
+  const txt = (x) => { const s = x == null ? '' : String(x); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+  const esc = (x) => { const s = String(x); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const names = { A: 'sbi_large_cap', B: 'nippon_large_cap', C: 'ppfas_flexi_cap', D: 'nippon_growth_mid_cap', E: 'sbi_small_cap' };
+  const cols = ['isin', 'stock', 'industry', 'chosen_funds_holding', ...codes.map((c) => 'weight_pct_' + c + '_' + names[c] + (chosen.has(c) ? '' : '_not_chosen')), 'lookthrough_weight_pct'];
+  const lines = [cols.join(',')];
+  lt.data.forEach((r) => {
+    const row = [r.isin, txt(r.stock), txt(r.industry), r.n_funds, ...codes.map((c) => ((wmap.get(c + '|' + r.isin) || 0) * 100).toFixed(4)), (r.weight * 100).toFixed(4)];
+    lines.push(row.map(esc).join(','));
+  });
+  return lines.join('\r\n') + '\r\n';
+};
+document.querySelectorAll('#mf-dl').forEach((btn) => btn.addEventListener('click', async () => {
+  const csv = window.mfCsv(), d = window.mfDl;
+  if (!csv || !d) { mfDlMsg('mf-dl-err'); return; }
+  const ch = dash.data('chosen'), tag = ch.status === 'ok' ? ch.data.map((f) => f.code).join('') : '';
+  try { await d.save({ filename: 'mf_lookthrough_portfolio_' + (tag || 'ABCDE') + '_2026-10-31.csv', data: csv }); mfDlMsg('mf-dl-ok'); }
+  catch (e) { mfDlMsg(e && e.code === 'declined' ? 'mf-dl-no' : 'mf-dl-err'); }
+}));
+</script>
+<script>
+claude.use('downloads').then((d) => {
+  document.querySelectorAll('#mf-dlm').forEach((b) => { b.hidden = !d; });
+  document.querySelectorAll('#mf-dlm-na').forEach((s) => { s.hidden = !!d; });
+});
+const mfMsg2 = (id) => { ['ok', 'no', 'err'].forEach((k) => document.querySelectorAll('#mf-dlm-' + k).forEach((el) => { el.hidden = k !== id; })); };
+window.mfMatrixCsv = () => {
+  const o = dash.data('overlap'), ch = dash.data('chosen'), s = dash.data('summary');
+  if (o.status !== 'ok' || ch.status !== 'ok') return null;
+  const names = { A: 'SBI Large Cap', B: 'Nippon Large Cap', C: 'PPFAS Flexi Cap', D: 'Nippon Growth Mid Cap', E: 'SBI Small Cap' };
+  const codes = ['A', 'B', 'C', 'D', 'E'];
+  const chosen = new Set(ch.data.map((f) => f.code));
+  const cell = new Map(o.data.map((d) => [d.a + '-' + d.b, d.overlap]));
+  const lines = [['fund', 'fund_name', 'chosen', ...codes.map((c) => 'overlap_pct_with_' + c)].join(',')];
+  codes.forEach((a) => lines.push([a, names[a], chosen.has(a) ? 'yes' : 'no', ...codes.map((b) => (cell.get(a + '-' + b) * 100).toFixed(2))].join(',')));
+  if (s.status === 'ok' && s.data.length) {
+    const r = s.data[0];
+    lines.push('');
+    lines.push(['summary_for_chosen_funds', 'value'].join(','));
+    lines.push(['funds_chosen', ch.data.map((f) => f.code).join(' ')].join(','));
+    lines.push(['effective_number_of_funds', r.neff.toFixed(3)].join(','));
+    lines.push(['average_pairwise_overlap_pct', (r.avg_overlap * 100).toFixed(2)].join(','));
+    lines.push(['highest_pairwise_overlap_pct', (r.max_overlap * 100).toFixed(2)].join(','));
+  }
+  lines.push(['portfolio_date', '2026-10-31'].join(','));
+  return lines.join('\r\n') + '\r\n';
+};
+document.querySelectorAll('#mf-dlm').forEach((btn) => btn.addEventListener('click', async () => {
+  const csv = window.mfMatrixCsv(), d = await claude.use('downloads');
+  if (!csv || !d) { mfMsg2('err'); return; }
+  const ch = dash.data('chosen'), tag = ch.status === 'ok' ? ch.data.map((f) => f.code).join('') : 'ABCDE';
+  try { await d.save({ filename: 'mf_overlap_matrix_' + tag + '_2026-10-31.csv', data: csv }); mfMsg2('ok'); }
+  catch (e) { mfMsg2(e && e.code === 'declined' ? 'no' : 'err'); }
+}));
+</script>

@@ -1,0 +1,341 @@
+fund,stock,isin,industry,pct_of_nav
+A,ICICI Bank Ltd.,INE090A01021,Banks,8.76
+A,HDFC Bank Ltd.,INE040A01034,Banks,8.0
+A,Kotak Mahindra Bank Ltd.,INE237A01036,Banks,5.09
+A,Larsen & Toubro Ltd.,INE018A01030,Construction,4.8
+A,Infosys Ltd.,INE009A01021,IT - Software,4.03
+A,Divi's Laboratories Ltd.,INE361B01024,Pharmaceuticals & Biotechnology,3.79
+A,Samvardhana Motherson International Ltd.,INE775A01035,Auto Components,3.63
+A,State Bank of India,INE062A01020,Banks,3.51
+A,Reliance Industries Ltd.,INE002A01018,Petroleum Products,3.44
+A,Asian Paints Ltd.,INE021A01026,Consumer Durables,3.28
+A,Axis Bank Ltd.,INE238A01034,Banks,3.19
+A,HDFC Life Insurance Company Ltd.,INE795G01014,Insurance,2.9
+A,Tata Motors Ltd.,INE1TAE01010,"Agricultural, Commercial & Construction Vehicles",2.87
+A,Bharti Airtel Ltd.,INE397D01024,Telecom - Services,2.41
+A,Tech Mahindra Ltd.,INE669C01036,IT - Software,2.22
+A,Page Industries Ltd.,INE761H01022,Textiles & Apparels,2.09
+A,Shree Cement Ltd.,INE070A01015,Cement & Cement Products,2.08
+A,Cholamandalam Investment & Finance Co. Ltd.,INE121A01024,Finance,2.0
+A,Mankind Pharma Ltd.,INE634S01028,Pharmaceuticals & Biotechnology,1.94
+A,Eternal Ltd.,INE758T01015,Retailing,1.9
+A,Avenue Supermarts Ltd.,INE192R01011,Retailing,1.88
+A,Sun Pharmaceutical Industries Ltd.,INE044A01036,Pharmaceuticals & Biotechnology,1.86
+A,Varun Beverages Ltd.,INE200M01039,Beverages,1.83
+A,Sona Blw Precision Forgings Ltd.,INE073K01018,Auto Components,1.7
+A,Interglobe Aviation Ltd.,INE646L01027,Transport Services,1.53
+A,Adani Enterprises Ltd.,INE423A01024,Metals & Minerals Trading,1.43
+A,Thermax Ltd.,INE152A01029,Electrical Equipment,1.39
+A,Vedanta Aluminium Metal Ltd.,INE1CDF01017,Non - Ferrous Metals,1.18
+A,ICICI Prudential Asset Management Company Ltd.,INE346A01027,Capital Markets,1.05
+A,Life Insurance Corporation of India,INE0J1Y01017,Insurance,0.94
+A,PI Industries Ltd.,INE603J01030,Fertilizers & Agrochemicals,0.91
+A,Schaeffler India Ltd.,INE513A01022,Auto Components,0.9
+A,ICICI Life Insurance Ltd.,INE726G01019,Insurance,0.79
+A,ICICI Lombard General Insurance Company Ltd.,INE765G01017,Insurance,0.77
+A,JSW Steel Ltd.,INE019A01038,Ferrous Metals,0.74
+A,Ultratech Cement Ltd.,INE481G01011,Cement & Cement Products,0.73
+A,Hindustan Unilever Ltd.,INE030A01027,Diversified FMCG,0.71
+A,Adani Ports and Special Economic Zone Ltd.,INE742F01042,Transport Infrastructure,0.71
+A,Adani Energy Solutions Ltd.,INE931S01010,Power,0.64
+A,Brainbees Solutions Ltd.,INE02RE01045,Retailing,0.61
+A,Tata Steel Ltd.,INE081A01020,Ferrous Metals,0.6
+A,Indus Towers Ltd.,INE121J01017,Telecom - Services,0.46
+A,Motherson Sumi Wiring India Ltd.,INE0FS801015,Auto Components,0.44
+A,Vedanta Ltd.,INE205A01025,Diversified Metals,0.42
+A,Swiggy Ltd.,INE00H001014,Retailing,0.37
+A,SKF India (Industrial) Ltd.,INE2J8701016,Industrial Products,0.36
+A,Torrent Power Ltd.,INE813H01021,Power,0.25
+A,SKF India Ltd.,INE640A01023,Auto Components,0.21
+A,Cipla Ltd.,INE059A01026,Pharmaceuticals & Biotechnology,0.19
+A,Britannia Industries Ltd.,INE216A01030,Food Products,0.07
+A,Vedanta Power Ltd.,INE694L01019,Power,0.07
+A,Jio Platforms Ltd.,INE0BJO01010,Telecom - Services,0.02
+A,Vedanta Oil and Gas Ltd.,INE704J01044,Oil,0.02
+A,Vedanta Iron and Steel Ltd.,INE1CLE01013,Ferrous Metals,0.02
+B,HDFC Bank Limited,INE040A01034,Banks,9.31
+B,ICICI Bank Limited,INE090A01021,Banks,6.3
+B,Axis Bank Limited,INE238A01034,Banks,5.14
+B,Reliance Industries Limited,INE002A01018,Petroleum Products,4.12
+B,Infosys Limited,INE009A01021,IT - Software,3.95
+B,Larsen & Toubro Limited,INE018A01030,Construction,3.68
+B,Tata Consultancy Services Limited,INE467B01029,IT - Software,3.55
+B,Bajaj Finance Limited,INE296A01032,Finance,3.16
+B,Hindustan Unilever Limited,INE030A01027,Diversified FMCG,2.86
+B,State Bank of India,INE062A01020,Banks,2.78
+B,ITC Limited,INE154A01025,Diversified FMCG,2.75
+B,Kotak Mahindra Bank Limited,INE237A01036,Banks,2.39
+B,Mahindra & Mahindra Limited,INE101A01026,Automobiles,2.36
+B,Avenue Supermarts Limited,INE192R01011,Retailing,2.22
+B,Eternal Limited,INE758T01015,Retailing,2.2
+B,Sun Pharmaceutical Industries Limited,INE044A01036,Pharmaceuticals & Biotechnology,2.1
+B,Samvardhana Motherson International Limited,INE775A01035,Auto Components,1.87
+B,NTPC Limited,INE733E01010,Power,1.82
+B,Divi's Laboratories Limited,INE361B01024,Pharmaceuticals & Biotechnology,1.5
+B,Trent Limited,INE849A01020,Retailing,1.41
+B,Tata Power Company Limited,INE245A01021,Power,1.34
+B,HDFC Life Insurance Company Limited,INE795G01014,Insurance,1.31
+B,GE Vernova T&D India Limited,INE200A01026,Electrical Equipment,1.22
+B,Mankind Pharma Limited,INE634S01028,Pharmaceuticals & Biotechnology,1.08
+B,Cipla Limited,INE059A01026,Pharmaceuticals & Biotechnology,1.08
+B,HCL Technologies Limited,INE860A01027,IT - Software,1.07
+B,SBI Life Insurance Company Limited,INE123W01016,Insurance,1.07
+B,Dr. Reddy's Laboratories Limited,INE089A01031,Pharmaceuticals & Biotechnology,1.04
+B,Tech Mahindra Limited,INE669C01036,IT - Software,1.0
+B,Bajaj Auto Limited,INE917I01010,Automobiles,0.99
+B,ABB India Limited,INE117A01022,Electrical Equipment,0.9
+B,Tata Consumer Products Limited,INE192A01025,Agricultural Food & other Products,0.89
+B,Maruti Suzuki India Limited,INE585B01010,Automobiles,0.88
+B,Cholamandalam Investment and Finance Company Ltd,INE121A01024,Finance,0.86
+B,Godrej Consumer Products Limited,INE102D01028,Personal Products,0.83
+B,Shree Cement Limited,INE070A01015,Cement & Cement Products,0.8
+B,The Indian Hotels Company Limited,INE053A01029,Leisure Services,0.8
+B,Chalet Hotels Limited,INE427F01016,Leisure Services,0.78
+B,Meesho Ltd,INE0VDM01015,Retailing,0.78
+B,Swiggy Limited,INE00H001014,Retailing,0.77
+B,Lupin Limited,INE326A01037,Pharmaceuticals & Biotechnology,0.76
+B,Hindustan Aeronautics Limited,INE066F01020,Aerospace & Defense,0.71
+B,Jubilant Foodworks Limited,INE797F01020,Leisure Services,0.69
+B,United Spirits Limited,INE854D01024,Beverages,0.65
+B,Siemens Limited,INE003A01024,Electrical Equipment,0.62
+B,NTPC Green Energy Limited,INE0ONG01011,Power,0.6
+B,Vishal Mega Mart Limited,INE01EA01019,Retailing,0.57
+B,Siemens Energy India Limited,INE1NPP01017,Electrical Equipment,0.56
+B,United Breweries Limited,INE686F01025,Beverages,0.55
+B,Vedanta Aluminium Metal Limited,INE1CDF01017,Non - Ferrous Metals,0.54
+B,Gillette India Limited,INE322A01010,Personal Products,0.54
+B,PB Fintech Limited,INE417T01026,Financial Technology (Fintech),0.49
+B,Colgate Palmolive (India) Limited,INE259A01022,Personal Products,0.49
+B,Dixon Technologies (India) Limited,INE935N01020,Consumer Durables,0.48
+B,EIH Limited,INE230A01023,Leisure Services,0.48
+B,Varun Beverages Limited,INE200M01039,Beverages,0.45
+B,SBI Cards and Payment Services Limited,INE018E01016,Finance,0.44
+B,Coal India Limited,INE522F01014,Consumable Fuels,0.38
+B,Devyani International Limited,INE872J01023,Leisure Services,0.36
+B,Dabur India Limited,INE016A01026,Personal Products,0.35
+B,National Stock Exchange Of India Ltd,INE721I01024,Capital Markets,0.34
+B,Union Bank of India,INE692A01016,Banks,0.32
+B,Life Insurance Corporation Of India,INE0J1Y01017,Insurance,0.32
+B,Jio Platforms Limited,INE0BJO01010,Telecom - Services,0.32
+B,PVR INOX Limited,INE191H01014,Entertainment,0.28
+B,Linde India Limited,INE473A01011,Chemicals & Petrochemicals,0.23
+B,Max Financial Services Limited,INE180A01020,Insurance,0.22
+B,SBI Funds Management Limited,INE640G01020,Capital Markets,0.08
+C,HDFC Bank Limited,INE040A01034,Banks,7.49
+C,Power Grid Corporation of India Limited,INE752E01010,Power,5.63
+C,ITC Limited,INE154A01025,Diversified FMCG,5.49
+C,ICICI Bank Limited,INE090A01021,Banks,5.48
+C,Coal India Limited,INE522F01014,Consumable Fuels,4.95
+C,Kotak Mahindra Bank Limited,INE237A01036,Banks,4.86
+C,Bajaj Holdings & Investment Limited,INE118A01012,Finance,4.65
+C,HCL Technologies Limited,INE860A01027,IT - Software,4.54
+C,Mahindra & Mahindra Limited,INE101A01026,Automobiles,3.95
+C,Infosys Limited,INE009A01021,IT - Software,3.45
+C,DLF Limited,INE271C01023,Realty,3.36
+C,Bharti Airtel Limited,INE397D01024,Telecom - Services,3.23
+C,Tata Consultancy Services Limited,INE467B01029,IT - Software,3.02
+C,Axis Bank Limited,INE238A01034,Banks,2.79
+C,Maruti Suzuki India Limited,INE585B01010,Automobiles,2.55
+C,Zydus Lifesciences Limited,INE010B01027,Pharmaceuticals & Biotechnology,1.63
+C,Cipla Limited,INE059A01026,Pharmaceuticals & Biotechnology,1.35
+C,Dr. Reddy's Laboratories Limited,INE089A01031,Pharmaceuticals & Biotechnology,1.34
+C,Indraprastha Gas Limited,INE203G01027,Gas,1.19
+C,Petronet LNG Limited,INE347G01014,Gas,0.81
+C,Zydus Wellness Limited,INE768C01028,Food Products,0.7
+C,Indian Energy Exchange Limited,INE022Q01020,Capital Markets,0.58
+C,EID Parry India Limited,INE126A01031,Food Products,0.47
+C,Indus Towers Limited,INE121J01017,Telecom - Services,0.43
+C,Mahanagar Gas Limited,INE002S01010,Gas,0.36
+C,Narayana Hrudayalaya Limited,INE410P01011,Healthcare Services,0.23
+C,Central Depository Services (India) Limited,INE736A01011,Capital Markets,0.19
+C,CIE Automotive India Limited,INE536H01010,Auto Components,0.17
+C,CMS Info System Limited,INE925R01014,Commercial Services & Supplies,0.14
+C,Maharashtra Scooters Limited,INE288A01013,Finance,0.1
+C,ICRA Limited,INE725G01011,Capital Markets,0.08
+C,Nesco Limited,INE317F01035,Commercial Services & Supplies,0.03
+C,Swaraj Engines Limited,INE277A01016,Industrial Products,0.01
+C,Reliance Industries Limited,INE002A01018,Petroleum Products,0.28
+C,Bajaj Finance Limited,INE296A01032,Finance,0.25
+C,Sun Pharmaceutical Industries Limited,INE044A01036,Pharmaceuticals & Biotechnology,0.11
+C,Divi's Laboratories Limited,INE361B01024,Pharmaceuticals & Biotechnology,0.09
+C,Canara Bank,INE476A01022,Banks,0.09
+C,State Bank of India,INE062A01020,Banks,0.08
+C,Titan Company Limited,INE280A01028,Consumer Durables,0.08
+C,UltraTech Cement Limited,INE481G01011,Cement & Cement Products,0.06
+C,Oil & Natural Gas Corporation Limited,INE213A01029,Oil,0.05
+C,Hindalco Industries Limited,INE038A01020,Non - Ferrous Metals,0.04
+C,Tata Steel Limited,INE081A01020,Ferrous Metals,0.04
+C,Hindustan Unilever Limited,INE030A01027,Diversified FMCG,0.04
+C,Hindustan Aeronautics Limited,INE066F01020,Aerospace & Defense,0.03
+C,IndusInd Bank Limited,INE095A01012,Banks,0.03
+C,TVS Motor Company Limited,INE494B01023,Automobiles,0.03
+C,Eicher Motors Limited,INE066A01021,Automobiles,0.02
+C,Bajaj Finserv Limited,INE918I01026,Finance,0.01
+C,JSW Steel Limited,INE019A01038,Ferrous Metals,0.01
+C,Alphabet Inc A,US02079K3059,"Computer Software: Programming, Data Processing ##",3.42
+C,Netflix Inc,US64110L1061,Movies & Entertainment ##,3.06
+C,Amazon Com Inc,US0231351067,Catalog/Specialty Distribution ##,2.17
+C,Microsoft Corp,US5949181045,Computer Software: Prepackaged Software ##,1.42
+D,Multi Commodity Exchange of India Limited,INE745G01043,Capital Markets,3.2
+D,The Federal Bank Limited,INE171A01029,Banks,2.85
+D,BSE Limited,INE118H01025,Capital Markets,2.73
+D,Fortis Healthcare Limited,INE061F01013,Healthcare Services,2.67
+D,Eternal Limited,INE758T01015,Retailing,2.67
+D,Info Edge (India) Limited,INE663F01032,Retailing,2.55
+D,AU Small Finance Bank Limited,INE949L01017,Banks,2.49
+D,One 97 Communications Limited,INE982J01020,Financial Technology (Fintech),2.37
+D,ICICI Lombard General Insurance Company Limited,INE765G01017,Insurance,2.1
+D,REC Limited,INE020B01018,Finance,2.08
+D,Persistent Systems Limited,INE262H01021,IT - Software,2.03
+D,Mankind Pharma Limited,INE634S01028,Pharmaceuticals & Biotechnology,1.99
+D,GE Vernova T&D India Limited,INE200A01026,Electrical Equipment,1.97
+D,Varun Beverages Limited,INE200M01039,Beverages,1.8
+D,Bharat Forge Limited,INE465A01025,Auto Components,1.79
+D,Gland Pharma Limited,INE068V01023,Pharmaceuticals & Biotechnology,1.77
+D,Samvardhana Motherson International Limited,INE775A01035,Auto Components,1.66
+D,Max Healthcare Institute Limited,INE027H01010,Healthcare Services,1.58
+D,Voltas Limited,INE226A01021,Consumer Durables,1.49
+D,Cholamandalam Financial Holdings Limited,INE149A01033,Finance,1.49
+D,The Indian Hotels Company Limited,INE053A01029,Leisure Services,1.48
+D,Indus Towers Limited,INE121J01017,Telecom - Services,1.39
+D,Bharat Heavy Electricals Limited,INE257A01026,Electrical Equipment,1.35
+D,NTPC Green Energy Limited,INE0ONG01011,Power,1.31
+D,Alkem Laboratories Limited,INE540L01014,Pharmaceuticals & Biotechnology,1.29
+D,APL Apollo Tubes Limited,INE702C01027,Industrial Products,1.28
+D,ICICI Bank Limited,INE090A01021,Banks,1.27
+D,Shree Cement Limited,INE070A01015,Cement & Cement Products,1.27
+D,Tube Investments of India Limited,INE974X01010,Auto Components,1.26
+D,IPCA Laboratories Limited,INE571A01038,Pharmaceuticals & Biotechnology,1.22
+D,Max Financial Services Limited,INE180A01020,Insurance,1.2
+D,FSN E-Commerce Ventures Limited,INE388Y01029,Retailing,1.2
+D,Power Finance Corporation Limited,INE134E01011,Finance,1.18
+D,HDFC Bank Limited,INE040A01034,Banks,1.13
+D,Prestige Estates Projects Limited,INE811K01011,Realty,1.11
+D,Ashok Leyland Limited,INE208A01029,"Agricultural, Commercial & Construction Vehicles",1.1
+D,Cummins India Limited,INE298A01020,Industrial Products,1.09
+D,Indian Bank,INE562A01011,Banks,1.08
+D,Supreme Industries Limited,INE195A01028,Industrial Products,1.0
+D,Trent Limited,INE849A01020,Retailing,0.99
+D,Jubilant Foodworks Limited,INE797F01020,Leisure Services,0.97
+D,Dixon Technologies (India) Limited,INE935N01020,Consumer Durables,0.94
+D,Radico Khaitan Limited,INE944F01028,Beverages,0.91
+D,NTPC Limited,INE733E01010,Power,0.91
+D,Lupin Limited,INE326A01037,Pharmaceuticals & Biotechnology,0.9
+D,ZF Commercial Vehicle Control Systems India Limited,INE342J01019,Auto Components,0.88
+D,Swiggy Limited,INE00H001014,Retailing,0.87
+D,Angel One Limited,INE732I01021,Capital Markets,0.84
+D,CG Power and Industrial Solutions Limited,INE067A01029,Electrical Equipment,0.84
+D,Torrent Power Limited,INE813H01021,Power,0.84
+D,Balkrishna Industries Limited,INE787D01026,Auto Components,0.83
+D,NLC India Limited,INE589A01014,Power,0.83
+D,RBL Bank Limited,INE976G01028,Banks,0.79
+D,Sundaram Finance Limited,INE660A01013,Finance,0.78
+D,Bharat Electronics Limited,INE263A01024,Aerospace & Defense,0.76
+D,HDB Financial Services Limited,INE756I01012,Finance,0.72
+D,Page Industries Limited,INE761H01022,Textiles & Apparels,0.68
+D,Schaeffler India Limited,INE513A01022,Auto Components,0.66
+D,Carborundum Universal Limited,INE120A01034,Industrial Products,0.65
+D,Mahindra & Mahindra Financial Services Limited,INE774D01024,Finance,0.62
+D,Mphasis Limited,INE356A01018,IT - Software,0.61
+D,Endurance Technologies Limited,INE913H01037,Auto Components,0.6
+D,United Breweries Limited,INE686F01025,Beverages,0.6
+D,Blue Star Limited,INE472A01039,Consumer Durables,0.6
+D,Vishal Mega Mart Limited,INE01EA01019,Retailing,0.6
+D,LG Electronics India Ltd,INE324D01010,Consumer Durables,0.59
+D,Hindustan Aeronautics Limited,INE066F01020,Aerospace & Defense,0.55
+D,Astral Limited,INE006I01046,Industrial Products,0.55
+D,Gujarat Fluorochemicals Limited,INE09N301011,Chemicals & Petrochemicals,0.53
+D,ITC Hotels Limited,INE379A01028,Leisure Services,0.53
+D,Prudent Corporate Advisory Services Limited,INE00F201020,Capital Markets,0.49
+D,MTAR Technologies Limited,INE864I01014,Electrical Equipment,0.49
+D,Hindustan Petroleum Corporation Limited,INE094A01015,Petroleum Products,0.49
+D,Dalmia Bharat Limited,INE00R701025,Cement & Cement Products,0.47
+D,Bajaj Housing Finance Limited,INE377Y01014,Finance,0.47
+D,Piramal Finance Limited,INE202B01038,Finance,0.45
+D,Sundram Fasteners Limited,INE387A01021,Auto Components,0.44
+D,Devyani International Limited,INE872J01023,Leisure Services,0.44
+D,Container Corporation of India Limited,INE111A01025,Transport Services,0.44
+D,Union Bank of India,INE692A01016,Banks,0.42
+D,Coromandel International Limited,INE169A01031,Fertilizers & Agrochemicals,0.42
+D,Colgate Palmolive (India) Limited,INE259A01022,Personal Products,0.42
+D,Bank of India,INE084A01016,Banks,0.39
+D,HDFC Asset Management Company Limited,INE127D01025,Capital Markets,0.38
+D,Timken India Limited,INE325A01013,Industrial Products,0.38
+D,3M India Limited,INE470A01017,Diversified,0.36
+D,Gujarat Energy Ltd,INE844O01030,Gas,0.33
+D,NMDC Limited,INE584A01023,Minerals & Mining,0.31
+D,Sanofi Consumer Healthcare India Limited,INE0UOS01011,Pharmaceuticals & Biotechnology,0.31
+D,JK Cement Limited,INE823G01014,Cement & Cement Products,0.3
+D,GlaxoSmithKline Pharmaceuticals Limited,INE159A01016,Pharmaceuticals & Biotechnology,0.29
+D,Apar Industries Limited,INE372A01015,Electrical Equipment,0.28
+D,Restaurant Brands Asia Limited,INE07T201019,Leisure Services,0.27
+D,Bata India Limited,INE176A01028,Consumer Durables,0.24
+D,Crompton Greaves Consumer Electricals Limited,INE299U01018,Consumer Durables,0.24
+D,Deepak Nitrite Limited,INE288B01029,Chemicals & Petrochemicals,0.2
+D,Tata Communications Limited,INE151A01013,Telecom - Services,0.2
+D,InterGlobe Aviation Limited,INE646L01027,Transport Services,0.19
+D,Natco Pharma Limited,INE987B01026,Pharmaceuticals & Biotechnology,0.17
+D,Sanofi India Limited,INE058A01010,Pharmaceuticals & Biotechnology,0.12
+E,Ather Energy Ltd.,INE0LEZ01016,Automobiles,4.48
+E,Navin Fluorine International Ltd.,INE048G01026,Chemicals & Petrochemicals,3.61
+E,City Union Bank Ltd.,INE491A01021,Banks,2.86
+E,Kalpataru Projects International Ltd.,INE220B01022,Construction,2.7
+E,Sundram Fasteners Ltd.,INE387A01021,Auto Components,2.64
+E,Pine Labs Ltd.,INE15B701018,Financial Technology (Fintech),2.45
+E,AnandRathi Wealth Ltd.,INE463V01026,Capital Markets,2.41
+E,Belrise Industries Ltd.,INE894V01022,Auto Components,2.29
+E,ZF Commercial Vehicle Control Systems India Ltd.,INE342J01019,Auto Components,2.25
+E,Honeywell Automation India Ltd.,INE671A01010,Industrial Manufacturing,2.24
+E,K.P.R. Mill Ltd.,INE930H01031,Textiles & Apparels,2.19
+E,NHPC Ltd.,INE848E01016,Power,2.18
+E,Urban Company Ltd.,INE0CAZ01013,Retailing,2.09
+E,Krishna Institute of Medical Sciences Ltd.,INE967H01025,Healthcare Services,1.97
+E,Kajaria Ceramics Ltd.,INE217B01036,Consumer Durables,1.94
+E,SBFC Finance Ltd.,INE423Y01016,Finance,1.92
+E,Sansera Engineering Ltd.,INE953O01021,Auto Components,1.86
+E,Chalet Hotels Ltd.,INE427F01016,Leisure Services,1.85
+E,Balrampur Chini Mills Ltd.,INE119A01028,Agricultural Food & other Products,1.65
+E,Happy Forgings Ltd.,INE330T01021,Industrial Products,1.65
+E,Privi Speciality Chemicals Ltd.,INE959A01019,Chemicals & Petrochemicals,1.56
+E,Doms Industries Ltd.,INE321T01012,Household Products,1.53
+E,E.I.D-Parry (India) Ltd.,INE126A01031,Food Products,1.53
+E,RHI Magnesita India Ltd.,INE743M01012,Industrial Products,1.48
+E,Deepak Fertilizers and Petrochemicals Corporation Ltd.,INE501A01019,Chemicals & Petrochemicals,1.48
+E,Thangamayil Jewellery Ltd.,INE085J01014,Consumer Durables,1.47
+E,Cholamandalam Financial Holdings Ltd.,INE149A01033,Finance,1.35
+E,Elgi Equipments Ltd.,INE285A01027,Industrial Products,1.3
+E,Carborundum Universal Ltd.,INE120A01034,Industrial Products,1.3
+E,Ratnamani Metals & Tubes Ltd.,INE703B01027,Industrial Products,1.26
+E,V-Guard Industries Ltd.,INE951I01027,Consumer Durables,1.22
+E,Tenneco Clean Air India Ltd.,INE19RI01016,Auto Components,1.21
+E,Finolex Industries Ltd.,INE183A01024,Industrial Products,1.21
+E,ESAB India Ltd.,INE284A01012,Industrial Products,1.21
+E,Westlife Foodworld Ltd.,INE274F01020,Leisure Services,1.06
+E,Aptus Value Housing Finance India Ltd.,INE852O01025,Finance,0.95
+E,Relaxo Footwears Ltd.,INE131B01039,Consumer Durables,0.93
+E,Dodla Dairy Ltd.,INE021O01019,Food Products,0.92
+E,Fractal Analytics Ltd.,INE212S01015,IT - Software,0.88
+E,Afcons Infrastructure Ltd.,INE101I01011,Construction,0.84
+E,CSB Bank Ltd.,INE679A01013,Banks,0.83
+E,Muthoot Finance Ltd.,INE414G01012,Finance,0.8
+E,Brigade Enterprises Ltd.,INE791I01019,Realty,0.8
+E,Electronics Mart India Ltd.,INE02YR01019,Retailing,0.78
+E,CMS Info Systems Ltd.,INE925R01014,Commercial Services & Supplies,0.76
+E,TTK Prestige Ltd.,INE690A01028,Consumer Durables,0.76
+E,Hatsun Agro Product Ltd.,INE473B01035,Food Products,0.75
+E,Hawkins Cookers Ltd.,INE979B01015,Consumer Durables,0.72
+E,Amagi Media Labs Ltd.,INE121R01077,IT - Services,0.71
+E,Ahluwalia Contracts (India) Ltd.,INE758C01029,Construction,0.61
+E,Chemplast Sanmar Ltd.,INE488A01050,Chemicals & Petrochemicals,0.53
+E,PVR Inox Ltd.,INE191H01014,Entertainment,0.53
+E,Archean Chemical Industries Ltd.,INE128X01021,Chemicals & Petrochemicals,0.45
+E,Sheela Foam Ltd.,INE916U01025,Consumer Durables,0.43
+E,Vedant Fashions Ltd.,INE825V01034,Retailing,0.43
+E,Rajratan Global Wire Ltd.,INE451D01029,Auto Components,0.41
+E,Acutaas Chemicals Ltd.,INE00FF01025,Pharmaceuticals & Biotechnology,0.38
+E,Lemon Tree Hotels Ltd.,INE970X01018,Leisure Services,0.36
+E,Go Fashion (India) Ltd.,INE0BJS01011,Retailing,0.2
+E,Jio Platforms Ltd.,INE0BJO01010,Telecom - Services,0.2
+E,Deepak Nitrite Ltd.,INE288B01029,Chemicals & Petrochemicals,0.19
+E,Physicswallah Ltd.,INE0LP301011,Other Consumer Services,0.17
+E,Ajax Engineering Ltd.,INE274Y01021,"Agricultural, Commercial & Construction Vehicles",0.16
