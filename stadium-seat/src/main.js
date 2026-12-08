@@ -45,7 +45,7 @@ sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.6;
 scene.add(sun);
 
-const S = buildStadium(scene);
+const S = buildStadium(scene, { lite: small });
 const seats = S.seats;
 const blocks = seats.blocks;
 const stands = seats.stands;

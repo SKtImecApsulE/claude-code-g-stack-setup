@@ -148,6 +148,18 @@ function bowlProfile() {
   return P;
 }
 
+// Phones get a lighter seat: the back as a box, the cushion as one top face
+// (28 vertices instead of 48), which still reads as a seat up close.
+function liteSeatGeometry() {
+  const cushion = new THREE.PlaneGeometry(0.44, 0.4);
+  cushion.rotateX(-Math.PI / 2);
+  cushion.translate(0, 0.46, 0.04);
+  const back = new THREE.BoxGeometry(0.44, 0.48, 0.06);
+  back.rotateX(-0.12);
+  back.translate(0, 0.7, -0.17);
+  return mergeGeometries([cushion, back]);
+}
+
 function seatGeometry(scale = 1) {
   const cushion = new THREE.BoxGeometry(0.44, 0.08, 0.4);
   cushion.translate(0, 0.42, 0.04);
@@ -159,7 +171,7 @@ function seatGeometry(scale = 1) {
   return g;
 }
 
-function buildSeats(scene) {
+function buildSeats(scene, lite) {
   const SEAT = 0.5, AISLE = 1.1;
   const pos = [], nrm = [], tierA = [], blockA = [], rowA = [], numA = [], priceA = [], soldA = [];
   const blocks = [];
@@ -227,7 +239,7 @@ function buildSeats(scene) {
   });
 
   const count = pos.length / 3;
-  const geo = seatGeometry();
+  const geo = lite ? liteSeatGeometry() : seatGeometry();
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.38, metalness: 0.08 });
   const mesh = new THREE.InstancedMesh(geo, mat, count);
   mesh.frustumCulled = false;
@@ -452,7 +464,7 @@ function buildPitch(scene) {
   }
 }
 
-function buildPark(scene) {
+function buildPark(scene, lite) {
   const SIZE = 900, PLAZA = FACADE_D + 18, RINGPATH = 150;
   const paths = [0.35, 1.95, 3.5, 5.1].map((a) => {
     const [x1, z1] = ring(PLAZA - 4, a);
@@ -476,8 +488,10 @@ function buildPark(scene) {
   });
   const trees = [];
   let guard = 0;
-  while (trees.length < 1300 && guard++ < 40000) {
-    const cx = (Math.random() - 0.5) * (SIZE - 30), cz = (Math.random() - 0.5) * (SIZE - 30);
+  while (trees.length < (lite ? 500 : 1300) && guard++ < 40000) {
+    // Phones keep the trees near the stadium, where the camera looks, and drop the far ones.
+    const spread = lite ? 560 : SIZE - 30;
+    const cx = (Math.random() - 0.5) * spread, cz = (Math.random() - 0.5) * spread;
     const [d] = ringCoords(cx, cz);
     if (d < PLAZA + 5 || Math.abs(d - RINGPATH) < 7) continue;
     if (((cx - pond.x) / (pond.rx + 8)) ** 2 + ((cz - pond.z) / (pond.rz + 8)) ** 2 < 1) continue;
@@ -513,7 +527,8 @@ function buildPark(scene) {
   scene.add(canopy, trunk);
 }
 
-export function buildStadium(scene) {
+// lite: phones and other small screens get fewer trees and simpler seats.
+export function buildStadium(scene, { lite = false } = {}) {
   const concrete = concreteTexture();
   concrete.repeat.set(1, 1);
   const bowl = new THREE.Mesh(
@@ -555,9 +570,9 @@ export function buildStadium(scene) {
   }
 
   buildPitch(scene);
-  const seats = buildSeats(scene);
+  const seats = buildSeats(scene, lite);
   const boxes = buildBoxes(scene);
   const roofMat = buildRoof(scene);
-  buildPark(scene);
+  buildPark(scene, lite);
   return { seats, boxes, roofMat, bowl };
 }
