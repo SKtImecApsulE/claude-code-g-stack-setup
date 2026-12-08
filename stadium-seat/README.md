@@ -42,6 +42,13 @@ from any folder or static host).
 
 Breadcrumbs and `Esc` step back a level. **▶ Tour** plays the whole descent on its own.
 
+On a phone, a tap previews (stand, block, seat or box, with its price) in a
+sheet at the bottom, and its button goes in; tapping the same thing again does
+too. Drag to orbit or look around, pinch to zoom. Tall screens get a wider
+field of view so the same width stays in shot, the ticket drops its snapshot
+(the live view is right behind it), and rendering uses a lower pixel ratio and
+a smaller shadow map.
+
 Picking does not raycast 100k instances: each tier has an invisible sloped
 shell, and the hit point is turned back into tier, row and block with the
 inverse of the outline (`ringCoords`), then snapped to the nearest seat.

@@ -6,11 +6,14 @@ import './style.css';
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString('en-US');
 const TAU = Math.PI * 2;
+const touch = matchMedia('(pointer: coarse)').matches;
+const small = Math.min(innerWidth, innerHeight) < 600;
+document.body.classList.toggle('touch', touch);
 
 // ---------- renderer, scene, light ----------
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
@@ -36,7 +39,7 @@ scene.add(new THREE.HemisphereLight('#dbe8ff', '#4d5a3a', 0.75));
 const sun = new THREE.DirectionalLight('#ffd9a8', 2.7);
 sun.position.set(-230, 150, 130);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 20, far: 800 });
 sun.shadow.bias = -0.0004;
 sun.shadow.normalBias = 0.6;
@@ -117,6 +120,18 @@ controls.maxPolarAngle = 1.48;
 controls.enabled = false;
 
 const flight = { anim: null, target: new THREE.Vector3() };
+// Views are framed for a landscape screen; on a tall phone widen the vertical
+// angle so roughly the same width stays in shot.
+let fovBase = 45;
+function fitFov(base) {
+  if (camera.aspect >= 1.15) return base;
+  const k = Math.min(1.75, 1.15 / camera.aspect);
+  return Math.min(82, (2 * Math.atan(Math.tan((base * Math.PI) / 360) * k) * 180) / Math.PI);
+}
+function applyFov() {
+  camera.fov = fitFov(fovBase);
+  camera.updateProjectionMatrix();
+}
 const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
 function flyTo(pos, target, { duration, fov = 45, lift = 0.12 } = {}) {
@@ -127,7 +142,7 @@ function flyTo(pos, target, { duration, fov = 45, lift = 0.12 } = {}) {
   const up = new THREE.Vector3(0, dist * lift, 0);
   return new Promise((resolve) => {
     flight.anim = {
-      t0: performance.now(), dur: dur * 1000, resolve, fov0: camera.fov, fov,
+      t0: performance.now(), dur: dur * 1000, resolve, fov0: fovBase, fov,
       p0: from, p1: from.clone().lerp(pos, 0.33).add(up), p2: from.clone().lerp(pos, 0.66).add(up.multiplyScalar(0.5)), p3: pos.clone(),
       a: flight.target.clone(), b: target.clone(),
     };
@@ -142,8 +157,8 @@ function stepFlight(now) {
     .addScaledVector(f.p0, u * u * u).addScaledVector(f.p1, 3 * u * u * e)
     .addScaledVector(f.p2, 3 * u * e * e).addScaledVector(f.p3, e * e * e);
   flight.target.lerpVectors(f.a, f.b, e);
-  camera.fov = f.fov0 + (f.fov - f.fov0) * e;
-  camera.updateProjectionMatrix();
+  fovBase = f.fov0 + (f.fov - f.fov0) * e;
+  applyFov();
   camera.lookAt(flight.target);
   if (k >= 1) {
     flight.anim = null;
@@ -156,6 +171,10 @@ const VIEWS = {
   top: { pos: new THREE.Vector3(0, 640, 0.5), target: new THREE.Vector3(0, 0, 0) },
   overview: { pos: new THREE.Vector3(-40, 250, 270), target: new THREE.Vector3(0, 8, 0) },
 };
+function overviewView() {
+  const k = camera.aspect < 0.8 ? 1.08 : 1;
+  return { pos: VIEWS.overview.pos.clone().multiplyScalar(k), target: VIEWS.overview.target };
+}
 function standView(key) {
   const s = stands[key];
   return { pos: s.center.clone().addScaledVector(s.normal, -150).add(up(85)), target: s.center.clone().add(up(4)) };
@@ -180,8 +199,9 @@ async function goOverview() {
   const tk = ++st.token;
   Object.assign(st, { mode: 'overview', stand: null, block: null, hover: null });
   hideTicket(); repaint(); paintBoxes(); ui();
-  await flyTo(VIEWS.overview.pos, VIEWS.overview.target);
-  if (tk === st.token) settle(VIEWS.overview.target);
+  const v = overviewView();
+  await flyTo(v.pos, v.target);
+  if (tk === st.token) settle(v.target);
 }
 
 async function goStand(key) {
@@ -353,7 +373,7 @@ canvas.addEventListener('pointerup', (e) => {
   }
   down = null;
 });
-canvas.addEventListener('pointerleave', () => { if (!down) setHover(null); });
+canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !down) setHover(null); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { stopTour(); back(); } });
 
 function applyLook() {
@@ -384,13 +404,26 @@ function showTip(h, x, y) {
     html = `<b>Skybox ${b.num}</b>` + (b.sold ? '<span class="sold">Booked</span>' : `<span>AED ${fmt(b.price)} a seat</span>`) +
       '<small>8 seats · VIP entry</small>';
   }
+  if (touch) {
+    const closed = (h.kind === 'seat' && seats.sold[h.id]) || (h.kind === 'box' && boxes[h.id].sold);
+    const go = { stand: 'See the blocks', block: 'See the seats', seat: 'Pick this seat', box: 'Choose this box' }[h.kind];
+    if (!closed) html += `<button class="tip-go" type="button">${go} ›</button>`;
+  }
   tip.innerHTML = html;
   tip.hidden = false;
+  if (touch) return; // the sheet is placed by CSS
   const w = tip.offsetWidth, hh = tip.offsetHeight;
   tip.style.left = Math.min(innerWidth - w - 8, x + 16) + 'px';
   tip.style.top = Math.max(8, y - hh - 14) + 'px';
 }
 function hideTip() { tip.hidden = true; }
+tip.addEventListener('click', (e) => {
+  if (!e.target.closest('.tip-go')) return;
+  stopTour();
+  const h = st.hover;
+  hideTip();
+  activate(h);
+});
 
 // ---------- ticket ----------
 const ticket = $('ticket');
@@ -446,7 +479,7 @@ function showBoxTicket(box, img) {
   ticket.hidden = false;
 }
 
-function hideTicket() { ticket.hidden = true; }
+function hideTicket() { ticket.hidden = true; hideTip(); }
 
 ticket.addEventListener('click', (e) => {
   const act = e.target.closest('[data-act]')?.dataset.act;
@@ -463,7 +496,15 @@ ticket.addEventListener('click', (e) => {
 });
 
 // ---------- header, breadcrumbs, hints ----------
-const HINTS = {
+const HINTS = touch ? {
+  intro: 'Flying in…',
+  overview: 'Tap a stand to see prices · drag to orbit · pinch to zoom',
+  stand: 'Tap a block',
+  block: 'Tap a seat · grey ones are sold',
+  seat: 'Drag to look around from your seat',
+  vip: 'Tap a skybox · grey glass is booked',
+  box: 'Drag to look around the box',
+} : {
   intro: 'Flying in…',
   overview: 'Hover a stand to see prices · click to go in · drag to orbit',
   stand: 'Pick a block',
@@ -490,6 +531,7 @@ function ui() {
     nav.append(el);
   });
   $('hint').textContent = HINTS[st.mode];
+  nav.scrollLeft = nav.scrollWidth; // keep the current step in view on narrow screens
 }
 
 $('stats').textContent = `${fmt(seats.count)} seats · ${TIERS.length} tiers · ${boxes.length} skyboxes`;
@@ -538,7 +580,7 @@ function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  applyFov();
 }
 addEventListener('resize', resize);
 resize();
@@ -573,10 +615,11 @@ ui();
 $('loading').classList.add('done');
 setTimeout(async () => {
   const tk = st.token;
-  await flyTo(VIEWS.overview.pos, VIEWS.overview.target, { duration: 4.2, lift: 0 });
+  const v = overviewView();
+  await flyTo(v.pos, v.target, { duration: 4.2, lift: 0 });
   if (tk === st.token) {
     st.mode = 'overview';
-    settle(VIEWS.overview.target);
+    settle(v.target);
     ui();
   }
 }, 500);
