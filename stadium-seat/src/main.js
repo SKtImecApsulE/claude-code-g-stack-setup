@@ -96,8 +96,53 @@ function repaint() {
       else { colors[o] = base[o]; colors[o + 1] = base[o + 1]; colors[o + 2] = base[o + 2]; }
     }
   }
+  for (const b of new Set([...painted, ...need])) paintCarpet(b);
   painted = need;
   seats.mesh.instanceColor.needsUpdate = true;
+}
+
+// The far-away stand-in for the seats (phones only): each row strip takes the
+// average colour of its seats, so highlights still show from a distance.
+const carpet = seats.carpet;
+function paintCarpet(b) {
+  if (!carpet) return;
+  const B = blocks[b], out = carpet.geometry.attributes.color;
+  B.carpet.forEach(([v0, v1], r) => {
+    const a = B.rowStart[r], e = B.rowStart[r + 1];
+    let cr = 0, cg = 0, cb = 0;
+    for (let i = a; i < e; i++) { cr += colors[i * 3]; cg += colors[i * 3 + 1]; cb += colors[i * 3 + 2]; }
+    const n = Math.max(1, e - a);
+    for (let v = v0; v < v1; v++) out.setXYZ(v, cr / n, cg / n, cb / n);
+  });
+  out.needsUpdate = true;
+}
+blocks.forEach((B) => paintCarpet(B.id));
+
+// Seats are swapped for the carpet once a seat would be under about 3 pixels
+// tall on screen, judged at the nearest seat. The gap between the two limits
+// stops it flickering at the boundary.
+const tierLast = TIERS[TIERS.length - 1];
+function nearestSeatDistance(p) {
+  const [d] = ringCoords(p.x, p.z);
+  const dc = Math.min(Math.max(d, TIERS[0].d0), tierLast.dEnd);
+  let h = tierLast.hTop;
+  for (const t of TIERS) {
+    if (dc <= t.dEnd) { h = t.h0 + (Math.max(0, dc - t.d0) / t.depth) * t.rise; break; }
+  }
+  return Math.hypot(d - dc, p.y - h);
+}
+const vpSize = new THREE.Vector2();
+function seatPixels() {
+  renderer.getDrawingBufferSize(vpSize);
+  const dist = Math.max(0.1, nearestSeatDistance(camera.position));
+  return (0.5 * vpSize.y) / (2 * dist * Math.tan((camera.fov * Math.PI) / 360));
+}
+function updateSeatDetail() {
+  if (!carpet) return;
+  const px = seatPixels();
+  const far = carpet.visible ? px < 3.6 : px < 3;
+  carpet.visible = far;
+  seats.mesh.visible = !far;
 }
 
 function paintBoxes() {
@@ -429,6 +474,7 @@ tip.addEventListener('click', (e) => {
 // ---------- ticket ----------
 const ticket = $('ticket');
 function snapshot() {
+  updateSeatDetail();
   renderer.render(scene, camera);
   const src = renderer.domElement, out = document.createElement('canvas');
   out.width = 480; out.height = 330;
@@ -605,6 +651,7 @@ renderer.setAnimationLoop((now) => {
   }
   const rm = S.roofMat;
   rm.opacity += (roofTarget() - rm.opacity) * 0.08;
+  updateSeatDetail();
   renderer.render(scene, camera);
 });
 
@@ -626,4 +673,4 @@ setTimeout(async () => {
 }, 500);
 
 // Expose a tiny hook for automated checks.
-window.__stadium = { scene, shadows: renderer.shadowMap.enabled, hoverFor, boxAt, flight, st, seats, blocks, boxes, goStand, goBlock, goSeat, goVip, goBox, goOverview, BOX_FLOOR };
+window.__stadium = { scene, seatPixels, shadows: renderer.shadowMap.enabled, hoverFor, boxAt, flight, st, seats, blocks, boxes, goStand, goBlock, goSeat, goVip, goBox, goOverview, BOX_FLOOR };

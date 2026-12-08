@@ -260,6 +260,8 @@ function buildSeats(scene, lite) {
   mesh.instanceMatrix.needsUpdate = true;
   scene.add(mesh);
 
+  const carpet = lite ? buildCarpet(scene, blocks, pos, nrm) : null;
+
   // Stands: centre and outward normal from their middle-tier blocks; gates 1-4 along the stand.
   const stands = {};
   for (const key of Object.keys(STANDS)) {
@@ -293,11 +295,62 @@ function buildSeats(scene, lite) {
   });
 
   return {
-    mesh, baseColors, count, blocks, stands, shells, tierBounds,
+    mesh, carpet, baseColors, count, blocks, stands, shells, tierBounds,
     pos: new Float32Array(pos), nrm: new Float32Array(nrm),
     tier: Uint8Array.from(tierA), block: Uint16Array.from(blockA), row: Uint8Array.from(rowA),
     num: Uint16Array.from(numA), price: Uint16Array.from(priceA), sold: Uint8Array.from(soldA),
   };
+}
+
+// Phones swap the seats for this when the camera is far away: one slanted strip
+// per row of each block, running from the front of the cushions up to the top
+// of the backs, in the average colour of that row's seats. About 45k vertices
+// instead of 2.9 million; from a distance the two look alike.
+function buildCarpet(scene, blocks, pos, nrm) {
+  const STEP = 6, HALF = 0.25;
+  const P = [], idx = [];
+  const add = (x, y, z) => P.push(x, y, z);
+  for (const B of blocks) {
+    B.carpet = [];
+    for (let r = 0; r + 1 < B.rowStart.length; r++) {
+      const a = B.rowStart[r], b = B.rowStart[r + 1];
+      const v0 = P.length / 3;
+      if (b > a) {
+        const samples = [];
+        for (let i = a; i < b - 1; i += STEP) samples.push(i);
+        samples.push(b - 1);
+        samples.forEach((i, j) => {
+          let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+          const nx = nrm[i * 2], nz = nrm[i * 2 + 1];
+          // Run the strip half a seat past the first and last seat.
+          if (samples.length > 1 && (j === 0 || j === samples.length - 1)) {
+            const o = j === 0 ? samples[1] : samples[j - 1];
+            const dx = x - pos[o * 3], dz = z - pos[o * 3 + 2], l = Math.hypot(dx, dz) || 1;
+            x += (dx / l) * HALF; z += (dz / l) * HALF;
+          }
+          add(x - nx * 0.2, y + 0.44, z - nz * 0.2);
+          add(x + nx * 0.2, y + 0.95, z + nz * 0.2);
+          if (j > 0) {
+            const q = v0 + (j - 1) * 2;
+            idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3);
+          }
+        });
+      }
+      B.carpet.push([v0, P.length / 3]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.length), 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
+    // Darker than white: real seats show shadowed gaps between them.
+    color: 0xc4c4c4, vertexColors: true, roughness: 0.5, metalness: 0.05, side: THREE.DoubleSide,
+  }));
+  m.visible = false;
+  scene.add(m);
+  return m;
 }
 
 function buildBoxes(scene) {

@@ -52,7 +52,11 @@ frame). Small screens also draw a lighter seat (the back as a box
 and the cushion as one top face: 28 vertices instead of 48) and about 500 trees
 kept near the stadium instead of about 1,300 across the whole park. The bowl, facade and LED
 rings use 240 segments around instead of 480 (within 1.3 cm of the true curve),
-and the roof 336 instead of 720.
+and the roof 336 instead of 720. When the camera is far enough
+away that a seat would be under about 3 pixels tall (the opening overview), the
+seats are swapped for one slanted strip per row in the row's average colour:
+about 42k vertices instead of 2.9 million. Highlights still show on the strips,
+and the real seats come back as you zoom in.
 
 Picking does not raycast 100k instances: each tier has an invisible sloped
 shell, and the hit point is turned back into tier, row and block with the
