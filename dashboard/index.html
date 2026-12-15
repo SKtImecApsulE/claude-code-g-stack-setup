@@ -58,6 +58,11 @@
     <ul class="checks" data-draw="checks" data-source="checks"></ul>
   </section>
 
+  <section id="changes" class="card">
+    <div class="row"><h3>Your changes</h3><button type="button" class="btn" id="reset-all">Reset everything</button></div>
+    <ul class="checks" data-draw="changes"></ul>
+  </section>
+
   <section id="flow" class="card" data-embeddable>
     <h2>Where the numbers go</h2>
     <p class="muted">Each band is real: the number of formula cells on one sheet that read a cell on another, counted from the workbook's formulas. Bands from the left are blue input cells (filings, NSE prices, deal documents and stated assumptions). Click a sheet to trace it.</p>
@@ -123,7 +128,7 @@
       <div class="tile card" id="tile-dcf">
         <span class="muted">DCF value per share (exit multiple)</span>
         <span class="big dash-skeleton" data-draw="v-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</span>
-        <span class="muted"><span class="dash-skeleton" data-draw="v-dcf-ud" data-source="dcf_live" data-field="upside" data-row="0">—</span> vs price</span>
+        <span class="muted"><span class="dash-skeleton" data-draw="v-dcf-ud" data-source="dcf_live" data-field="upside" data-row="0">—</span> vs price; perpetuity method <span class="dash-skeleton" data-draw="one" data-src="dcf_live" data-f="value_perp" data-fmt="rs" data-source="dcf_live" data-field="value_perp" data-row="0">—</span></span>
       </div>
       <div class="tile card" id="tile-sotp">
         <span class="muted">SOTP value per share</span>
@@ -150,6 +155,9 @@
       <div class="lever" id="lever-exit"><label for="lv-exit">Exit EV / EBITDA multiple</label><output data-draw="lv" data-lever="exit_mult">—</output>
         <input type="range" id="lv-exit" data-param="exit_mult" min="5" max="16" step="0.5" aria-label="Exit multiple">
         <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="inputs" data-field="value" data-where="key=dcf_exit">—</span> (DCF!C16)<span data-draw="chg" data-lever="exit_mult"></span></span></div>
+      <div class="lever" id="lever-tg"><label for="lv-tg">Terminal growth (perpetuity method)</label><output data-draw="lv" data-lever="tg">—</output>
+        <input type="range" id="lv-tg" data-param="tg" min="0.02" max="0.09" step="0.0025" aria-label="Terminal growth rate">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="inputs" data-field="value" data-where="key=dcf_tg">—</span> (DCF!C15)<span data-draw="chg" data-lever="tg"></span></span></div>
     </div>
 
     <h3 style="margin-top: var(--cds-gap-lg);">SOTP levers</h3>
@@ -157,6 +165,9 @@
       <div class="lever" id="lever-o2c"><label for="lv-o2c">Oil to Chemicals multiple</label><output data-draw="lv" data-lever="o2c_mult">—</output>
         <input type="range" id="lv-o2c" data-param="o2c_mult" min="4" max="12" step="0.5" aria-label="Oil to Chemicals multiple">
         <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="multiple" data-where="key=o2c">—</span>; refiner median <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="peer_multiple" data-where="key=o2c">—</span><span data-draw="chg" data-lever="o2c_mult"></span></span></div>
+      <div class="lever" id="lever-eap"><label for="lv-eap">Oil and Gas (E&amp;P) multiple</label><output data-draw="lv" data-lever="eap_mult">—</output>
+        <input type="range" id="lv-eap" data-param="eap_mult" min="2" max="10" step="0.25" aria-label="Oil and Gas multiple">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="multiple" data-where="key=eap">—</span>; ONGC <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="peer_multiple" data-where="key=eap">—</span><span data-draw="chg" data-lever="eap_mult"></span></span></div>
       <div class="lever" id="lever-retail"><label for="lv-retail">Retail multiple</label><output data-draw="lv" data-lever="retail_mult">—</output>
         <input type="range" id="lv-retail" data-param="retail_mult" min="15" max="50" step="1" aria-label="Retail multiple">
         <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="multiple" data-where="key=retail">—</span>; DMart <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="peer_multiple" data-where="key=retail">—</span><span data-draw="chg" data-lever="retail_mult"></span></span></div>
@@ -194,7 +205,7 @@
     <div class="grid" style="margin-top: var(--cds-gap-lg);">
       <div id="methods-card" data-embeddable>
         <h3>Value per share by method (₹)</h3>
-        <div class="legend"><span><i class="sw" style="background: var(--cds-chart-muted)"></i>From the workbook (perpetuity DCF)</span><span><i class="sw" data-draw="sw0"></i>Re-run here with the controls</span><span>Dashed line: share price</span></div>
+        <div class="legend"><span><i class="sw" data-draw="sw0"></i>Re-run here with the controls</span><span>Dashed line: share price</span></div>
         <div class="chart" style="min-height: 220px" data-draw="methods" data-source="methods_live"></div>
       </div>
       <div id="sotp-card" data-embeddable>
@@ -312,7 +323,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. DCF: present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF is shown as the workbook calculated it.</p>
+    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. DCF (exit multiple): present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF uses the FY2031 free cash flow × (1 + growth) / (WACC − growth) as terminal value.</p>
   </details>
 </div>
 
@@ -357,6 +368,8 @@ window.fm = (() => {
     px_ONGC: {src: 'comps_inputs', keyField: 'ticker', key: 'ONGC', field: 'price', fmt: 'rs2'},
     comp_ev: {src: 'comps_value', row: 0, field: 'median_ev', fmt: 'x'},
     comp_pe: {src: 'comps_value', row: 0, field: 'median_pe', fmt: 'x'},
+    eap_mult: {src: 'segments', key: 'eap', field: 'multiple', fmt: 'x'},
+    tg: {src: 'inputs', key: 'dcf_tg', field: 'value', fmt: 'pct'},
     stake_o2c: {src: 'segments', key: 'o2c', field: 'stake', fmt: 'pct'},
     stake_eap: {src: 'segments', key: 'eap', field: 'stake', fmt: 'pct'},
     stake_retail: {src: 'segments', key: 'retail', field: 'stake', fmt: 'pct'},
@@ -481,9 +494,13 @@ dash.calc('dcf_live', {
     const last = proj[proj.length - 1];
     const pv_tv = (last.ebitda * exit) / Math.pow(1 + wacc, dcf_years[dcf_years.length - 1].per);
     const ev = pv_fcf + pv_tv;
-    const equity = ev - v('dcf_nd') - v('dcf_nci') + v('dcf_ninv');
+    const bridge = - v('dcf_nd') - v('dcf_nci') + v('dcf_ninv');
+    const equity = ev + bridge;
     const value_per_share = equity / v('dcf_sh');
-    return [{wacc, exit_multiple: exit, pv_fcf, pv_tv, ev, tv_share: pv_tv / ev, equity, value_per_share,
+    const g = p.tg ?? v('dcf_tg');
+    const tv_perp = wacc > g ? last.ufcf * (1 + g) / (wacc - g) : null;
+    const value_perp = tv_perp === null ? null : (pv_fcf + tv_perp / Math.pow(1 + wacc, dcf_years[dcf_years.length - 1].per) + bridge) / v('dcf_sh');
+    return [{wacc, exit_multiple: exit, terminal_growth: g, pv_fcf, pv_tv, ev, tv_share: pv_tv / ev, equity, value_per_share, value_perp,
              upside: value_per_share / (p.ril_px ?? v('dcf_px')) - 1}];
   },
 });
@@ -495,7 +512,7 @@ dash.calc('sotp_live', {
   fn: (segments, inputs) => {
     const p = dash.params();
     const v = (k) => inputs.find((r) => r.key === k).value;
-    const mult = {o2c: p.o2c_mult, retail: p.retail_mult, others: p.others_mult};
+    const mult = {o2c: p.o2c_mult, eap: p.eap_mult, retail: p.retail_mult, others: p.others_mult};
     const sh = v('dcf_sh');
     const rows = segments.map((s) => {
       const stake = p['stake_' + s.key] ?? (s.key === 'jio' ? v('sotp_jril') / v('sotp_jsh') : s.stake);
@@ -565,12 +582,13 @@ dash.calc('comps_value', {
 
 dash.calc('methods_live', {
   title: 'Value per share by method',
-  description: 'The Dashboard sheet\'s methods, with the price, DCF (exit multiple), comps and SOTP replaced by the page\'s re-run values.',
+  description: 'The Dashboard sheet\'s methods, with every value replaced by the page\'s re-run values.',
   inputs: ['valuation', 'dcf_live', 'sotp_total', 'comps_value'],
   fn: (valuation, dcf_live, sotp_total, comps_value) => valuation.map((r) => {
     let value = r.value_per_share, live = false;
     if (r.method.startsWith('Current share price')) { value = comps_value[0].price; live = true; }
     if (r.method.startsWith('DCF, exit')) { value = dcf_live[0].value_per_share; live = true; }
+    if (r.method.startsWith('DCF, perpetuity')) { value = dcf_live[0].value_perp; live = true; }
     if (r.method.startsWith('Comps') && r.method.includes('EV/EBITDA')) { value = comps_value[0].value_ev; live = true; }
     if (r.method.startsWith('Comps') && r.method.includes('P/E')) { value = comps_value[0].value_pe; live = true; }
     if (r.method.startsWith('SOTP')) { value = sotp_total[0].value_per_share; live = true; }
@@ -626,6 +644,24 @@ dash.draw('wb', (el) => {
   const v = r ? r[el.dataset.field] : null;
   el.textContent = v === null || v === undefined ? '—' : F[el.dataset.fmt](v);
 });
+dash.draw('changes', (ul) => {
+  const p = dash.params();
+  const items = [];
+  Object.keys(p).forEach((k) => {
+    if (p[k] === null || p[k] === undefined) return;
+    if (k.startsWith('inc_')) {
+      const box = document.querySelector('input[data-include="' + k + '"]');
+      const lab = box ? box.closest('.lever').querySelector('label').textContent.replace(' share price (₹)', '') : k;
+      items.push(lab + ': left out of the comps median');
+      return;
+    }
+    const L = fm.LEVERS[k];
+    const input = document.querySelector('input[data-param="' + k + '"]');
+    const lab = input ? (document.querySelector('label[for="' + input.id + '"]') || {}).textContent : k;
+    items.push(lab + ': ' + (L ? F[L.fmt](p[k]) : p[k]));
+  });
+  ul.replaceChildren(...(items.length ? items : ['None: every figure is at its workbook value.']).map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+});
 dash.draw('sw0', (el) => { el.style.background = dash.colors[0]; });
 dash.draw('sw1', (el) => { el.style.background = dash.colors[1]; });
 
@@ -640,13 +676,14 @@ dash.onData(() => {
 document.querySelectorAll('input[data-param]').forEach((s) => {
   s.addEventListener('input', () => dash.setParams({[s.dataset.param]: Number(s.value)}));
 });
-document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null, stake_o2c: null, stake_eap: null, stake_retail: null, stake_jio: null, stake_others: null})));
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, tg: null, eap_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null, stake_o2c: null, stake_eap: null, stake_retail: null, stake_jio: null, stake_others: null})));
 document.querySelectorAll('input[data-include]').forEach((c) => {
   c.addEventListener('change', () => dash.setParams({[c.dataset.include]: c.checked ? null : false}));
 });
 dash.onData(() => {
   document.querySelectorAll('input[data-include]').forEach((c) => { c.checked = dash.params()[c.dataset.include] !== false; });
 });
+document.querySelectorAll('#reset-all').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
 document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => dash.setParams(Object.fromEntries(b.dataset.reset.split(' ').map((k) => [k, null])))));
 // generic single figure from a calc row
 dash.draw('one', (el) => {
@@ -798,7 +835,7 @@ dash.draw('methods', (el) => {
     if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); }
     return;
   }
-  const rows = d.data.filter((r) => !r.method.startsWith('Current share price'));
+  const rows = d.data.filter((r) => !r.method.startsWith('Current share price') && r.value_per_share !== null);
   const px = d.data.find((r) => r.method.startsWith('Current share price')).value_per_share;
   const W = el.clientWidth || 400, barH = 26, gap = 10;
   el.replaceChildren();
