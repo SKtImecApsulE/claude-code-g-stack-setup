@@ -50,7 +50,7 @@
 <div class="fm">
   <header id="top">
     <h1>Reliance and two real deals: how the data flows</h1>
-    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the NSE price of <b class="num dash-skeleton" data-draw="tk-px" data-source="inputs" data-field="value" data-where="key=dcf_px">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the DCF and SOTP from the workbook's own inputs.</p>
+    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the NSE price of <b class="num dash-skeleton" data-draw="tk-px" data-source="inputs" data-field="value" data-where="key=dcf_px">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the DCF, SOTP, LBO and merger from the workbook's own inputs.</p>
   </header>
 
   <section id="checks" data-embeddable>
@@ -147,14 +147,55 @@
 
   <section id="deals" class="grid">
     <div class="card" id="lbo-card" data-embeddable>
-      <h2>LBO: Musk's 2022 buyout of Twitter</h2>
-      <p class="muted">US$ millions. Management's plan against the actual 2025 sale to xAI.</p>
-      <div class="tablewrap"><table data-source="deals" data-row-key="metric"><thead><tr><th data-field="metric">Metric</th><th class="n" data-field="value">Value</th></tr></thead><tbody data-draw="deal-lbo"></tbody></table></div>
+      <div class="row"><h2>LBO: Musk's 2022 buyout of Twitter</h2><button type="button" class="btn" data-reset="lbo_px exit_lbo lbo_pct xai_ev">Back to workbook values</button></div>
+      <p class="muted">US$ millions. Debt stays at the $13bn raised, so a higher price is paid with more equity. Net debt at exit is held at the management-case level, as in the workbook's sensitivity grid.</p>
+      <div class="levers" style="margin-top: var(--cds-gap-md);">
+        <div class="lever" id="lever-lbo-px"><label for="lv-lbo-px">Price paid per share ($)</label><output data-draw="lv" data-lever="lbo_px">—</output>
+          <input type="range" id="lv-lbo-px" data-param="lbo_px" min="40" max="65" step="0.1" aria-label="Price paid per share">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd2" data-source="lbo_inputs" data-field="value" data-where="key=px">—</span> (LBO!C5)<span data-draw="chg" data-lever="lbo_px"></span></span></div>
+        <div class="lever" id="lever-lbo-exit"><label for="lv-lbo-exit">Exit EV / EBITDA multiple, 2027</label><output data-draw="lv" data-lever="exit_lbo">—</output>
+          <input type="range" id="lv-lbo-exit" data-param="exit_lbo" min="5" max="25" step="0.5" aria-label="LBO exit multiple">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="lbo_inputs" data-field="value" data-where="key=exit">—</span> (LBO!C20)<span data-draw="chg" data-lever="exit_lbo"></span></span></div>
+        <div class="lever" id="lever-lbo-pct"><label for="lv-lbo-pct">2027 EBITDA delivered, % of plan</label><output data-draw="lv" data-lever="lbo_pct">—</output>
+          <input type="range" id="lv-lbo-pct" data-param="lbo_pct" min="0.3" max="1.3" step="0.05" aria-label="2027 EBITDA as a share of plan">
+          <span class="muted">Plan: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=ebitda27">—</span> (LBO!C101)<span data-draw="chg" data-lever="lbo_pct"></span></span></div>
+        <div class="lever" id="lever-xai"><label for="lv-xai">xAI deal: enterprise value for X ($m)</label><output data-draw="lv" data-lever="xai_ev">—</output>
+          <input type="range" id="lv-xai" data-param="xai_ev" min="20000" max="80000" step="1000" aria-label="Enterprise value of X in the xAI deal">
+          <span class="muted">Actual: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=xai_ev">—</span> (LBO!C111)<span data-draw="chg" data-lever="xai_ev"></span></span></div>
+      </div>
+      <div class="tiles" style="margin: var(--cds-gap-md) 0;">
+        <div class="tile card" id="tile-lbo-eq"><span class="muted">Equity invested</span><span class="big dash-skeleton" data-draw="one" data-src="lbo_live" data-f="equity_in" data-fmt="usd" data-source="lbo_live" data-field="equity_in" data-row="0">—</span></div>
+        <div class="tile card" id="tile-lbo-irr"><span class="muted">Management case, exit end-2027</span><span class="big dash-skeleton" data-draw="one" data-src="lbo_live" data-f="irr" data-fmt="spct" data-source="lbo_live" data-field="irr" data-row="0">—</span><span class="muted">IRR; MOIC <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="moic" data-fmt="x2" data-source="lbo_live" data-field="moic" data-row="0">—</span></span></div>
+        <div class="tile card" id="tile-lbo-act"><span class="muted">Actual: sold to xAI, Mar-2025</span><span class="big dash-skeleton" data-draw="one" data-src="lbo_live" data-f="actual_irr" data-fmt="spct" data-source="lbo_live" data-field="actual_irr" data-row="0">—</span><span class="muted">IRR; MOIC <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="actual_moic" data-fmt="x2" data-source="lbo_live" data-field="actual_moic" data-row="0">—</span></span></div>
+      </div>
+      <h3>Equity in and out ($m)</h3>
+      <div class="chart" style="min-height: 130px" data-draw="lbo-chart" data-source="lbo_live"></div>
+      <details class="muted" style="margin-top: var(--cds-gap-md);"><summary>Workbook figures</summary>
+        <div class="tablewrap"><table data-source="deals" data-row-key="metric"><thead><tr><th data-field="metric">Metric</th><th class="n" data-field="value">Value</th></tr></thead><tbody data-draw="deal-lbo"></tbody></table></div>
+      </details>
     </div>
     <div class="card" id="merger-card" data-embeddable>
-      <h2>Merger: HDFC Ltd into HDFC Bank</h2>
-      <p class="muted">42 bank shares for every 25 HDFC Ltd shares. EPS accretion on the deal deck's basis and on actual results.</p>
-      <div class="tablewrap"><table data-source="deals" data-row-key="metric"><thead><tr><th data-field="metric">Metric</th><th class="n" data-field="value">Value</th></tr></thead><tbody data-draw="deal-merger"></tbody></table></div>
+      <div class="row"><h2>Merger: HDFC Ltd into HDFC Bank</h2><button type="button" class="btn" data-reset="mg_ratio mg_syn">Back to workbook values</button></div>
+      <p class="muted">₹; shares in crore. Change the swap ratio or add synergies and see EPS accretion on the deal deck's basis and on actual FY2022 and FY2023 results.</p>
+      <div class="levers" style="margin-top: var(--cds-gap-md);">
+        <div class="lever" id="lever-mg-ratio"><label for="lv-mg-ratio">HDFC Bank shares per HDFC Ltd share</label><output data-draw="lv" data-lever="mg_ratio">—</output>
+          <input type="range" id="lv-mg-ratio" data-param="mg_ratio" min="1.3" max="2" step="0.01" aria-label="Exchange ratio">
+          <span class="muted">Actual: <span class="dash-skeleton" data-draw="wb" data-fmt="x2" data-source="merger_inputs" data-field="value" data-where="key=ratio">—</span> (42 for 25)<span data-draw="chg" data-lever="mg_ratio"></span></span></div>
+        <div class="lever" id="lever-mg-syn"><label for="lv-mg-syn">Pre-tax synergies a year (₹ crore)</label><output data-draw="lv" data-lever="mg_syn">—</output>
+          <input type="range" id="lv-mg-syn" data-param="mg_syn" min="-6000" max="6000" step="250" aria-label="Pre-tax synergies">
+          <span class="muted">Workbook: none (no figure was given); negative = regulatory drag<span data-draw="chg" data-lever="mg_syn"></span></span></div>
+      </div>
+      <div class="tiles" style="margin: var(--cds-gap-md) 0;">
+        <div class="tile card" id="tile-mg-prem"><span class="muted">Premium to HDFC Ltd's price</span><span class="big dash-skeleton" data-draw="one" data-src="merger_terms" data-f="premium" data-fmt="spct" data-source="merger_terms" data-field="premium" data-row="0">—</span><span class="muted">deal value ₹<span class="dash-skeleton" data-draw="one" data-src="merger_terms" data-f="deal_value" data-fmt="cr" data-source="merger_terms" data-field="deal_value" data-row="0">—</span> cr</span></div>
+        <div class="tile card" id="tile-mg-own"><span class="muted">HDFC Ltd holders own (FY2023)</span><span class="big dash-skeleton" data-draw="one" data-src="merger_live" data-f="ownership" data-row-i="2" data-fmt="pct" data-source="merger_live" data-field="ownership" data-row="2">—</span><span class="muted">of the combined bank</span></div>
+        <div class="tile card" id="tile-mg-be"><span class="muted">Synergies to break even, FY2023</span><span class="big dash-skeleton" data-draw="one" data-src="merger_live" data-f="breakeven" data-row-i="2" data-fmt="crs" data-source="merger_live" data-field="breakeven" data-row="2">—</span><span class="muted">₹ crore pre-tax a year</span></div>
+      </div>
+      <div class="tablewrap"><table data-source="merger_live" data-row-key="basis"><thead><tr><th data-field="basis">Basis</th><th class="n" data-field="eps_standalone">HDFC Bank EPS</th><th class="n" data-field="eps_pro_forma">Pro forma EPS</th><th class="n" data-field="accretion">Accretion</th></tr></thead><tbody data-draw="mg-table"></tbody></table></div>
+      <h3 style="margin-top: var(--cds-gap-md);">EPS accretion / (dilution)</h3>
+      <div class="chart" style="min-height: 120px" data-draw="mg-chart" data-source="merger_live"></div>
+      <details class="muted" style="margin-top: var(--cds-gap-md);"><summary>Workbook figures</summary>
+        <div class="tablewrap"><table data-source="deals" data-row-key="metric"><thead><tr><th data-field="metric">Metric</th><th class="n" data-field="value">Value</th></tr></thead><tbody data-draw="deal-merger"></tbody></table></div>
+      </details>
     </div>
   </section>
 
@@ -166,7 +207,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">DCF: present value of FY2027-FY2031 unlevered free cash flow (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. Comps and the perpetuity DCF are shown as the workbook calculated them.</p>
+    <p style="margin-top: var(--cds-gap-sm);">DCF: present value of FY2027-FY2031 unlevered free cash flow (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps and the perpetuity DCF are shown as the workbook calculated them.</p>
   </details>
 </div>
 
@@ -183,6 +224,8 @@ window.fm = (() => {
     x: (v) => v.toFixed(1) + 'x',
     x2: (v) => v.toFixed(2) + 'x',
     usd: (v) => '$' + nf0.format(v),
+    usd2: (v) => '$' + v.toFixed(2),
+    crs: (v) => (v < 0 ? '−' : '') + nf0.format(Math.abs(v)),
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
   const LEVERS = {
@@ -193,9 +236,16 @@ window.fm = (() => {
     others_mult: {src: 'segments', key: 'others', field: 'multiple', fmt: 'x'},
     jio_px: {src: 'inputs', key: 'sotp_jpx', field: 'value', fmt: 'rs'},
     holdco: {src: 'inputs', key: 'sotp_hd', field: 'value', fmt: 'pct0'},
+    lbo_px: {src: 'lbo_inputs', key: 'px', field: 'value', fmt: 'usd2'},
+    exit_lbo: {src: 'lbo_inputs', key: 'exit', field: 'value', fmt: 'x'},
+    lbo_pct: {fixed: 1, fmt: 'pct0'},
+    xai_ev: {src: 'lbo_inputs', key: 'xai_ev', field: 'value', fmt: 'usd'},
+    mg_ratio: {src: 'merger_inputs', key: 'ratio', field: 'value', fmt: 'x2'},
+    mg_syn: {fixed: 0, fmt: 'crs'},
   };
   const base = (name) => {
     const L = LEVERS[name];
+    if ('fixed' in L) return L.fixed;
     const d = dash.data(L.src);
     if (d.status !== 'ok') return null;
     const r = d.data.find((row) => row.key === L.key);
@@ -292,6 +342,59 @@ dash.calc('methods_live', {
     return {method: r.method, value_per_share: value, live};
   }),
 });
+
+dash.calc('lbo_live', {
+  title: 'Twitter LBO re-run with the controls',
+  description: 'Equity invested (debt fixed at $13bn), management-case exit equity and IRR at end-2027, and the actual xAI sale, using the prices and multiples set on the page.',
+  inputs: ['lbo_inputs'],
+  fn: (lbo_inputs) => {
+    const p = dash.params();
+    const v = (k) => lbo_inputs.find((r) => r.key === k).value;
+    const px = p.lbo_px ?? v('px');
+    const equity_in = v('ieq') + (px - v('px')) * v('sh');
+    const exit_ev = v('ebitda27') * (p.lbo_pct ?? 1) * (p.exit_lbo ?? v('exit'));
+    const equity_out = exit_ev - v('nd_exit');
+    const moic = equity_out / equity_in;
+    const irr = equity_out <= 0 ? -1 : Math.pow(moic, 1 / v('yrs')) - 1;
+    const actual_equity = (p.xai_ev ?? v('xai_ev')) - v('xai_debt');
+    const actual_moic = actual_equity / equity_in;
+    const actual_irr = actual_equity <= 0 ? -1 : Math.pow(actual_moic, 1 / v('xai_yrs')) - 1;
+    return [{price: px, equity_in, exit_ev, equity_out, moic, irr, actual_equity, actual_moic, actual_irr}];
+  },
+});
+
+dash.calc('merger_live', {
+  title: 'HDFC merger EPS re-run with the controls',
+  description: 'Pro forma EPS on each basis with the exchange ratio and after-tax synergies set on the page; HDFC Bank shares held by HDFC Ltd are cancelled.',
+  inputs: ['merger_bases', 'merger_inputs'],
+  fn: (merger_bases, merger_inputs) => {
+    const p = dash.params();
+    const v = (k) => merger_inputs.find((r) => r.key === k).value;
+    const ratio = p.mg_ratio ?? v('ratio');
+    const tax = v('tax');
+    return merger_bases.map((b) => {
+      const syn = p.mg_syn ?? b.syn;
+      const profit = b.ani + b.tni + b.elim + syn * (1 - tax);
+      const shares = b.ash + b.tsh * ratio - v('canc');
+      const eps = profit / shares;
+      return {basis: b.basis, eps_standalone: b.aeps, eps_pro_forma: eps, accretion: eps / b.aeps - 1,
+              ownership: (b.tsh * ratio) / shares, pro_forma_profit: profit, pro_forma_shares: shares,
+              breakeven: (b.aeps * shares - (profit - syn * (1 - tax))) / (1 - tax)};
+    });
+  },
+});
+
+dash.calc('merger_terms', {
+  title: 'HDFC merger deal terms at the chosen ratio',
+  description: 'Implied value per HDFC Ltd share, premium to its 1-Apr-2022 close, and deal value, at the exchange ratio set on the page.',
+  inputs: ['merger_inputs'],
+  fn: (merger_inputs) => {
+    const v = (k) => merger_inputs.find((r) => r.key === k).value;
+    const ratio = dash.params().mg_ratio ?? v('ratio');
+    const offer = ratio * v('pa');
+    return [{ratio, offer, premium: offer / v('pt') - 1, deal_value: v('tsh0') * offer}];
+  },
+});
 </script>
 
 <script>
@@ -361,7 +464,19 @@ dash.onData(() => {
 document.querySelectorAll('input[data-param]').forEach((s) => {
   s.addEventListener('input', () => dash.setParams({[s.dataset.param]: Number(s.value)}));
 });
-document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null})));
+document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => dash.setParams(Object.fromEntries(b.dataset.reset.split(' ').map((k) => [k, null])))));
+// generic single figure from a calc row
+dash.draw('one', (el) => {
+  const d = dash.data(el.dataset.src);
+  fm.unskel(el, d.status);
+  el.classList.remove('good', 'bad');
+  const row = d.status === 'ok' && d.data ? d.data[Number(el.dataset.rowI || 0)] : null;
+  if (!row) { el.textContent = '—'; return; }
+  const v = row[el.dataset.f];
+  el.textContent = F[el.dataset.fmt](v);
+  if (el.dataset.fmt === 'spct') el.classList.add(v >= 0 ? 'good' : 'bad');
+});
 </script>
 
 <script>
@@ -604,6 +719,75 @@ dash.draw('fin', (el) => {
     .style('fill', (q) => dash.colors[keys.indexOf(q.k)]).style('opacity', (q) => q.r.actual ? 1 : 0.55)
     .on('pointermove', (ev, q) => T.show(ev, [q.r.year + (q.r.actual ? ' (reported)' : ' (projected)'), 'EBITDA ₹' + F.cr(q.r.ebitda) + ' cr', 'Net profit ₹' + F.cr(q.r.net_profit) + ' cr', 'Revenue ₹' + F.cr(q.r.revenue) + ' cr']))
     .on('pointerleave', () => T.hide());
+});
+</script>
+
+
+<script>
+// ---------- LBO and merger drawings
+dash.draw('lbo-chart', (el) => {
+  const d = dash.data('lbo_live');
+  if (d.status !== 'ok' || !d.data) { el.replaceChildren(); if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); } return; }
+  const F = fm.f, r = d.data[0];
+  const rows = [{label: 'Equity invested, Oct-2022', v: r.equity_in, c: 'var(--cds-chart-muted)'},
+                {label: 'Management case, end-2027', v: r.equity_out, c: dash.colors[0]},
+                {label: 'Sold to xAI, Mar-2025', v: r.actual_equity, c: dash.colors[1]}];
+  const W = el.clientWidth || 400, barH = 24, gap = 10;
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Equity invested in Twitter against equity value at exit in the management case and the actual xAI sale');
+  const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').text((q) => q.label);
+  let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+  lw = Math.min(lw + 10, W * 0.48);
+  const x = d3.scaleLinear().domain([Math.min(0, d3.min(rows, (q) => q.v)), d3.max(rows, (q) => q.v) * 1.05]).range([lw, W - 64]);
+  const H = rows.length * (barH + gap);
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  labs.attr('x', lw - 8).attr('y', (q, i) => i * (barH + gap) + barH / 2 + 4).attr('text-anchor', 'end');
+  const T = fm.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (q) => x(Math.min(0, q.v))).attr('y', (q, i) => i * (barH + gap))
+    .attr('height', barH).attr('rx', 3).attr('width', (q) => Math.max(1, Math.abs(x(q.v) - x(0)))).style('fill', (q) => q.c)
+    .on('pointermove', (ev, q) => T.show(ev, [q.label, F.usd(q.v) + 'm', F.x2(q.v / r.equity_in) + ' of equity invested'])).on('pointerleave', () => T.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab num').attr('x', (q) => x(Math.max(0, q.v)) + 6)
+    .attr('y', (q, i) => i * (barH + gap) + barH / 2 + 4).text((q) => F.usd(q.v));
+});
+
+dash.draw('mg-table', (tb) => {
+  const d = dash.data('merger_live');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.textContent = 'This table failed to load.'; } return; }
+  const F = fm.f;
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.basis;
+    [['₹' + r.eps_standalone.toFixed(2)], ['₹' + r.eps_pro_forma.toFixed(2)], [F.spct(r.accretion), r.accretion >= 0 ? 'good' : 'bad']].forEach(([t, c]) => {
+      const td = tr.insertCell(); td.className = 'n' + (c ? ' ' + c : ''); td.textContent = t;
+    });
+  });
+});
+
+dash.draw('mg-chart', (el) => {
+  const d = dash.data('merger_live');
+  if (d.status !== 'ok' || !d.data) { el.replaceChildren(); if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); } return; }
+  const F = fm.f, rows = d.data;
+  const W = el.clientWidth || 400, barH = 22, gap = 8;
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'EPS accretion or dilution from the HDFC merger on each basis');
+  const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').text((r) => r.basis);
+  let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+  lw = Math.min(lw + 10, W * 0.42);
+  const m = Math.max(0.03, d3.max(rows, (r) => Math.abs(r.accretion)) * 1.15);
+  const x = d3.scaleLinear().domain([-m, m]).range([lw + 44, W - 52]);
+  const H = rows.length * (barH + gap) + 4;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  labs.attr('x', lw - 8).attr('y', (r, i) => i * (barH + gap) + barH / 2 + 4).attr('text-anchor', 'end');
+  svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', -2).attr('y2', H).style('stroke', 'var(--cds-chart-axis)');
+  const T = fm.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (r) => x(Math.min(0, r.accretion))).attr('y', (r, i) => i * (barH + gap))
+    .attr('height', barH).attr('rx', 2).attr('width', (r) => Math.max(1, Math.abs(x(r.accretion) - x(0))))
+    .style('fill', (r) => r.accretion >= 0 ? dash.colors[0] : 'var(--cds-chart-status-critical)')
+    .on('pointermove', (ev, r) => T.show(ev, [r.basis, 'Pro forma EPS ₹' + r.eps_pro_forma.toFixed(2) + ' vs ₹' + r.eps_standalone.toFixed(2), F.spct(r.accretion)])).on('pointerleave', () => T.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab num')
+    .attr('x', (r) => r.accretion >= 0 ? x(r.accretion) + 6 : x(r.accretion) - 6).attr('text-anchor', (r) => r.accretion >= 0 ? 'start' : 'end')
+    .attr('y', (r, i) => i * (barH + gap) + barH / 2 + 4).text((r) => F.spct(r.accretion));
 });
 </script>
 

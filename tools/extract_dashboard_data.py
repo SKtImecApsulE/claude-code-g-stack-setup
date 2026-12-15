@@ -185,3 +185,55 @@ checks = []
 for r in range(5, 9):
     checks.append({'check': db[f'B{r}'].value, 'status': db[f'C{r}'].value, 'cell': f'Dashboard!C{r}'})
 save('checks', checks)
+
+
+def find_after(ws, label, after, col='A'):
+    for r in range(after + 1, ws.max_row + 1):
+        v = ws[f'{col}{r}'].value
+        if isinstance(v, str) and v.strip().startswith(label):
+            return r
+    raise KeyError(f'{ws.title}: {label} after row {after}')
+
+
+# ---------------------------------------------------------------- LBO inputs for the sliders
+lb = vw['LBO']
+ret = find(lb, 'RETURNS: MANAGEMENT CASE')
+act = find(lb, 'WHAT ACTUALLY HAPPENED')
+lbo = []
+for key, lab, after, unit in [('px', 'Offer price per share', 0, '$'), ('sh', 'Twitter shares outstanding', 0, 'million'),
+                              ('exit', 'Exit EV / EBITDA multiple', 0, 'x'),
+                              ('ebitda27', '2027E Adjusted EBITDA', ret, '$m'), ('nd_exit', 'Less: net debt at exit', ret, '$m'),
+                              ('ieq', 'Equity invested at close', ret, '$m'), ('yrs', 'Holding period', ret, 'years'),
+                              ('moic', 'Multiple of invested capital', ret, 'x'), ('irr', 'IRR', ret, '%'),
+                              ('xai_ev', 'Enterprise value agreed for X', act, '$m'), ('xai_debt', 'Less: debt assumed', act, '$m'),
+                              ('xai_yrs', 'Holding period', act, 'years')]:
+    r = find_after(lb, lab, after)
+    val = lb[f'C{r}'].value
+    if key in ('nd_exit', 'xai_debt'):
+        val = -val  # stored as a deduction; keep the positive amount
+    lbo.append({'key': key, 'label': lb[f'A{r}'].value, 'value': num(val), 'unit': unit, 'cell': f'LBO!C{r}'})
+save('lbo_inputs', lbo)
+
+# ---------------------------------------------------------------- merger inputs for the sliders
+mg = vw['Merger']
+terms = []
+for key, lab, unit in [('ratio', 'Exchange ratio', 'x'), ('pa', 'HDFC Bank share price', '₹'), ('pt', 'HDFC Ltd share price', '₹'),
+                       ('tsh0', 'HDFC Ltd shares outstanding, 31-Dec-2021', 'crore'),
+                       ('canc', 'HDFC Bank shares held by HDFC Ltd group', 'crore'), ('tax', 'Tax rate on synergies', '%')]:
+    r = find(mg, lab)
+    terms.append({'key': key, 'label': mg[f'A{r}'].value, 'value': num(mg[f'C{r}'].value), 'unit': unit, 'cell': f'Merger!C{r}'})
+save('merger_inputs', terms)
+pf = find(mg, 'PRO FORMA EARNINGS PER SHARE')
+acq = find_after(mg, 'HDFC Bank (acquirer)', pf)
+tgt = find_after(mg, 'HDFC Ltd (target)', pf)
+comb = find_after(mg, 'Pro forma combined', pf)
+rr = {'ani': find_after(mg, 'Net profit', acq), 'ash': find_after(mg, 'Shares outstanding', acq),
+      'aeps': find_after(mg, 'EPS, standalone', acq), 'tni': find_after(mg, 'Net profit', tgt),
+      'tsh': find_after(mg, 'Shares outstanding', tgt), 'elim': find_after(mg, 'Less: intra-group dividend', comb),
+      'syn': find_after(mg, 'Pre-tax synergies', comb), 'peps': find_after(mg, 'Pro forma EPS', comb),
+      'accp': find_after(mg, 'Accretion / (dilution) %', comb)}
+bases = []
+for col in 'CDE':
+    bases.append({'basis': mg[f'{col}{find(mg, "Basis")}'].value, **{k: num(mg[f'{col}{r}'].value) for k, r in rr.items()},
+                  'column': f'Merger!{col}'})
+save('merger_bases', bases)
