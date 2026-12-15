@@ -283,27 +283,96 @@
 
   <section id="deals" class="grid">
     <div class="card" id="lbo-card" data-embeddable>
-      <div class="row"><h2>LBO: Musk's 2022 buyout of Twitter</h2><button type="button" class="btn" data-reset="lbo_px exit_lbo lbo_pct xai_ev">Back to workbook values</button></div>
-      <p class="muted">US$ millions. Debt stays at the $13bn raised, so a higher price is paid with more equity. Net debt at exit is held at the management-case level, as in the workbook's sensitivity grid.</p>
-      <div class="levers" style="margin-top: var(--cds-gap-md);">
+      <div class="row"><h2>LBO: Musk's 2022 buyout of Twitter</h2><button type="button" class="btn" data-reset="lbo_px lbo_other exit_lbo lbo_pct xai_ev amt_revolver mar_revolver am_revolver amt_term mar_term am_term amt_secured mar_secured am_secured amt_unsecured mar_unsecured am_unsecured lbo_sofr lbo_sweep lbo_min_cash lbo_tax lbo_sbc">Back to workbook values</button></div>
+      <p class="muted">US$ millions. The full debt schedule is re-run here: interest on each tranche's opening balance at SOFR plus its margin, mandatory amortisation, tax on operating income after interest, then any cash above the minimum swept into the revolver and term loan. Equity is the plug: price × 765.2m shares plus fees and other uses, less the debt raised.</p>
+      <h3 style="margin-top: var(--cds-gap-md);">Deal and exit</h3>
+      <div class="levers">
         <div class="lever" id="lever-lbo-px"><label for="lv-lbo-px">Price paid per share ($)</label><output data-draw="lv" data-lever="lbo_px">—</output>
-          <input type="range" id="lv-lbo-px" data-param="lbo_px" min="40" max="65" step="0.1" aria-label="Price paid per share">
+          <input type="range" id="lv-lbo-px" data-param="lbo_px" min="40" max="65" step="0.1" aria-label="Price paid per share ($)">
           <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd2" data-source="lbo_inputs" data-field="value" data-where="key=px">—</span> (LBO!C5)<span data-draw="chg" data-lever="lbo_px"></span></span></div>
-        <div class="lever" id="lever-lbo-exit"><label for="lv-lbo-exit">Exit EV / EBITDA multiple, 2027</label><output data-draw="lv" data-lever="exit_lbo">—</output>
-          <input type="range" id="lv-lbo-exit" data-param="exit_lbo" min="5" max="25" step="0.5" aria-label="LBO exit multiple">
+        <div class="lever" id="lever-lbo-other"><label for="lv-lbo-other">Fees and other uses ($m)</label><output data-draw="lv" data-lever="lbo_other">—</output>
+          <input type="range" id="lv-lbo-other" data-param="lbo_other" min="0" max="10000" step="100" aria-label="Fees and other uses ($m)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=other_uses">—</span> (LBO!C9)<span data-draw="chg" data-lever="lbo_other"></span></span></div>
+        <div class="lever" id="lever-exit-lbo"><label for="lv-exit-lbo">Exit EV / EBITDA multiple, 2027</label><output data-draw="lv" data-lever="exit_lbo">—</output>
+          <input type="range" id="lv-exit-lbo" data-param="exit_lbo" min="5" max="25" step="0.5" aria-label="Exit EV / EBITDA multiple, 2027">
           <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="lbo_inputs" data-field="value" data-where="key=exit">—</span> (LBO!C20)<span data-draw="chg" data-lever="exit_lbo"></span></span></div>
-        <div class="lever" id="lever-lbo-pct"><label for="lv-lbo-pct">2027 EBITDA delivered, % of plan</label><output data-draw="lv" data-lever="lbo_pct">—</output>
-          <input type="range" id="lv-lbo-pct" data-param="lbo_pct" min="0.3" max="1.3" step="0.05" aria-label="2027 EBITDA as a share of plan">
-          <span class="muted">Plan: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=ebitda27">—</span> (LBO!C101)<span data-draw="chg" data-lever="lbo_pct"></span></span></div>
-        <div class="lever" id="lever-xai"><label for="lv-xai">xAI deal: enterprise value for X ($m)</label><output data-draw="lv" data-lever="xai_ev">—</output>
-          <input type="range" id="lv-xai" data-param="xai_ev" min="20000" max="80000" step="1000" aria-label="Enterprise value of X in the xAI deal">
+        <div class="lever" id="lever-lbo-pct"><label for="lv-lbo-pct">EBITDA delivered, % of plan (every year)</label><output data-draw="lv" data-lever="lbo_pct">—</output>
+          <input type="range" id="lv-lbo-pct" data-param="lbo_pct" min="0.3" max="1.3" step="0.05" aria-label="EBITDA delivered, % of plan (every year)">
+          <span class="muted">Plan 2027: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=ebitda27">—</span> (LBO!I40)<span data-draw="chg" data-lever="lbo_pct"></span></span></div>
+        <div class="lever" id="lever-xai-ev"><label for="lv-xai-ev">xAI deal: enterprise value for X ($m)</label><output data-draw="lv" data-lever="xai_ev">—</output>
+          <input type="range" id="lv-xai-ev" data-param="xai_ev" min="20000" max="80000" step="1000" aria-label="xAI deal: enterprise value for X ($m)">
           <span class="muted">Actual: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=xai_ev">—</span> (LBO!C111)<span data-draw="chg" data-lever="xai_ev"></span></span></div>
       </div>
+      <details class="levers-more" open><summary><b>Debt terms</b>: size, margin and amortisation of each tranche</summary>
+      <div class="levers">
+        <div class="lever" id="lever-amt-revolver"><label for="lv-amt-revolver">Revolver: amount ($m)</label><output data-draw="lv" data-lever="amt_revolver">—</output>
+          <input type="range" id="lv-amt-revolver" data-param="amt_revolver" min="0" max="3000" step="100" aria-label="Revolver: amount ($m)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_debt" data-field="amount" data-where="key=revolver">—</span> (LBO!C25)<span data-draw="chg" data-lever="amt_revolver"></span></span></div>
+        <div class="lever" id="lever-mar-revolver"><label for="lv-mar-revolver">Revolver: margin over SOFR</label><output data-draw="lv" data-lever="mar_revolver">—</output>
+          <input type="range" id="lv-mar-revolver" data-param="mar_revolver" min="0" max="0.15" step="0.0025" aria-label="Revolver: margin over SOFR">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="lbo_debt" data-field="margin" data-where="key=revolver">—</span> (LBO!F25)<span data-draw="chg" data-lever="mar_revolver"></span></span></div>
+        <div class="lever" id="lever-am-revolver"><label for="lv-am-revolver">Revolver: amortisation a year, % of original</label><output data-draw="lv" data-lever="am_revolver">—</output>
+          <input type="range" id="lv-am-revolver" data-param="am_revolver" min="0" max="0.2" step="0.01" aria-label="Revolver: amortisation a year, % of original">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="lbo_debt" data-field="amort" data-where="key=revolver">—</span> (LBO!G25)<span data-draw="chg" data-lever="am_revolver"></span></span></div>
+        <div class="lever" id="lever-amt-term"><label for="lv-amt-term">Term loan: amount ($m)</label><output data-draw="lv" data-lever="amt_term">—</output>
+          <input type="range" id="lv-amt-term" data-param="amt_term" min="0" max="12000" step="100" aria-label="Term loan: amount ($m)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_debt" data-field="amount" data-where="key=term">—</span> (LBO!C26)<span data-draw="chg" data-lever="amt_term"></span></span></div>
+        <div class="lever" id="lever-mar-term"><label for="lv-mar-term">Term loan: margin over SOFR</label><output data-draw="lv" data-lever="mar_term">—</output>
+          <input type="range" id="lv-mar-term" data-param="mar_term" min="0" max="0.15" step="0.0025" aria-label="Term loan: margin over SOFR">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="lbo_debt" data-field="margin" data-where="key=term">—</span> (LBO!F26)<span data-draw="chg" data-lever="mar_term"></span></span></div>
+        <div class="lever" id="lever-am-term"><label for="lv-am-term">Term loan: amortisation a year, % of original</label><output data-draw="lv" data-lever="am_term">—</output>
+          <input type="range" id="lv-am-term" data-param="am_term" min="0" max="0.2" step="0.01" aria-label="Term loan: amortisation a year, % of original">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="lbo_debt" data-field="amort" data-where="key=term">—</span> (LBO!G26)<span data-draw="chg" data-lever="am_term"></span></span></div>
+        <div class="lever" id="lever-amt-secured"><label for="lv-amt-secured">Secured bridge: amount ($m)</label><output data-draw="lv" data-lever="amt_secured">—</output>
+          <input type="range" id="lv-amt-secured" data-param="amt_secured" min="0" max="8000" step="100" aria-label="Secured bridge: amount ($m)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_debt" data-field="amount" data-where="key=secured">—</span> (LBO!C27)<span data-draw="chg" data-lever="amt_secured"></span></span></div>
+        <div class="lever" id="lever-mar-secured"><label for="lv-mar-secured">Secured bridge: margin over SOFR</label><output data-draw="lv" data-lever="mar_secured">—</output>
+          <input type="range" id="lv-mar-secured" data-param="mar_secured" min="0" max="0.15" step="0.0025" aria-label="Secured bridge: margin over SOFR">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="lbo_debt" data-field="margin" data-where="key=secured">—</span> (LBO!F27)<span data-draw="chg" data-lever="mar_secured"></span></span></div>
+        <div class="lever" id="lever-am-secured"><label for="lv-am-secured">Secured bridge: amortisation a year, % of original</label><output data-draw="lv" data-lever="am_secured">—</output>
+          <input type="range" id="lv-am-secured" data-param="am_secured" min="0" max="0.2" step="0.01" aria-label="Secured bridge: amortisation a year, % of original">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="lbo_debt" data-field="amort" data-where="key=secured">—</span> (LBO!G27)<span data-draw="chg" data-lever="am_secured"></span></span></div>
+        <div class="lever" id="lever-amt-unsecured"><label for="lv-amt-unsecured">Unsecured bridge: amount ($m)</label><output data-draw="lv" data-lever="amt_unsecured">—</output>
+          <input type="range" id="lv-amt-unsecured" data-param="amt_unsecured" min="0" max="8000" step="100" aria-label="Unsecured bridge: amount ($m)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_debt" data-field="amount" data-where="key=unsecured">—</span> (LBO!C28)<span data-draw="chg" data-lever="amt_unsecured"></span></span></div>
+        <div class="lever" id="lever-mar-unsecured"><label for="lv-mar-unsecured">Unsecured bridge: margin over SOFR</label><output data-draw="lv" data-lever="mar_unsecured">—</output>
+          <input type="range" id="lv-mar-unsecured" data-param="mar_unsecured" min="0" max="0.15" step="0.0025" aria-label="Unsecured bridge: margin over SOFR">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="lbo_debt" data-field="margin" data-where="key=unsecured">—</span> (LBO!F28)<span data-draw="chg" data-lever="mar_unsecured"></span></span></div>
+        <div class="lever" id="lever-am-unsecured"><label for="lv-am-unsecured">Unsecured bridge: amortisation a year, % of original</label><output data-draw="lv" data-lever="am_unsecured">—</output>
+          <input type="range" id="lv-am-unsecured" data-param="am_unsecured" min="0" max="0.2" step="0.01" aria-label="Unsecured bridge: amortisation a year, % of original">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="lbo_debt" data-field="amort" data-where="key=unsecured">—</span> (LBO!G28)<span data-draw="chg" data-lever="am_unsecured"></span></span></div>
+      </div></details>
+      <details class="levers-more" open><summary><b>Cash and rates</b>: SOFR, sweep, minimum cash, tax</summary>
+      <div class="levers">
+        <div class="lever" id="lever-lbo-sofr"><label for="lv-lbo-sofr">SOFR, shift every year</label><output data-draw="lv" data-lever="lbo_sofr">—</output>
+          <input type="range" id="lv-lbo-sofr" data-param="lbo_sofr" min="-0.03" max="0.03" step="0.0025" aria-label="SOFR, shift every year">
+          <span class="muted">Workbook: 5.0% in 2023 falling to 3.5% in 2027 (LBO row 63)<span data-draw="chg" data-lever="lbo_sofr"></span></span></div>
+        <div class="lever" id="lever-lbo-sweep"><label for="lv-lbo-sweep">Excess cash swept to repay debt</label><output data-draw="lv" data-lever="lbo_sweep">—</output>
+          <input type="range" id="lv-lbo-sweep" data-param="lbo_sweep" min="0" max="1" step="0.05" aria-label="Excess cash swept to repay debt">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct0" data-source="lbo_inputs" data-field="value" data-where="key=sweep">—</span> (LBO!C19)<span data-draw="chg" data-lever="lbo_sweep"></span></span></div>
+        <div class="lever" id="lever-lbo-min-cash"><label for="lv-lbo-min-cash">Minimum cash kept ($m)</label><output data-draw="lv" data-lever="lbo_min_cash">—</output>
+          <input type="range" id="lv-lbo-min-cash" data-param="lbo_min_cash" min="0" max="5000" step="100" aria-label="Minimum cash kept ($m)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="usd" data-source="lbo_inputs" data-field="value" data-where="key=min_cash">—</span> (LBO!C18)<span data-draw="chg" data-lever="lbo_min_cash"></span></span></div>
+        <div class="lever" id="lever-lbo-tax"><label for="lv-lbo-tax">Cash tax rate</label><output data-draw="lv" data-lever="lbo_tax">—</output>
+          <input type="range" id="lv-lbo-tax" data-param="lbo_tax" min="0" max="0.35" step="0.01" aria-label="Cash tax rate">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="lbo_inputs" data-field="value" data-where="key=tax">—</span> (LBO!C16)<span data-draw="chg" data-lever="lbo_tax"></span></span></div>
+        <div class="lever" id="lever-lbo-sbc"><label for="lv-lbo-sbc">Stock-based comp paid in cash</label><output data-draw="lv" data-lever="lbo_sbc">—</output>
+          <input type="range" id="lv-lbo-sbc" data-param="lbo_sbc" min="0" max="1" step="0.05" aria-label="Stock-based comp paid in cash">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct0" data-source="lbo_inputs" data-field="value" data-where="key=sbc_cash">—</span> (LBO!C17)<span data-draw="chg" data-lever="lbo_sbc"></span></span></div>
+      </div></details>
       <div class="tiles" style="margin: var(--cds-gap-md) 0;">
-        <div class="tile card" id="tile-lbo-eq"><span class="muted">Equity invested</span><span class="big dash-skeleton" data-draw="one" data-src="lbo_live" data-f="equity_in" data-fmt="usd" data-source="lbo_live" data-field="equity_in" data-row="0">—</span></div>
-        <div class="tile card" id="tile-lbo-irr"><span class="muted">Management case, exit end-2027</span><span class="big dash-skeleton" data-draw="one" data-src="lbo_live" data-f="irr" data-fmt="spct" data-source="lbo_live" data-field="irr" data-row="0">—</span><span class="muted">IRR; MOIC <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="moic" data-fmt="x2" data-source="lbo_live" data-field="moic" data-row="0">—</span></span></div>
-        <div class="tile card" id="tile-lbo-act"><span class="muted">Actual: sold to xAI, Mar-2025</span><span class="big dash-skeleton" data-draw="one" data-src="lbo_live" data-f="actual_irr" data-fmt="spct" data-source="lbo_live" data-field="actual_irr" data-row="0">—</span><span class="muted">IRR; MOIC <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="actual_moic" data-fmt="x2" data-source="lbo_live" data-field="actual_moic" data-row="0">—</span></span></div>
+        <div class="tile card" id="tile-lbo-eq"><span class="muted">Equity invested</span><span class="big"><span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="equity_in" data-fmt="usd" data-source="lbo_live" data-field="equity_in" data-row="0">—</span></span><span class="muted"><span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="equity_share" data-fmt="pct" data-source="lbo_live" data-field="equity_share" data-row="0">—</span> of uses; debt <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="debt_in" data-fmt="usd" data-source="lbo_live" data-field="debt_in" data-row="0">—</span></span></div>
+        <div class="tile card" id="tile-lbo-lev"><span class="muted">Debt / EBITDA at close</span><span class="big"><span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="lev_close" data-fmt="x" data-source="lbo_live" data-field="lev_close" data-row="0">—</span></span><span class="muted">lowest interest cover <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="min_cover" data-fmt="x" data-source="lbo_live" data-field="min_cover" data-row="0">—</span></span></div>
+        <div class="tile card" id="tile-lbo-irr"><span class="muted">Management case, exit end-2027</span><span class="big"><span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="irr" data-fmt="spct" data-source="lbo_live" data-field="irr" data-row="0">—</span></span><span class="muted">IRR; MOIC <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="moic" data-fmt="x2" data-source="lbo_live" data-field="moic" data-row="0">—</span>; net debt at exit <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="net_debt_exit" data-fmt="usd" data-source="lbo_live" data-field="net_debt_exit" data-row="0">—</span></span></div>
+        <div class="tile card" id="tile-lbo-act"><span class="muted">Actual: sold to xAI, Mar-2025</span><span class="big"><span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="actual_irr" data-fmt="spct" data-source="lbo_live" data-field="actual_irr" data-row="0">—</span></span><span class="muted">IRR; MOIC <span class="dash-skeleton" data-draw="one" data-src="lbo_live" data-f="actual_moic" data-fmt="x2" data-source="lbo_live" data-field="actual_moic" data-row="0">—</span></span></div>
       </div>
+      <p class="muted" data-draw="lbo-warn" data-source="lbo_sched" role="status"></p>
+      <h3>Debt by tranche and cash, year end ($m)</h3>
+      <div class="legend" data-draw="lbo-legend"></div>
+      <div class="chart" style="min-height: 220px" data-draw="lbo-debt-chart" data-source="lbo_sched"></div>
+      <details class="muted"><summary>Debt schedule by year</summary>
+        <div class="tablewrap"><table data-source="lbo_sched" data-row-key="year"><thead><tr><th data-field="year">Year</th><th class="n" data-field="ebitda">EBITDA</th><th class="n" data-field="interest">Interest</th><th class="n" data-field="fcf">Free cash flow</th><th class="n" data-field="debt">Total debt</th><th class="n" data-field="cash">Cash</th><th class="n" data-field="net_debt">Net debt</th><th class="n" data-field="leverage">Debt / EBITDA</th><th class="n" data-field="cover">EBITDA / interest</th></tr></thead><tbody data-draw="lbo-table"></tbody></table></div>
+      </details>
       <h3>Equity in and out ($m)</h3>
       <div class="chart" style="min-height: 130px" data-draw="lbo-chart" data-source="lbo_live"></div>
       <details class="muted" style="margin-top: var(--cds-gap-md);"><summary>Workbook figures</summary>
@@ -311,7 +380,7 @@
       </details>
     </div>
     <div class="card" id="merger-card" data-embeddable>
-      <div class="row"><h2>Merger: HDFC Ltd into HDFC Bank</h2><button type="button" class="btn" data-reset="mg_ratio mg_syn">Back to workbook values</button></div>
+      <div class="row"><h2>Merger: HDFC Ltd into HDFC Bank</h2><button type="button" class="btn" data-reset="mg_ratio mg_syn mg_pa mg_pt mg_tax">Back to workbook values</button></div>
       <p class="muted">₹; shares in crore. Change the swap ratio or add synergies and see EPS accretion on the deal deck's basis and on actual FY2022 and FY2023 results.</p>
       <div class="levers" style="margin-top: var(--cds-gap-md);">
         <div class="lever" id="lever-mg-ratio"><label for="lv-mg-ratio">HDFC Bank shares per HDFC Ltd share</label><output data-draw="lv" data-lever="mg_ratio">—</output>
@@ -320,9 +389,18 @@
         <div class="lever" id="lever-mg-syn"><label for="lv-mg-syn">Pre-tax synergies a year (₹ crore)</label><output data-draw="lv" data-lever="mg_syn">—</output>
           <input type="range" id="lv-mg-syn" data-param="mg_syn" min="-6000" max="6000" step="250" aria-label="Pre-tax synergies">
           <span class="muted">Workbook: none (no figure was given); negative = regulatory drag<span data-draw="chg" data-lever="mg_syn"></span></span></div>
+        <div class="lever" id="lever-mg-pa"><label for="lv-mg-pa">HDFC Bank share price (₹)</label><output data-draw="lv" data-lever="mg_pa">—</output>
+          <input type="range" id="lv-mg-pa" data-param="mg_pa" min="1000" max="2000" step="5" aria-label="HDFC Bank share price (₹)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="rs2" data-source="merger_inputs" data-field="value" data-where="key=pa">—</span> (1-Apr-2022 close)<span data-draw="chg" data-lever="mg_pa"></span></span></div>
+        <div class="lever" id="lever-mg-pt"><label for="lv-mg-pt">HDFC Ltd share price (₹)</label><output data-draw="lv" data-lever="mg_pt">—</output>
+          <input type="range" id="lv-mg-pt" data-param="mg_pt" min="1800" max="3200" step="10" aria-label="HDFC Ltd share price (₹)">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="rs2" data-source="merger_inputs" data-field="value" data-where="key=pt">—</span> (1-Apr-2022 close)<span data-draw="chg" data-lever="mg_pt"></span></span></div>
+        <div class="lever" id="lever-mg-tax"><label for="lv-mg-tax">Tax rate on synergies</label><output data-draw="lv" data-lever="mg_tax">—</output>
+          <input type="range" id="lv-mg-tax" data-param="mg_tax" min="0.15" max="0.35" step="0.005" aria-label="Tax rate on synergies">
+          <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="merger_inputs" data-field="value" data-where="key=tax">—</span> (Merger sheet)<span data-draw="chg" data-lever="mg_tax"></span></span></div>
       </div>
       <div class="tiles" style="margin: var(--cds-gap-md) 0;">
-        <div class="tile card" id="tile-mg-prem"><span class="muted">Premium to HDFC Ltd's price</span><span class="big dash-skeleton" data-draw="one" data-src="merger_terms" data-f="premium" data-fmt="spct" data-source="merger_terms" data-field="premium" data-row="0">—</span><span class="muted">deal value ₹<span class="dash-skeleton" data-draw="one" data-src="merger_terms" data-f="deal_value" data-fmt="cr" data-source="merger_terms" data-field="deal_value" data-row="0">—</span> cr</span></div>
+        <div class="tile card" id="tile-mg-prem"><span class="muted">Premium to HDFC Ltd's price</span><span class="big dash-skeleton" data-draw="one" data-src="merger_terms" data-f="premium" data-fmt="spct" data-source="merger_terms" data-field="premium" data-row="0">—</span><span class="muted">deal value ₹<span class="dash-skeleton" data-draw="one" data-src="merger_terms" data-f="deal_value" data-fmt="cr" data-source="merger_terms" data-field="deal_value" data-row="0">—</span> cr; at-market ratio <span class="dash-skeleton" data-draw="one" data-src="merger_terms" data-f="fair_ratio" data-fmt="x2" data-source="merger_terms" data-field="fair_ratio" data-row="0">—</span></span></div>
         <div class="tile card" id="tile-mg-own"><span class="muted">HDFC Ltd holders own (FY2023)</span><span class="big dash-skeleton" data-draw="one" data-src="merger_live" data-f="ownership" data-row-i="2" data-fmt="pct" data-source="merger_live" data-field="ownership" data-row="2">—</span><span class="muted">of the combined bank</span></div>
         <div class="tile card" id="tile-mg-be"><span class="muted">Synergies to break even, FY2023</span><span class="big dash-skeleton" data-draw="one" data-src="merger_live" data-f="breakeven" data-row-i="2" data-fmt="crs" data-source="merger_live" data-field="breakeven" data-row="2">—</span><span class="muted">₹ crore pre-tax a year</span></div>
       </div>
@@ -343,7 +421,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. WACC: target debt share × cost of debt × (1 − tax) + the rest × (risk-free + beta × equity risk premium); cost of debt and tax are the 3-Statement FY2027 drivers, as in the workbook. DCF (exit multiple): present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF uses the FY2031 free cash flow × (1 + growth) / (WACC − growth) as terminal value.</p>
+    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. WACC: target debt share × cost of debt × (1 − tax) + the rest × (risk-free + beta × equity risk premium); cost of debt and tax are the 3-Statement FY2027 drivers, as in the workbook. DCF (exit multiple): present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity is the plug, price × 765.2m shares plus fees and other uses less the four debt tranches; each year's free cash flow is EBITDA less cash stock-based comp, interest on opening debt (SOFR plus margin), cash tax on operating income after interest, capex and the change in working capital, as on the LBO sheet; mandatory amortisation comes first, then the sweep share of cash above the minimum repays the revolver, then the term loan; exit equity is 2027 EBITDA × the exit multiple less 2027 net debt, over the workbook's 5.18-year hold. "% of plan" scales EBITDA in every year, so less cash pays down debt; the workbook's sensitivity grid instead holds net debt at the plan level. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF uses the FY2031 free cash flow × (1 + growth) / (WACC − growth) as terminal value.</p>
   </details>
 </div>
 
@@ -359,7 +437,7 @@ window.fm = (() => {
     spct: (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + '%',
     x: (v) => v.toFixed(1) + 'x',
     x2: (v) => v.toFixed(2) + 'x',
-    usd: (v) => '$' + nf0.format(v),
+    usd: (v) => (v < 0 ? '−$' : '$') + nf0.format(Math.abs(v)),
     usd2: (v) => '$' + v.toFixed(2),
     rs2: (v) => '₹' + v.toFixed(2),
     sppt: (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + ' pp',
@@ -386,6 +464,27 @@ window.fm = (() => {
     exit_lbo: {src: 'lbo_inputs', key: 'exit', field: 'value', fmt: 'x'},
     lbo_pct: {fixed: 1, fmt: 'pct0'},
     xai_ev: {src: 'lbo_inputs', key: 'xai_ev', field: 'value', fmt: 'usd'},
+    lbo_other: {src: 'lbo_inputs', key: 'other_uses', field: 'value', fmt: 'usd'},
+    lbo_sofr: {fixed: 0, fmt: 'sppt'},
+    lbo_sweep: {src: 'lbo_inputs', key: 'sweep', field: 'value', fmt: 'pct0'},
+    lbo_min_cash: {src: 'lbo_inputs', key: 'min_cash', field: 'value', fmt: 'usd'},
+    lbo_tax: {src: 'lbo_inputs', key: 'tax', field: 'value', fmt: 'pct'},
+    lbo_sbc: {src: 'lbo_inputs', key: 'sbc_cash', field: 'value', fmt: 'pct0'},
+    amt_revolver: {src: 'lbo_debt', key: 'revolver', field: 'amount', fmt: 'usd'},
+    mar_revolver: {src: 'lbo_debt', key: 'revolver', field: 'margin', fmt: 'pct2'},
+    am_revolver: {src: 'lbo_debt', key: 'revolver', field: 'amort', fmt: 'pct'},
+    amt_term: {src: 'lbo_debt', key: 'term', field: 'amount', fmt: 'usd'},
+    mar_term: {src: 'lbo_debt', key: 'term', field: 'margin', fmt: 'pct2'},
+    am_term: {src: 'lbo_debt', key: 'term', field: 'amort', fmt: 'pct'},
+    amt_secured: {src: 'lbo_debt', key: 'secured', field: 'amount', fmt: 'usd'},
+    mar_secured: {src: 'lbo_debt', key: 'secured', field: 'margin', fmt: 'pct2'},
+    am_secured: {src: 'lbo_debt', key: 'secured', field: 'amort', fmt: 'pct'},
+    amt_unsecured: {src: 'lbo_debt', key: 'unsecured', field: 'amount', fmt: 'usd'},
+    mar_unsecured: {src: 'lbo_debt', key: 'unsecured', field: 'margin', fmt: 'pct2'},
+    am_unsecured: {src: 'lbo_debt', key: 'unsecured', field: 'amort', fmt: 'pct'},
+    mg_pa: {src: 'merger_inputs', key: 'pa', field: 'value', fmt: 'rs2'},
+    mg_pt: {src: 'merger_inputs', key: 'pt', field: 'value', fmt: 'rs2'},
+    mg_tax: {src: 'merger_inputs', key: 'tax', field: 'value', fmt: 'pct'},
     mg_ratio: {src: 'merger_inputs', key: 'ratio', field: 'value', fmt: 'x2'},
     mg_syn: {fixed: 0, fmt: 'crs'},
     ril_px: {src: 'comps_inputs', keyField: 'ticker', key: 'RELIANCE', field: 'price', fmt: 'rs'},
@@ -640,6 +739,102 @@ dash.calc('methods_live', {
     if (r.method.startsWith('SOTP')) { value = sotp_total[0].value_per_share; live = true; }
     return {method: r.method, value_per_share: value, live};
   }),
+});
+</script>
+
+<script>
+// ---------- LBO debt schedule and merger (re-run when a control moves)
+dash.calc('lbo_sched', {
+  title: 'Twitter LBO debt schedule re-run with the controls',
+  description: 'Year-by-year levered free cash flow, debt by tranche and cash, 2022E-2027E, as in the LBO sheet: interest on opening balances at SOFR plus each margin, mandatory amortisation, then the cash sweep above minimum cash (revolver first, then term loan).',
+  inputs: ['lbo_inputs', 'lbo_debt', 'lbo_years'],
+  fn: (lbo_inputs, lbo_debt, lbo_years) => {
+    const p = dash.params();
+    const v = (k) => lbo_inputs.find((r) => r.key === k).value;
+    const tax = p.lbo_tax ?? v('tax'), sbcCash = p.lbo_sbc ?? v('sbc_cash'), minCash = p.lbo_min_cash ?? v('min_cash');
+    const sweep = p.lbo_sweep ?? v('sweep'), sofrShift = p.lbo_sofr ?? 0, pct = p.lbo_pct ?? 1;
+    const tr = lbo_debt.map((d) => ({key: d.key, amount: p['amt_' + d.key] ?? d.amount, margin: p['mar_' + d.key] ?? d.margin, amort: p['am_' + d.key] ?? d.amort}));
+    let bal = tr.map((t) => t.amount), cash = v('cash0');
+    const y0 = lbo_years[0];
+    const out = [{year: y0.year, ebitda: y0.ebitda * pct, interest: null, fcf: null, revolver: bal[0], term: bal[1], secured: bal[2], unsecured: bal[3],
+                  debt: d3.sum(bal), cash, net_debt: d3.sum(bal) - cash, leverage: d3.sum(bal) / (y0.ebitda * pct), cover: null}];
+    lbo_years.slice(1).forEach((y) => {
+      const ebitda = y.ebitda * pct, opInc = y.op_income - y.ebitda * (1 - pct);
+      const interest = d3.sum(bal.map((b, i) => b * (y.sofr + sofrShift + tr[i].margin)));
+      const fcf = ebitda - y.sbc * sbcCash - interest - Math.max(0, opInc - interest) * tax - y.capex + y.nwc;
+      const am = bal.map((b, i) => Math.min(b, tr[i].amount * tr[i].amort));
+      const avail = Math.max(0, (cash + fcf - d3.sum(am) - minCash) * sweep);
+      const sw = [0, 0, 0, 0];
+      sw[0] = Math.min(avail, bal[0] - am[0]);
+      sw[1] = Math.min(avail - sw[0], bal[1] - am[1]);
+      bal = bal.map((b, i) => b - am[i] - sw[i]);
+      cash = cash + fcf - d3.sum(am) - d3.sum(sw);
+      const debt = d3.sum(bal);
+      out.push({year: y.year, ebitda, interest, fcf, revolver: bal[0], term: bal[1], secured: bal[2], unsecured: bal[3],
+                debt, cash, net_debt: debt - cash, leverage: debt / ebitda, cover: interest > 0 ? ebitda / interest : null});
+    });
+    return out;
+  },
+});
+
+dash.calc('lbo_live', {
+  title: 'Twitter LBO returns re-run with the controls',
+  description: 'Sources and uses (equity is the plug: price × shares + other uses − debt), exit equity and IRR at end-2027 from the live debt schedule, and the actual xAI sale.',
+  inputs: ['lbo_inputs', 'lbo_debt', 'lbo_sched'],
+  fn: (lbo_inputs, lbo_debt, lbo_sched) => {
+    const p = dash.params();
+    const v = (k) => lbo_inputs.find((r) => r.key === k).value;
+    const px = p.lbo_px ?? v('px');
+    const uses = px * v('sh') + (p.lbo_other ?? v('other_uses'));
+    const debt_in = d3.sum(lbo_debt, (d) => p['amt_' + d.key] ?? d.amount);
+    const equity_in = uses - debt_in;
+    const last = lbo_sched[lbo_sched.length - 1];
+    const exit_ev = last.ebitda * (p.exit_lbo ?? v('exit'));
+    const equity_out = exit_ev - last.net_debt;
+    const moic = equity_out / equity_in;
+    const irr = equity_out <= 0 || equity_in <= 0 ? -1 : Math.pow(moic, 1 / v('yrs')) - 1;
+    const actual_equity = (p.xai_ev ?? v('xai_ev')) - v('xai_debt');
+    const actual_moic = actual_equity / equity_in;
+    const actual_irr = actual_equity <= 0 || equity_in <= 0 ? -1 : Math.pow(actual_moic, 1 / v('xai_yrs')) - 1;
+    const covers = lbo_sched.filter((r) => r.cover !== null).map((r) => r.cover);
+    return [{price: px, uses, debt_in, equity_in, equity_share: equity_in / uses, lev_close: lbo_sched[0].leverage,
+             min_cover: d3.min(covers), min_cash: d3.min(lbo_sched, (r) => r.cash), net_debt_exit: last.net_debt,
+             exit_ev, equity_out, moic, irr, actual_equity, actual_moic, actual_irr}];
+  },
+});
+
+dash.calc('merger_live', {
+  title: 'HDFC merger EPS re-run with the controls',
+  description: 'Pro forma EPS on each basis with the exchange ratio and after-tax synergies set on the page; HDFC Bank shares held by HDFC Ltd are cancelled.',
+  inputs: ['merger_bases', 'merger_inputs'],
+  fn: (merger_bases, merger_inputs) => {
+    const p = dash.params();
+    const v = (k) => merger_inputs.find((r) => r.key === k).value;
+    const ratio = p.mg_ratio ?? v('ratio');
+    const tax = p.mg_tax ?? v('tax');
+    return merger_bases.map((b) => {
+      const syn = p.mg_syn ?? b.syn;
+      const profit = b.ani + b.tni + b.elim + syn * (1 - tax);
+      const shares = b.ash + b.tsh * ratio - v('canc');
+      const eps = profit / shares;
+      return {basis: b.basis, eps_standalone: b.aeps, eps_pro_forma: eps, accretion: eps / b.aeps - 1,
+              ownership: (b.tsh * ratio) / shares, pro_forma_profit: profit, pro_forma_shares: shares,
+              breakeven: (b.aeps * shares - (profit - syn * (1 - tax))) / (1 - tax)};
+    });
+  },
+});
+
+dash.calc('merger_terms', {
+  title: 'HDFC merger deal terms at the chosen ratio and prices',
+  description: 'Implied value per HDFC Ltd share, premium to its price, and deal value, at the exchange ratio and share prices set on the page (1-Apr-2022 closes by default).',
+  inputs: ['merger_inputs'],
+  fn: (merger_inputs) => {
+    const p = dash.params();
+    const v = (k) => merger_inputs.find((r) => r.key === k).value;
+    const ratio = p.mg_ratio ?? v('ratio'), pa = p.mg_pa ?? v('pa'), pt = p.mg_pt ?? v('pt');
+    const offer = ratio * pa;
+    return [{ratio, offer, premium: offer / pt - 1, deal_value: v('tsh0') * offer, fair_ratio: pt / pa}];
+  },
 });
 </script>
 
@@ -1093,6 +1288,64 @@ dash.draw('lbo-chart', (el) => {
     .on('pointermove', (ev, q) => T.show(ev, [q.label, F.usd(q.v) + 'm', F.x2(q.v / r.equity_in) + ' of equity invested'])).on('pointerleave', () => T.hide());
   svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab num').attr('x', (q) => x(Math.max(0, q.v)) + 6)
     .attr('y', (q, i) => i * (barH + gap) + barH / 2 + 4).text((q) => F.usd(q.v));
+});
+
+const LBO_TR = [['revolver', 'Revolver'], ['term', 'Term loan'], ['secured', 'Secured bridge'], ['unsecured', 'Unsecured bridge']];
+dash.draw('lbo-legend', (el) => {
+  el.replaceChildren(...LBO_TR.map(([, n], i) => { const s = document.createElement('span'); const sw = document.createElement('i'); sw.className = 'sw'; sw.style.background = dash.colors[i] || 'var(--cds-chart-muted)'; s.append(sw, n); return s; }),
+    (() => { const s = document.createElement('span'); s.textContent = 'Line: cash'; return s; })());
+});
+dash.draw('lbo-debt-chart', (el) => {
+  const d = dash.data('lbo_sched');
+  if (d.status !== 'ok' || !d.data) { el.replaceChildren(); if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); } return; }
+  const F = fm.f, rows = d.data;
+  const W = el.clientWidth || 400, H = 220, m = {t: 10, r: 10, b: 24, l: 56};
+  const x = d3.scaleBand().domain(rows.map((r) => r.year)).range([m.l, W - m.r]).padding(0.3);
+  const top = d3.max(rows, (r) => Math.max(r.debt, r.cash)) * 1.08, lo = Math.min(0, d3.min(rows, (r) => r.cash));
+  const y = d3.scaleLinear().domain([lo, top]).nice().range([H - m.b, m.t]);
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Twitter LBO debt outstanding by tranche and cash at each year end, 2022E to 2027E');
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat((v) => '$' + d3.format(',')(v)))
+    .call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)')).call((g) => g.select('.domain').remove());
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${y(0)})`).call(d3.axisBottom(x).tickSize(0)).call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+  const T = fm.tip(el);
+  const stack = d3.stack().keys(LBO_TR.map(([k]) => k))(rows);
+  stack.forEach((s, i) => {
+    svg.append('g').selectAll('rect').data(s).join('rect').attr('x', (q) => x(q.data.year)).attr('width', x.bandwidth())
+      .attr('y', (q) => y(q[1])).attr('height', (q) => Math.max(0, y(q[0]) - y(q[1]))).style('fill', dash.colors[i] || 'var(--cds-chart-muted)')
+      .on('pointermove', (ev, q) => T.show(ev, [q.data.year + ': ' + LBO_TR[i][1], F.usd(q.data[LBO_TR[i][0]]) + 'm outstanding', 'Total debt ' + F.usd(q.data.debt) + 'm; cash ' + F.usd(q.data.cash) + 'm']))
+      .on('pointerleave', () => T.hide());
+  });
+  const line = d3.line().x((r) => x(r.year) + x.bandwidth() / 2).y((r) => y(r.cash));
+  svg.append('path').datum(rows).attr('d', line).style('fill', 'none').style('stroke', 'var(--cds-chart-reference)').style('stroke-width', 2);
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.year) + x.bandwidth() / 2).attr('cy', (r) => y(r.cash)).attr('r', 3.5)
+    .style('fill', (r) => (r.cash < 0 ? 'var(--cds-chart-status-critical)' : 'var(--cds-chart-reference)'))
+    .on('pointermove', (ev, r) => T.show(ev, [r.year + ': cash', F.usd(r.cash) + 'm', 'Net debt ' + F.usd(r.net_debt) + 'm'])).on('pointerleave', () => T.hide());
+});
+dash.draw('lbo-table', (tb) => {
+  const d = dash.data('lbo_sched');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const F = fm.f, usd = (v) => (v === null ? '' : (v < 0 ? '−$' + d3.format(',.0f')(-v) : F.usd(v)));
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.year;
+    [usd(r.ebitda), usd(r.interest), usd(r.fcf), usd(r.debt), usd(r.cash), usd(r.net_debt), F.x(r.leverage), r.cover === null ? '' : F.x(r.cover)].forEach((t, i) => {
+      const td = tr.insertCell(); td.className = 'n'; td.textContent = t;
+      if (i === 4 && r.cash < 0) td.classList.add('bad');
+    });
+  });
+});
+dash.draw('lbo-warn', (el) => {
+  const d = dash.data('lbo_sched'), l = dash.data('lbo_live');
+  el.replaceChildren(); el.classList.remove('bad');
+  if (d.status !== 'ok' || !d.data || l.status !== 'ok' || !l.data) return;
+  const neg = d.data.filter((r) => r.cash < 0).map((r) => r.year);
+  const msgs = [];
+  if (neg.length) msgs.push('Cash goes negative in ' + neg.join(', ') + ': the debt cannot be serviced on these terms without more equity or a revolver draw.');
+  if (l.data[0].equity_in <= 0) msgs.push('Debt now covers the whole price, so there is no equity cheque and no IRR.');
+  if (msgs.length) { el.classList.add('bad'); el.textContent = msgs.join(' '); }
 });
 
 dash.draw('mg-table', (tb) => {

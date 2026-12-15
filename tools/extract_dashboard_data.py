@@ -208,7 +208,11 @@ for key, lab, after, unit in [('px', 'Offer price per share', 0, '$'), ('sh', 'T
                               ('ieq', 'Equity invested at close', ret, '$m'), ('yrs', 'Holding period', ret, 'years'),
                               ('moic', 'Multiple of invested capital', ret, 'x'), ('irr', 'IRR', ret, '%'),
                               ('xai_ev', 'Enterprise value agreed for X', act, '$m'), ('xai_debt', 'Less: debt assumed', act, '$m'),
-                              ('xai_yrs', 'Holding period', act, 'years')]:
+                              ('xai_yrs', 'Holding period', act, 'years'),
+                              ('tax', 'Cash tax rate', 0, '%'), ('sbc_cash', 'Share of stock-based comp', 0, '%'),
+                              ('min_cash', 'Minimum cash balance', 0, '$m'), ('sweep', 'Share of excess cash swept', 0, '%'),
+                              ('cash0', 'Twitter cash & short-term', 0, '$m'), ('other_uses', 'Other uses', 0, '$m'),
+                              ('ebitda22', '2022E Adjusted EBITDA', 0, '$m')]:
     r = find_after(lb, lab, after)
     val = lb[f'C{r}'].value
     if key in ('nd_exit', 'xai_debt'):
@@ -221,7 +225,8 @@ mg = vw['Merger']
 terms = []
 for key, lab, unit in [('ratio', 'Exchange ratio', 'x'), ('pa', 'HDFC Bank share price', '₹'), ('pt', 'HDFC Ltd share price', '₹'),
                        ('tsh0', 'HDFC Ltd shares outstanding, 31-Dec-2021', 'crore'),
-                       ('canc', 'HDFC Bank shares held by HDFC Ltd group', 'crore'), ('tax', 'Tax rate on synergies', '%')]:
+                       ('canc', 'HDFC Bank shares held by HDFC Ltd group', 'crore'), ('tax', 'Tax rate on synergies', '%'),
+                       ('ash0', 'HDFC Bank shares outstanding, 31-Dec-2021', 'crore'), ('cross', "HDFC Ltd group's stake", '%')]:
     r = find(mg, lab)
     terms.append({'key': key, 'label': mg[f'A{r}'].value, 'value': num(mg[f'C{r}'].value), 'unit': unit, 'cell': f'Merger!C{r}'})
 save('merger_inputs', terms)
@@ -287,3 +292,25 @@ for col in 'CDEFGHI':
     row['column'] = f"'3-Statement'!{col}"
     tsrows.append(row)
 save('three_statement', tsrows)
+
+# ---------------------------------------------------------------- LBO debt tranches and projections for the debt schedule
+su = find(lb, 'SOURCES & USES')
+debt = []
+for key, lab in [('revolver', 'Revolving credit'), ('term', 'Senior secured term loan'), ('secured', 'Senior secured bridge'),
+                 ('unsecured', 'Senior unsecured bridge')]:
+    r = find_after(lb, lab, su)
+    debt.append({'key': key, 'tranche': lb[f'A{r}'].value, 'amount': num(lb[f'C{r}'].value), 'margin': num(lb[f'F{r}'].value),
+                 'amort': num(lb[f'G{r}'].value or 0), 'row': f'LBO!A{r}'})
+save('lbo_debt', debt)
+pj = find(lb, 'MANAGEMENT PROJECTIONS')
+yr = find_after(lb, 'Fiscal year ending', pj)
+prow = {k: find_after(lb, lab, pj) for k, lab in [('revenue', 'Revenue'), ('ebitda', 'Adjusted EBITDA'),
+        ('op_income', 'GAAP operating income'), ('capex', 'Capital expenditures'), ('nwc', 'Changes in net working capital'),
+        ('sbc', 'Stock-based compensation expense')]}
+sofr_r = find(lb, 'Term SOFR')
+lyears = []
+for col in 'DEFGHI':
+    row = {'year': str(lb[f'{col}{yr}'].value), **{k: num(lb[f'{col}{r}'].value) for k, r in prow.items()},
+           'sofr': num(lb[f'{col}{sofr_r}'].value)}
+    lyears.append(row)
+save('lbo_years', lyears)
