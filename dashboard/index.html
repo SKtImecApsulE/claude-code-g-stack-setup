@@ -45,9 +45,182 @@
 .fm .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
 .fm .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
 .fm a { color: inherit; }
+.fm .tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); flex-wrap: wrap; }
+.fm .tab { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: var(--cds-pad-sm) var(--cds-pad-md); cursor: pointer; }
+.fm .tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.fm .fm-pane { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.fm .fm-pane[hidden] { display: none; }
+.fm .wb-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fm .wb-file:focus-visible + * , .fm label.btn:focus-within { outline: 2px solid var(--color-fg); }
+.fm label.btn { cursor: pointer; }
+.fm select.dash-select { font: inherit; font-size: var(--cds-font-size-body); max-width: 100%; }
 </style>
 
 <div class="fm">
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" class="tab" role="tab" id="tab-workbench" data-tab="workbench" aria-selected="true">Company workbench</button>
+    <button type="button" class="tab" role="tab" id="tab-reliance" data-tab="reliance" aria-selected="false">Reliance and two real deals</button>
+  </nav>
+
+  <div id="workbench" class="fm-pane" role="tabpanel" aria-labelledby="tab-workbench">
+  <header id="wb-top">
+    <h1>Company valuation workbench</h1>
+    <p class="lede">Pick a company from the library, or add one on the template. <b data-draw="wbv" data-src="wb_base" data-f="name" data-fmt="text" data-source="wb_base" data-field="name" data-row="0" class="dash-skeleton">—</b> trades at <b class="num"><span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="price" data-fmt="ps" data-row-i="0" data-source="wb_base" data-field="price" data-row="0">—</span></b>. The DCF puts it at <b class="num"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="vps_exit" data-fmt="ps" data-row-i="0" data-source="wb_dcf" data-field="vps_exit" data-row="0">—</span></b> a share (<span class="num"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="upside_exit" data-fmt="spct" data-row-i="0" data-source="wb_dcf" data-field="upside_exit" data-row="0">—</span></span>), and peer EV/EBITDA at <b class="num"><span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="vps_ev" data-fmt="ps" data-row-i="0" data-source="wb_comps_val" data-field="vps_ev" data-row="0">—</span></b>. Every slider re-runs the projection, DCF, comps and LBO for the chosen company.</p>
+  </header>
+
+  <section id="wb-library" class="card" data-embeddable>
+    <div class="row"><h2>Company library</h2><select class="dash-select" data-draw="wb-pick" aria-label="Company" data-source="companies"></select></div>
+    <p class="muted" data-draw="wb-meta" data-source="wb_base"></p>
+    <p class="muted" data-draw="wb-assumed" data-source="wb_base" hidden></p>
+    <h3 style="margin-top: var(--cds-gap-md);">Add or update a company</h3>
+    <p class="muted">Download the template, fill in the yellow rows (and as much else as you have), then upload it. Uploading a company with the same ticker replaces it. Anyone who can open this dashboard can see the saved companies; saving and removing need edit access.</p>
+    <div class="row" style="justify-content: flex-start; margin-top: var(--cds-gap-sm);">
+      <button type="button" class="btn" data-wb-template="blank">Download the template (.xlsx)</button>
+      <button type="button" class="btn" data-wb-template="example">Download the Reliance example</button>
+      <label class="btn" for="wb-file">Upload a filled template (.xlsx or .csv)</label>
+      <input type="file" id="wb-file" data-wb-file accept=".xlsx,.csv" class="wb-file">
+      <button type="button" class="btn" data-wb-remove>Remove this company</button>
+    </div>
+    <div class="detail" data-draw="wb-upload" role="status"></div>
+  </section>
+
+  <section id="wb-value" class="card" data-embeddable>
+    <div class="tiles">
+      <div class="tile card" id="wb-tile-px"><span class="muted">Share price</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="price" data-fmt="ps" data-row-i="0" data-source="wb_base" data-field="price" data-row="0">—</span></span><span class="muted">EV <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="ev_now" data-fmt="amt" data-row-i="0" data-source="wb_base" data-field="ev_now" data-row="0">—</span>; <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="ev_ebitda_now" data-fmt="x" data-row-i="0" data-source="wb_base" data-field="ev_ebitda_now" data-row="0">—</span> EBITDA</span></div>
+      <div class="tile card" id="wb-tile-dcf"><span class="muted">DCF, exit multiple</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="vps_exit" data-fmt="ps" data-row-i="0" data-source="wb_dcf" data-field="vps_exit" data-row="0">—</span></span><span class="muted"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="upside_exit" data-fmt="spct" data-row-i="0" data-source="wb_dcf" data-field="upside_exit" data-row="0">—</span> against the price</span></div>
+      <div class="tile card" id="wb-tile-perp"><span class="muted">DCF, perpetuity growth</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="vps_perp" data-fmt="ps" data-row-i="0" data-source="wb_dcf" data-field="vps_perp" data-row="0">—</span></span><span class="muted"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="upside_perp" data-fmt="spct" data-row-i="0" data-source="wb_dcf" data-field="upside_perp" data-row="0">—</span> against the price</span></div>
+      <div class="tile card" id="wb-tile-comps"><span class="muted">Comps, EV/EBITDA</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="vps_ev" data-fmt="ps" data-row-i="0" data-source="wb_comps_val" data-field="vps_ev" data-row="0">—</span></span><span class="muted">P/E gives <span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="vps_pe" data-fmt="ps" data-row-i="0" data-source="wb_comps_val" data-field="vps_pe" data-row="0">—</span></span></div>
+      <div class="tile card" id="wb-tile-lbo"><span class="muted">LBO IRR</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="irr" data-fmt="spct" data-row-i="0" data-source="wb_lbo" data-field="irr" data-row="0">—</span></span><span class="muted">MOIC <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="moic" data-fmt="x2" data-row-i="0" data-source="wb_lbo" data-field="moic" data-row="0">—</span> over <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="years" data-fmt="yrs" data-row-i="0" data-source="wb_lbo" data-field="years" data-row="0">—</span></span></div>
+    </div>
+    <p class="muted" data-draw="wb-warn" data-source="wb_proj wb_dcf wb_lbo wb_lbo_sched" role="status" style="margin-top: var(--cds-gap-sm);"></p>
+    <h3 style="margin-top: var(--cds-gap-md);">Value per share by method</h3>
+    <div class="chart" style="min-height: 150px" data-draw="wb-methods-chart" data-source="wb_methods"></div>
+    <p class="muted">Dashed line: share price.</p>
+  </section>
+
+  <section id="wb-3s" class="card" data-embeddable>
+    <div class="row"><h2>Projected statements</h2><button type="button" class="btn" data-reset="wb_g wb_m wb_cx wb_tax wb_rate wb_payout">Back to file values</button></div>
+    <p class="muted">Amounts in the company's units. Uploaded years in bold, then five projected years. Debt is held flat; cash is what is left after capex, working capital and dividends, so the balance sheet always balances.</p>
+    <div class="levers" style="margin-top: var(--cds-gap-md);">
+        <div class="lever" id="lever-wb-g"><label for="lv-wb-g">Revenue growth, shift every year</label><output data-draw="lv" data-lever="wb_g">—</output>
+          <input type="range" id="lv-wb-g" data-param="wb_g" min="-0.15" max="0.15" step="0.005" aria-label="Revenue growth, shift every year">
+          <span class="muted">File: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="g0txt" data-fmt="text" data-row-i="0" data-source="wb_base" data-field="g0txt" data-row="0">—</span><span data-draw="chg" data-lever="wb_g"></span></span></div>
+        <div class="lever" id="lever-wb-m"><label for="lv-wb-m">EBITDA margin, shift every year</label><output data-draw="lv" data-lever="wb_m">—</output>
+          <input type="range" id="lv-wb-m" data-param="wb_m" min="-0.15" max="0.15" step="0.005" aria-label="EBITDA margin, shift every year">
+          <span class="muted">Last year: <span class="dash-skeleton " data-draw="wbv" data-src="wb_proj" data-f="margin" data-fmt="pct" data-row-i="0" data-source="wb_proj" data-field="margin" data-row="0">—</span><span data-draw="chg" data-lever="wb_m"></span></span></div>
+        <div class="lever" id="lever-wb-cx"><label for="lv-wb-cx">Capex % of revenue, shift every year</label><output data-draw="lv" data-lever="wb_cx">—</output>
+          <input type="range" id="lv-wb-cx" data-param="wb_cx" min="-0.1" max="0.1" step="0.005" aria-label="Capex % of revenue, shift every year">
+          <span class="muted">Shifts the capex ratio from the file<span data-draw="chg" data-lever="wb_cx"></span></span></div>
+        <div class="lever" id="lever-wb-tax"><label for="lv-wb-tax">Tax rate</label><output data-draw="lv" data-lever="wb_tax">—</output>
+          <input type="range" id="lv-wb-tax" data-param="wb_tax" min="0" max="0.5" step="0.005" aria-label="Tax rate">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="tax0" data-fmt="pct" data-row-i="0" data-source="wb_base" data-field="tax0" data-row="0">—</span><span data-draw="chg" data-lever="wb_tax"></span></span></div>
+        <div class="lever" id="lever-wb-rate"><label for="lv-wb-rate">Interest rate on debt</label><output data-draw="lv" data-lever="wb_rate">—</output>
+          <input type="range" id="lv-wb-rate" data-param="wb_rate" min="0" max="0.2" step="0.0025" aria-label="Interest rate on debt">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="rate0" data-fmt="pct2" data-row-i="0" data-source="wb_base" data-field="rate0" data-row="0">—</span><span data-draw="chg" data-lever="wb_rate"></span></span></div>
+        <div class="lever" id="lever-wb-payout"><label for="lv-wb-payout">Dividend payout</label><output data-draw="lv" data-lever="wb_payout">—</output>
+          <input type="range" id="lv-wb-payout" data-param="wb_payout" min="0" max="1" step="0.05" aria-label="Dividend payout">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="payout0" data-fmt="pct0" data-row-i="0" data-source="wb_base" data-field="payout0" data-row="0">—</span><span data-draw="chg" data-lever="wb_payout"></span></span></div>
+    </div>
+    <div class="tablewrap" style="margin-top: var(--cds-gap-md);"><table data-source="wb_proj" data-row-key="year"><thead><tr><th data-field="year">Year</th><th class="n" data-field="revenue">Revenue</th><th class="n" data-field="ebitda">EBITDA</th><th class="n" data-field="margin">Margin</th><th class="n" data-field="net_profit">Net profit</th><th class="n" data-field="eps">EPS</th><th class="n" data-field="cash">Cash</th><th class="n" data-field="debt">Debt</th><th class="n" data-field="ufcf">Unlevered FCF</th><th class="n" data-field="check">Balance check</th></tr></thead><tbody data-draw="wb-proj-table"></tbody></table></div>
+  </section>
+
+  <section id="wb-dcf" class="card" data-embeddable>
+    <div class="row"><h2>DCF</h2><button type="button" class="btn" data-reset="wb_rf wb_beta wb_erp wb_kd wb_dw wb_tg wb_exit">Back to file values</button></div>
+    <p class="muted">WACC <b class="num"><span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="wacc" data-fmt="pct2" data-row-i="0" data-source="wb_dcf" data-field="wacc" data-row="0">—</span></b> (cost of equity <span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="ke" data-fmt="pct2" data-row-i="0" data-source="wb_dcf" data-field="ke" data-row="0">—</span>). Enterprise value <span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="ev_exit" data-fmt="amt" data-row-i="0" data-source="wb_dcf" data-field="ev_exit" data-row="0">—</span> on the exit multiple, of which the terminal value is <span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="tv_share" data-fmt="pct" data-row-i="0" data-source="wb_dcf" data-field="tv_share" data-row="0">—</span>; cash, debt, minority interest and investments add <span class="dash-skeleton " data-draw="wbv" data-src="wb_dcf" data-f="bridge" data-fmt="amt" data-row-i="0" data-source="wb_dcf" data-field="bridge" data-row="0">—</span> to reach equity.</p>
+    <div class="levers" style="margin-top: var(--cds-gap-md);">
+        <div class="lever" id="lever-wb-rf"><label for="lv-wb-rf">Risk-free rate</label><output data-draw="lv" data-lever="wb_rf">—</output>
+          <input type="range" id="lv-wb-rf" data-param="wb_rf" min="0" max="0.15" step="0.0025" aria-label="Risk-free rate">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="rf" data-fmt="pct2" data-row-i="0" data-source="wb_base" data-field="rf" data-row="0">—</span><span data-draw="chg" data-lever="wb_rf"></span></span></div>
+        <div class="lever" id="lever-wb-beta"><label for="lv-wb-beta">Equity beta</label><output data-draw="lv" data-lever="wb_beta">—</output>
+          <input type="range" id="lv-wb-beta" data-param="wb_beta" min="0.3" max="2.5" step="0.05" aria-label="Equity beta">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="beta" data-fmt="num2" data-row-i="0" data-source="wb_base" data-field="beta" data-row="0">—</span><span data-draw="chg" data-lever="wb_beta"></span></span></div>
+        <div class="lever" id="lever-wb-erp"><label for="lv-wb-erp">Equity risk premium</label><output data-draw="lv" data-lever="wb_erp">—</output>
+          <input type="range" id="lv-wb-erp" data-param="wb_erp" min="0.02" max="0.12" step="0.0025" aria-label="Equity risk premium">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="erp" data-fmt="pct2" data-row-i="0" data-source="wb_base" data-field="erp" data-row="0">—</span><span data-draw="chg" data-lever="wb_erp"></span></span></div>
+        <div class="lever" id="lever-wb-kd"><label for="lv-wb-kd">Pre-tax cost of debt</label><output data-draw="lv" data-lever="wb_kd">—</output>
+          <input type="range" id="lv-wb-kd" data-param="wb_kd" min="0" max="0.2" step="0.0025" aria-label="Pre-tax cost of debt">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="kd" data-fmt="pct2" data-row-i="0" data-source="wb_base" data-field="kd" data-row="0">—</span><span data-draw="chg" data-lever="wb_kd"></span></span></div>
+        <div class="lever" id="lever-wb-dw"><label for="lv-wb-dw">Target debt weight</label><output data-draw="lv" data-lever="wb_dw">—</output>
+          <input type="range" id="lv-wb-dw" data-param="wb_dw" min="0" max="0.8" step="0.05" aria-label="Target debt weight">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="dw" data-fmt="pct0" data-row-i="0" data-source="wb_base" data-field="dw" data-row="0">—</span><span data-draw="chg" data-lever="wb_dw"></span></span></div>
+        <div class="lever" id="lever-wb-tg"><label for="lv-wb-tg">Terminal growth</label><output data-draw="lv" data-lever="wb_tg">—</output>
+          <input type="range" id="lv-wb-tg" data-param="wb_tg" min="0" max="0.1" step="0.0025" aria-label="Terminal growth">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="tg" data-fmt="pct" data-row-i="0" data-source="wb_base" data-field="tg" data-row="0">—</span><span data-draw="chg" data-lever="wb_tg"></span></span></div>
+        <div class="lever" id="lever-wb-exit"><label for="lv-wb-exit">Exit EV / EBITDA multiple</label><output data-draw="lv" data-lever="wb_exit">—</output>
+          <input type="range" id="lv-wb-exit" data-param="wb_exit" min="2" max="30" step="0.5" aria-label="Exit EV / EBITDA multiple">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="exit" data-fmt="x" data-row-i="0" data-source="wb_base" data-field="exit" data-row="0">—</span><span data-draw="chg" data-lever="wb_exit"></span></span></div>
+    </div>
+  </section>
+
+  <section id="wb-comps" class="card" data-embeddable>
+    <div class="row"><h2>Comparable companies</h2><button type="button" class="btn" data-reset="wb_evx wb_pex">Back to the peer medians</button></div>
+    <p class="muted">EV = price × shares + net debt + minority interest, on the peers' LTM figures from the template. The company's own value uses its last uploaded year: <span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="vps_ev" data-fmt="ps" data-row-i="0" data-source="wb_comps_val" data-field="vps_ev" data-row="0">—</span> on EV/EBITDA (<span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="upside_ev" data-fmt="spct" data-row-i="0" data-source="wb_comps_val" data-field="upside_ev" data-row="0">—</span>), <span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="vps_pe" data-fmt="ps" data-row-i="0" data-source="wb_comps_val" data-field="vps_pe" data-row="0">—</span> on P/E (<span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="upside_pe" data-fmt="spct" data-row-i="0" data-source="wb_comps_val" data-field="upside_pe" data-row="0">—</span>).</p>
+    <div class="levers" style="margin-top: var(--cds-gap-md);">
+        <div class="lever" id="lever-wb-evx"><label for="lv-wb-evx">EV / EBITDA applied</label><output data-draw="lv" data-lever="wb_evx">—</output>
+          <input type="range" id="lv-wb-evx" data-param="wb_evx" min="2" max="30" step="0.25" aria-label="EV / EBITDA applied">
+          <span class="muted">Peer median: <span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="median_ev" data-fmt="x" data-row-i="0" data-source="wb_comps_val" data-field="median_ev" data-row="0">—</span><span data-draw="chg" data-lever="wb_evx"></span></span></div>
+        <div class="lever" id="lever-wb-pex"><label for="lv-wb-pex">P/E applied</label><output data-draw="lv" data-lever="wb_pex">—</output>
+          <input type="range" id="lv-wb-pex" data-param="wb_pex" min="3" max="60" step="0.5" aria-label="P/E applied">
+          <span class="muted">Peer median: <span class="dash-skeleton " data-draw="wbv" data-src="wb_comps_val" data-f="median_pe" data-fmt="x" data-row-i="0" data-source="wb_comps_val" data-field="median_pe" data-row="0">—</span><span data-draw="chg" data-lever="wb_pex"></span></span></div>
+    </div>
+    <div class="tablewrap" style="margin-top: var(--cds-gap-md);"><table data-source="wb_comps" data-row-key="ticker"><thead><tr><th data-field="company">Company</th><th data-field="ticker">Ticker</th><th class="n" data-field="ev">EV</th><th class="n" data-field="ev_ebitda">EV / EBITDA</th><th class="n" data-field="pe">P/E</th></tr></thead><tbody data-draw="wb-comps-table"></tbody></table></div>
+  </section>
+
+  <section id="wb-lbo" class="card" data-embeddable>
+    <div class="row"><h2>LBO</h2><button type="button" class="btn" data-reset="wb_prem wb_srx wb_srr wb_sram wb_jrx wb_jrr wb_fees wb_sweep wb_lexit wb_years">Back to file values</button></div>
+    <p class="muted">A buyout of the shareholders' equity at the offer premium. Existing debt is refinanced with senior and junior debt sized on last-year EBITDA; cash above the minimum helps fund it; equity is the plug. Each year pays interest on opening debt and tax on EBIT less interest, then repays senior debt and sweeps spare cash into senior, then junior.</p>
+    <div class="levers" style="margin-top: var(--cds-gap-md);">
+        <div class="lever" id="lever-wb-prem"><label for="lv-wb-prem">Offer premium to the share price</label><output data-draw="lv" data-lever="wb_prem">—</output>
+          <input type="range" id="lv-wb-prem" data-param="wb_prem" min="0" max="1" step="0.05" aria-label="Offer premium to the share price">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_prem" data-fmt="pct0" data-row-i="0" data-source="wb_base" data-field="l_prem" data-row="0">—</span><span data-draw="chg" data-lever="wb_prem"></span></span></div>
+        <div class="lever" id="lever-wb-srx"><label for="lv-wb-srx">Senior debt, x EBITDA</label><output data-draw="lv" data-lever="wb_srx">—</output>
+          <input type="range" id="lv-wb-srx" data-param="wb_srx" min="0" max="7" step="0.25" aria-label="Senior debt, x EBITDA">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_sr_x" data-fmt="x" data-row-i="0" data-source="wb_base" data-field="l_sr_x" data-row="0">—</span><span data-draw="chg" data-lever="wb_srx"></span></span></div>
+        <div class="lever" id="lever-wb-srr"><label for="lv-wb-srr">Senior interest rate</label><output data-draw="lv" data-lever="wb_srr">—</output>
+          <input type="range" id="lv-wb-srr" data-param="wb_srr" min="0.02" max="0.2" step="0.0025" aria-label="Senior interest rate">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_sr_rate" data-fmt="pct2" data-row-i="0" data-source="wb_base" data-field="l_sr_rate" data-row="0">—</span><span data-draw="chg" data-lever="wb_srr"></span></span></div>
+        <div class="lever" id="lever-wb-sram"><label for="lv-wb-sram">Senior amortisation a year, % of original</label><output data-draw="lv" data-lever="wb_sram">—</output>
+          <input type="range" id="lv-wb-sram" data-param="wb_sram" min="0" max="0.25" step="0.01" aria-label="Senior amortisation a year, % of original">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_sr_am" data-fmt="pct" data-row-i="0" data-source="wb_base" data-field="l_sr_am" data-row="0">—</span><span data-draw="chg" data-lever="wb_sram"></span></span></div>
+        <div class="lever" id="lever-wb-jrx"><label for="lv-wb-jrx">Junior debt, x EBITDA</label><output data-draw="lv" data-lever="wb_jrx">—</output>
+          <input type="range" id="lv-wb-jrx" data-param="wb_jrx" min="0" max="5" step="0.25" aria-label="Junior debt, x EBITDA">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_jr_x" data-fmt="x" data-row-i="0" data-source="wb_base" data-field="l_jr_x" data-row="0">—</span><span data-draw="chg" data-lever="wb_jrx"></span></span></div>
+        <div class="lever" id="lever-wb-jrr"><label for="lv-wb-jrr">Junior interest rate</label><output data-draw="lv" data-lever="wb_jrr">—</output>
+          <input type="range" id="lv-wb-jrr" data-param="wb_jrr" min="0.03" max="0.2" step="0.0025" aria-label="Junior interest rate">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_jr_rate" data-fmt="pct2" data-row-i="0" data-source="wb_base" data-field="l_jr_rate" data-row="0">—</span><span data-draw="chg" data-lever="wb_jrr"></span></span></div>
+        <div class="lever" id="lever-wb-fees"><label for="lv-wb-fees">Fees, % of entry EV</label><output data-draw="lv" data-lever="wb_fees">—</output>
+          <input type="range" id="lv-wb-fees" data-param="wb_fees" min="0" max="0.06" step="0.0025" aria-label="Fees, % of entry EV">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_fees" data-fmt="pct" data-row-i="0" data-source="wb_base" data-field="l_fees" data-row="0">—</span><span data-draw="chg" data-lever="wb_fees"></span></span></div>
+        <div class="lever" id="lever-wb-sweep"><label for="lv-wb-sweep">Excess cash swept to repay debt</label><output data-draw="lv" data-lever="wb_sweep">—</output>
+          <input type="range" id="lv-wb-sweep" data-param="wb_sweep" min="0" max="1" step="0.05" aria-label="Excess cash swept to repay debt">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_sweep" data-fmt="pct0" data-row-i="0" data-source="wb_base" data-field="l_sweep" data-row="0">—</span><span data-draw="chg" data-lever="wb_sweep"></span></span></div>
+        <div class="lever" id="lever-wb-lexit"><label for="lv-wb-lexit">Exit EV / EBITDA multiple</label><output data-draw="lv" data-lever="wb_lexit">—</output>
+          <input type="range" id="lv-wb-lexit" data-param="wb_lexit" min="2" max="30" step="0.5" aria-label="Exit EV / EBITDA multiple">
+          <span class="muted">Default: entry multiple <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="entry_mult" data-fmt="x" data-row-i="0" data-source="wb_lbo" data-field="entry_mult" data-row="0">—</span><span data-draw="chg" data-lever="wb_lexit"></span></span></div>
+        <div class="lever" id="lever-wb-years"><label for="lv-wb-years">Holding period</label><output data-draw="lv" data-lever="wb_years">—</output>
+          <input type="range" id="lv-wb-years" data-param="wb_years" min="1" max="5" step="1" aria-label="Holding period">
+          <span class="muted">From file: <span class="dash-skeleton " data-draw="wbv" data-src="wb_base" data-f="l_years" data-fmt="yrs" data-row-i="0" data-source="wb_base" data-field="l_years" data-row="0">—</span><span data-draw="chg" data-lever="wb_years"></span></span></div>
+    </div>
+    <div class="tiles" style="margin: var(--cds-gap-md) 0;">
+      <div class="tile card" id="wb-lbo-eq"><span class="muted">Equity invested</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="equity" data-fmt="amt" data-row-i="0" data-source="wb_lbo" data-field="equity" data-row="0">—</span></span><span class="muted"><span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="equity_share" data-fmt="pct" data-row-i="0" data-source="wb_lbo" data-field="equity_share" data-row="0">—</span> of uses; debt <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="debt_in" data-fmt="amt" data-row-i="0" data-source="wb_lbo" data-field="debt_in" data-row="0">—</span></span></div>
+      <div class="tile card" id="wb-lbo-entry"><span class="muted">Entry EV / EBITDA</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="entry_mult" data-fmt="x" data-row-i="0" data-source="wb_lbo" data-field="entry_mult" data-row="0">—</span></span><span class="muted">offer <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="offer" data-fmt="ps" data-row-i="0" data-source="wb_lbo" data-field="offer" data-row="0">—</span> a share; debt <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="lev_close" data-fmt="x" data-row-i="0" data-source="wb_lbo" data-field="lev_close" data-row="0">—</span> EBITDA</span></div>
+      <div class="tile card" id="wb-lbo-irr"><span class="muted">IRR at exit</span><span class="big"><span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="irr" data-fmt="spct" data-row-i="0" data-source="wb_lbo" data-field="irr" data-row="0">—</span></span><span class="muted">MOIC <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="moic" data-fmt="x2" data-row-i="0" data-source="wb_lbo" data-field="moic" data-row="0">—</span>; lowest interest cover <span class="dash-skeleton " data-draw="wbv" data-src="wb_lbo" data-f="min_cover" data-fmt="x" data-row-i="0" data-source="wb_lbo" data-field="min_cover" data-row="0">—</span></span></div>
+    </div>
+    <h3>Debt and cash by year</h3>
+    <div class="legend"><span><i class="sw" data-draw="wb-sw" data-i="0"></i>Senior debt</span><span><i class="sw" data-draw="wb-sw" data-i="1"></i>Junior debt</span><span>Line: cash</span></div>
+    <div class="chart" style="min-height: 200px" data-draw="wb-lbo-chart" data-source="wb_lbo_sched wb_lbo"></div>
+    <details class="muted"><summary>LBO schedule by year</summary>
+      <div class="tablewrap"><table data-source="wb_lbo_sched" data-row-key="year"><thead><tr><th data-field="year">Year</th><th class="n" data-field="ebitda">EBITDA</th><th class="n" data-field="interest">Interest</th><th class="n" data-field="fcf">Free cash flow</th><th class="n" data-field="senior">Senior</th><th class="n" data-field="junior">Junior</th><th class="n" data-field="cash">Cash</th><th class="n" data-field="leverage">Debt / EBITDA</th><th class="n" data-field="cover">EBITDA / interest</th></tr></thead><tbody data-draw="wb-lbo-table"></tbody></table></div>
+    </details>
+  </section>
+
+  <details class="muted">
+    <summary>How the workbench calculates</summary>
+    <p style="margin-top: var(--cds-gap-sm);">Projection: each year's revenue grows at the template's rate (plus the shift), EBITDA is the margin × revenue, D&amp;A and capex are % of revenue, other income keeps last year's ratio to revenue, interest is the rate × opening debt, tax is the rate × pre-tax profit (none on a loss), minority interest keeps last year's share of profit after tax, and receivables, inventories and payables follow their days (inventories and payables on operating costs, revenue − EBITDA). Debt is held at the last year's level and cash takes the rest, so assets always equal liabilities plus equity. DCF: unlevered free cash flow is EBIT × (1 − tax) + D&amp;A − capex − the rise in working capital, discounted at year end at WACC = debt weight × cost of debt × (1 − tax) + equity weight × (risk-free + beta × equity risk premium); the terminal value is year-5 EBITDA × the exit multiple, or year-5 free cash flow × (1 + g) / (WACC − g); equity value adds cash and non-operating investments and takes off debt and minority interest. Comps: median of the peers' multiples (or the one set) × the company's last-year EBITDA or EPS, less net debt and minority interest for EV/EBITDA. LBO: as described in its card; the IRR is (exit equity / equity invested)^(1 / years) − 1. Blank assumptions use the defaults listed under the library.</p>
+  </details>
+  </div>
+
+  <div id="reliance" class="fm-pane" role="tabpanel" aria-labelledby="tab-reliance" hidden>
   <header id="top">
     <h1>Reliance and two real deals: how the data flows</h1>
     <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the price of <b class="num dash-skeleton" data-draw="one" data-src="comps_value" data-f="price" data-fmt="rs" data-source="comps_value" data-field="price" data-row="0">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the 3-Statement, DCF, Comps, SOTP, LBO and merger from the workbook's own inputs.</p>
@@ -423,6 +596,7 @@
     <summary>How the working model calculates</summary>
     <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. WACC: target debt share × cost of debt × (1 − tax) + the rest × (risk-free + beta × equity risk premium); cost of debt and tax are the 3-Statement FY2027 drivers, as in the workbook. DCF (exit multiple): present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity is the plug, price × 765.2m shares plus fees and other uses less the four debt tranches; each year's free cash flow is EBITDA less cash stock-based comp, interest on opening debt (SOFR plus margin), cash tax on operating income after interest, capex and the change in working capital, as on the LBO sheet; mandatory amortisation comes first, then the sweep share of cash above the minimum repays the revolver, then the term loan; exit equity is 2027 EBITDA × the exit multiple less 2027 net debt, over the workbook's 5.18-year hold. This matches the LBO sheet exactly at any debt terms, price or fees: the sheet also takes equity as the plug and deducts every tranche's amortisation from cash. "% of plan" scales EBITDA in every year, so less cash pays down debt; the workbook's sensitivity grid instead holds net debt at the plan level. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF uses the FY2031 free cash flow × (1 + growth) / (WACC − growth) as terminal value.</p>
   </details>
+  </div>
 </div>
 
 <script>
@@ -543,6 +717,7 @@ window.fm = (() => {
   return {f, enc, LEVERS, base, current, tip, unskel, state: {sel: null}};
 })();
 </script>
+<script src="workbench.js"></script>
 
 <script>
 // ---------- calculations (re-run when a control moves)
@@ -894,7 +1069,7 @@ dash.draw('changes', (ul) => {
   const p = dash.params();
   const items = [];
   Object.keys(p).forEach((k) => {
-    if (p[k] === null || p[k] === undefined) return;
+    if (p[k] === null || p[k] === undefined || k === 'wb_co') return;
     if (k.startsWith('inc_')) {
       const box = document.querySelector('input[data-include="' + k + '"]');
       const lab = box ? box.closest('.lever').querySelector('label').textContent.replace(' share price (₹)', '') : k;
