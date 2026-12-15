@@ -109,7 +109,7 @@ def add(key, label, value, unit, where):
     inp.append({'key': key, 'label': label, 'value': num(value), 'unit': unit, 'cell': where})
 
 
-for key, lab, unit in [('wacc', 'WACC', '%'), ('tg', 'Terminal growth rate', '%'),
+for key, lab, unit in [('wacc', 'WACC', '%'), ('tax', 'Tax rate', '%'), ('tg', 'Terminal growth rate', '%'),
                        ('exit', 'Exit EV / EBITDA multiple', 'x'), ('nd', 'Less: net debt', '₹ cr'),
                        ('nci', 'Less: non-controlling interest', '₹ cr'), ('ninv', 'Plus: non-current investments', '₹ cr'),
                        ('sh', 'Shares outstanding', 'crore'), ('px', 'Current share price', '₹'),
@@ -252,3 +252,36 @@ for i, col in enumerate('CDEFG'):
     row['column'] = f'Comps!{col}'
     comps.append(row)
 save('comps_inputs', comps)
+
+# ---------------------------------------------------------------- 3-Statement drivers and lines for the sliders
+ts = vw['3-Statement']
+TS = [('g', 'Revenue growth'), ('opc_pct', 'Operating costs (% of revenue)'), ('da_pct', 'D&A (% of opening'),
+      ('capex_pct', 'Capex (% of revenue)'), ('oi_yield', 'Other income (% of'), ('fin_rate', 'Finance cost (% of'),
+      ('tax_rate', 'Tax rate'), ('def_tax', 'Deferred (non-cash)'), ('assoc', 'Share of profit of associates & JVs (₹ cr)'),
+      ('nci_pct', 'Non-controlling interest (% of'), ('rec_days', 'Trade receivables (days'), ('inv_days', 'Inventories (days'),
+      ('pay_days', 'Trade payables (days'), ('new_borrow', 'Net new borrowing / (repayment) (₹ cr)'),
+      ('payout', 'Dividend payout'), ('min_div', 'Dividends to minorities (%'),
+      ('revenue', 'Revenue from operations'), ('ebitda', 'EBITDA (before'), ('net_profit', 'Net profit attributable'),
+      ('cash', 'Cash and cash equivalents'), ('cinv', 'Current investments'), ('rec', 'Trade receivables'),
+      ('inv', 'Inventories'), ('oca', 'Other current assets'), ('nfa', 'Net fixed assets (PP&E'), ('gw', 'Goodwill'),
+      ('ncinv', 'Non-current investments'), ('onca', 'Other non-current assets'), ('pay', 'Trade payables'),
+      ('ocl', 'Other current liabilities'), ('borrow', 'Borrowings (current'), ('oncl', 'Other non-current liabilities'),
+      ('share_cap', 'Equity share capital'), ('other_eq', 'Other equity'), ('nci_bal', 'Non-controlling interest'),
+      ('bal_check', 'Balance check')]
+first = {}
+for k, lab in TS:
+    start = 0
+    if k in ('rec', 'inv', 'pay', 'nci_bal'):
+        start = find(ts, 'BALANCE SHEET')  # the balance-sheet line, not the driver of the same name
+    first[k] = find_after(ts, lab, start)
+shares = ts[f'D{find(ts, "Shares outstanding")}'].value
+tsrows = []
+for col in 'CDEFGHI':
+    y = ts[f'{col}{find(ts, "Fiscal year ending")}'].value
+    row = {'year': y, 'actual': not str(y).endswith('E')}
+    row.update({k: num(ts[f'{col}{r}'].value) for k, r in first.items()})
+    row['ebitda_margin'] = None if row['opc_pct'] is None else num(1 - row['opc_pct'])
+    row['shares'] = num(shares)
+    row['column'] = f"'3-Statement'!{col}"
+    tsrows.append(row)
+save('three_statement', tsrows)

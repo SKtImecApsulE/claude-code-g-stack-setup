@@ -50,7 +50,7 @@
 <div class="fm">
   <header id="top">
     <h1>Reliance and two real deals: how the data flows</h1>
-    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the price of <b class="num dash-skeleton" data-draw="one" data-src="comps_value" data-f="price" data-fmt="rs" data-source="comps_value" data-field="price" data-row="0">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the DCF, Comps, SOTP, LBO and merger from the workbook's own inputs.</p>
+    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the price of <b class="num dash-skeleton" data-draw="one" data-src="comps_value" data-f="price" data-fmt="rs" data-source="comps_value" data-field="price" data-row="0">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the 3-Statement, DCF, Comps, SOTP, LBO and merger from the workbook's own inputs.</p>
   </header>
 
   <section id="checks" data-embeddable>
@@ -65,12 +65,59 @@
     <div class="detail" data-draw="flow-detail" data-source="sheets flows"></div>
   </section>
 
+  <section id="three-statement" class="card" data-embeddable>
+    <div class="row"><h2>3-Statement: Reliance's projections, FY2027-FY2031</h2><button type="button" class="btn" data-reset="ts_g_shift ts_margin ts_capex_shift ts_da ts_tax ts_rec_days ts_inv_days ts_pay_days ts_borrow ts_payout">Back to workbook values</button></div>
+    <p class="muted">₹ crore. The page re-runs the whole model from the FY2026 balance sheet: income statement, balance sheet and cash flow, with cash as the balancing item. The projected free cash flow and FY2031 EBITDA feed the DCF below, as they do in the workbook.</p>
+    <div class="levers" style="margin-top: var(--cds-gap-md);">
+      <div class="lever" id="lever-ts-g"><label for="lv-ts-g">Revenue growth: change every year (pp)</label><output data-draw="lv" data-lever="ts_g_shift">—</output>
+        <input type="range" id="lv-ts-g" data-param="ts_g_shift" min="-0.1" max="0.1" step="0.005" aria-label="Revenue growth: change every year (pp)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="g" data-where="year=FY2027E">—</span> in FY2027, easing to <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="g" data-where="year=FY2031E">—</span> by FY2031<span data-draw="chg" data-lever="ts_g_shift"></span></span></div>
+      <div class="lever" id="lever-ts-margin"><label for="lv-ts-margin">EBITDA margin</label><output data-draw="lv" data-lever="ts_margin">—</output>
+        <input type="range" id="lv-ts-margin" data-param="ts_margin" min="0.1" max="0.25" step="0.0025" aria-label="EBITDA margin">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="ebitda_margin" data-where="year=FY2027E">—</span> every year; FY2026 actual <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="ebitda_margin" data-where="year=FY2026A">—</span><span data-draw="chg" data-lever="ts_margin"></span></span></div>
+      <div class="lever" id="lever-ts-capex"><label for="lv-ts-capex">Capex % of revenue: change every year (pp)</label><output data-draw="lv" data-lever="ts_capex_shift">—</output>
+        <input type="range" id="lv-ts-capex" data-param="ts_capex_shift" min="-0.05" max="0.05" step="0.0025" aria-label="Capex % of revenue: change every year (pp)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="capex_pct" data-where="year=FY2027E">—</span> in FY2027, easing to <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="capex_pct" data-where="year=FY2031E">—</span><span data-draw="chg" data-lever="ts_capex_shift"></span></span></div>
+      <div class="lever" id="lever-ts-da"><label for="lv-ts-da">D&amp;A, % of opening fixed assets</label><output data-draw="lv" data-lever="ts_da">—</output>
+        <input type="range" id="lv-ts-da" data-param="ts_da" min="0.03" max="0.07" step="0.001" aria-label="D&amp;A, % of opening fixed assets">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="da_pct" data-where="year=FY2027E">—</span><span data-draw="chg" data-lever="ts_da"></span></span></div>
+      <div class="lever" id="lever-ts-tax"><label for="lv-ts-tax">Tax rate</label><output data-draw="lv" data-lever="ts_tax">—</output>
+        <input type="range" id="lv-ts-tax" data-param="ts_tax" min="0.15" max="0.35" step="0.005" aria-label="Tax rate">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="three_statement" data-field="tax_rate" data-where="year=FY2027E">—</span><span data-draw="chg" data-lever="ts_tax"></span></span></div>
+      <div class="lever" id="lever-ts-rec"><label for="lv-ts-rec">Receivable days</label><output data-draw="lv" data-lever="ts_rec_days">—</output>
+        <input type="range" id="lv-ts-rec" data-param="ts_rec_days" min="5" max="60" step="1" aria-label="Receivable days">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="days" data-source="three_statement" data-field="rec_days" data-where="year=FY2027E">—</span><span data-draw="chg" data-lever="ts_rec_days"></span></span></div>
+      <div class="lever" id="lever-ts-inv"><label for="lv-ts-inv">Inventory days</label><output data-draw="lv" data-lever="ts_inv_days">—</output>
+        <input type="range" id="lv-ts-inv" data-param="ts_inv_days" min="30" max="120" step="1" aria-label="Inventory days">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="days" data-source="three_statement" data-field="inv_days" data-where="year=FY2027E">—</span><span data-draw="chg" data-lever="ts_inv_days"></span></span></div>
+      <div class="lever" id="lever-ts-pay"><label for="lv-ts-pay">Payable days</label><output data-draw="lv" data-lever="ts_pay_days">—</output>
+        <input type="range" id="lv-ts-pay" data-param="ts_pay_days" min="30" max="120" step="1" aria-label="Payable days">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="days" data-source="three_statement" data-field="pay_days" data-where="year=FY2027E">—</span><span data-draw="chg" data-lever="ts_pay_days"></span></span></div>
+      <div class="lever" id="lever-ts-borrow"><label for="lv-ts-borrow">Net new borrowing a year (₹ crore)</label><output data-draw="lv" data-lever="ts_borrow">—</output>
+        <input type="range" id="lv-ts-borrow" data-param="ts_borrow" min="-75000" max="75000" step="5000" aria-label="Net new borrowing a year (₹ crore)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="crs" data-source="three_statement" data-field="new_borrow" data-where="year=FY2027E">—</span> (no change in debt)<span data-draw="chg" data-lever="ts_borrow"></span></span></div>
+      <div class="lever" id="lever-ts-payout"><label for="lv-ts-payout">Dividend payout</label><output data-draw="lv" data-lever="ts_payout">—</output>
+        <input type="range" id="lv-ts-payout" data-param="ts_payout" min="0" max="0.6" step="0.05" aria-label="Dividend payout">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct0" data-source="three_statement" data-field="payout" data-where="year=FY2027E">—</span><span data-draw="chg" data-lever="ts_payout"></span></span></div>
+    </div>
+    <div class="tiles" style="margin: var(--cds-gap-md) 0;">
+      <div class="tile card" id="tile-ts-rev"><span class="muted">FY2031 revenue</span><span class="big dash-skeleton" data-draw="one" data-src="ts_live" data-row-i="6" data-f="revenue" data-fmt="cr" data-source="ts_live" data-field="revenue" data-row="6">—</span><span class="muted">EBITDA <span class="dash-skeleton" data-draw="one" data-src="ts_live" data-row-i="6" data-f="ebitda" data-fmt="cr" data-source="ts_live" data-field="ebitda" data-row="6">—</span></span></div>
+      <div class="tile card" id="tile-ts-eps"><span class="muted">FY2031 EPS</span><span class="big dash-skeleton" data-draw="one" data-src="ts_live" data-row-i="6" data-f="eps" data-fmt="rs2" data-source="ts_live" data-field="eps" data-row="6">—</span><span class="muted">net profit <span class="dash-skeleton" data-draw="one" data-src="ts_live" data-row-i="6" data-f="net_profit" data-fmt="cr" data-source="ts_live" data-field="net_profit" data-row="6">—</span></span></div>
+      <div class="tile card" id="tile-ts-cash"><span class="muted">FY2031 cash</span><span class="big dash-skeleton" data-draw="one" data-src="ts_live" data-row-i="6" data-f="cash" data-fmt="crs" data-source="ts_live" data-field="cash" data-row="6">—</span><span class="muted">borrowings <span class="dash-skeleton" data-draw="one" data-src="ts_live" data-row-i="6" data-f="borrow" data-fmt="cr" data-source="ts_live" data-field="borrow" data-row="6">—</span></span></div>
+      <div class="tile card" id="tile-ts-dcf"><span class="muted">DCF value per share</span><span class="big dash-skeleton" data-draw="one" data-src="dcf_live" data-f="value_per_share" data-fmt="rs" data-source="dcf_live" data-field="value_per_share" data-row="0">—</span><span class="muted">from these projections</span></div>
+    </div>
+    <p class="muted" data-draw="ts-warn"></p>
+    <div class="legend"><span><i class="sw" data-draw="sw0"></i>EBITDA</span><span><i class="sw" data-draw="sw1"></i>Net profit to shareholders</span><span>Paler bars: projected</span></div>
+    <div class="chart" style="min-height: 240px" data-draw="fin" data-source="ts_live"></div>
+    <div class="tablewrap" style="margin-top: var(--cds-gap-md);"><table data-source="ts_live" data-row-key="year"><thead><tr><th data-field="year">Year</th><th class="n" data-field="revenue">Revenue</th><th class="n" data-field="ebitda">EBITDA</th><th class="n" data-field="ebitda_margin">Margin</th><th class="n" data-field="net_profit">Net profit</th><th class="n" data-field="eps">EPS (₹)</th><th class="n" data-field="cash">Cash</th><th class="n" data-field="borrow">Borrowings</th><th class="n" data-field="ufcf">Free cash flow</th><th class="n" data-field="bal_check">Balance check</th></tr></thead><tbody data-draw="ts-table"></tbody></table></div>
+  </section>
+
   <section id="model" class="card" data-embeddable>
     <div class="row">
       <h2>Working model: change an assumption, watch the value move</h2>
       <button type="button" class="btn" id="reset">Back to workbook values</button>
     </div>
-    <p class="muted">Each control starts at the value in the workbook. Moving one re-runs that model here with the workbook's cash flows, segment EBITDA, debt and share count. Nothing is saved, and the workbook itself is unchanged.</p>
+    <p class="muted">Each control starts at the value in the workbook. Moving one re-runs that model here with the 3-Statement cash flows above (as set there), segment EBITDA, debt and share count. Nothing is saved, and the workbook itself is unchanged.</p>
 
     <div class="tiles" style="margin: var(--cds-gap-md) 0;">
       <div class="tile card" id="tile-dcf">
@@ -182,12 +229,6 @@
     </div>
   </section>
 
-  <section id="financials" class="card" data-embeddable>
-    <h2>Reliance: reported and projected (₹ crore)</h2>
-    <p class="muted">FY2025 and FY2026 are reported; FY2027-FY2031 are the 3-Statement sheet's projections, which feed the DCF.</p>
-    <div class="legend"><span><i class="sw" data-draw="sw0"></i>EBITDA</span><span><i class="sw" data-draw="sw1"></i>Net profit to shareholders</span><span>Paler bars: projected</span></div>
-    <div class="chart" style="min-height: 240px" data-draw="fin" data-source="financials"></div>
-  </section>
 
   <section id="deals" class="grid">
     <div class="card" id="lbo-card" data-embeddable>
@@ -251,7 +292,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">DCF: present value of FY2027-FY2031 unlevered free cash flow (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF is shown as the workbook calculated it.</p>
+    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. DCF: present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF is shown as the workbook calculated it.</p>
   </details>
 </div>
 
@@ -270,6 +311,8 @@ window.fm = (() => {
     usd: (v) => '$' + nf0.format(v),
     usd2: (v) => '$' + v.toFixed(2),
     rs2: (v) => '₹' + v.toFixed(2),
+    sppt: (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + ' pp',
+    days: (v) => v.toFixed(0) + ' days',
     crs: (v) => (v < 0 ? '−' : '') + nf0.format(Math.abs(v)),
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
@@ -294,6 +337,16 @@ window.fm = (() => {
     px_ONGC: {src: 'comps_inputs', keyField: 'ticker', key: 'ONGC', field: 'price', fmt: 'rs2'},
     comp_ev: {src: 'comps_value', row: 0, field: 'median_ev', fmt: 'x'},
     comp_pe: {src: 'comps_value', row: 0, field: 'median_pe', fmt: 'x'},
+    ts_g_shift: {fixed: 0, fmt: 'sppt'},
+    ts_margin: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'ebitda_margin', fmt: 'pct'},
+    ts_capex_shift: {fixed: 0, fmt: 'sppt'},
+    ts_da: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'da_pct', fmt: 'pct'},
+    ts_tax: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'tax_rate', fmt: 'pct'},
+    ts_rec_days: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'rec_days', fmt: 'days'},
+    ts_inv_days: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'inv_days', fmt: 'days'},
+    ts_pay_days: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'pay_days', fmt: 'days'},
+    ts_borrow: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'new_borrow', fmt: 'crs'},
+    ts_payout: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'payout', fmt: 'pct0'},
   };
   const base = (name) => {
     const L = LEVERS[name];
@@ -329,18 +382,79 @@ window.fm = (() => {
 
 <script>
 // ---------- calculations (re-run when a control moves)
+dash.calc('ts_live', {
+  title: '3-Statement re-run with the controls',
+  description: 'Reliance income statement, balance sheet and cash flow, FY2027-FY2031, rebuilt from FY2026 with the drivers set on the page (workbook drivers by default); cash balances the sheet.',
+  inputs: ['three_statement', 'inputs'],
+  fn: (three_statement, inputs) => {
+    const p = dash.params();
+    const base = three_statement.find((r) => r.year === 'FY2026A');
+    const out = three_statement.filter((r) => r.actual).map((r) => ({...r, eps: r.net_profit / r.shares, ufcf: null, da: null, capex: null}));
+    let prev = base;
+    let prevTwc = base.rec + base.inv - base.pay;
+    const dcfTax = inputs.find((r) => r.key === 'dcf_tax').value;
+    three_statement.filter((r) => !r.actual).forEach((a) => {
+      const g = a.g + (p.ts_g_shift ?? 0);
+      const opcPct = p.ts_margin === null || p.ts_margin === undefined ? a.opc_pct : 1 - p.ts_margin;
+      const capexPct = a.capex_pct + (p.ts_capex_shift ?? 0);
+      const daPct = p.ts_da ?? a.da_pct, taxRate = p.ts_tax ?? a.tax_rate;
+      const recD = p.ts_rec_days ?? a.rec_days, invD = p.ts_inv_days ?? a.inv_days, payD = p.ts_pay_days ?? a.pay_days;
+      const newB = p.ts_borrow ?? a.new_borrow, payout = p.ts_payout ?? a.payout;
+      const revenue = prev.revenue * (1 + g);
+      const opc = -revenue * opcPct;
+      const ebitda = revenue + opc;
+      const da = -prev.nfa * daPct;
+      const ebit = ebitda + da;
+      const oi = (prev.cash + prev.cinv + prev.ncinv) * a.oi_yield;
+      const fin = -prev.borrow * a.fin_rate;
+      const pbt = ebit + oi + fin;
+      const tax = -Math.max(0, pbt) * taxRate;
+      const pat = pbt + tax + a.assoc;
+      const nciShare = -pat * a.nci_pct;
+      const net_profit = pat + nciShare;
+      const rec = revenue * recD / 365, inv = -opc * invD / 365, pay = -opc * payD / 365;
+      const capex = revenue * capexPct;
+      const nfa = prev.nfa + capex + da;
+      const borrow = prev.borrow + Math.max(-prev.borrow, newB);
+      const deferred = -tax * a.def_tax;
+      const oncl = prev.oncl + deferred;
+      const div = Math.max(0, net_profit) * payout;
+      const other_eq = prev.other_eq + net_profit - div;
+      const minDiv = Math.max(0, -nciShare) * a.min_div;
+      const nci_bal = prev.nci_bal - nciShare - minDiv;
+      const ncinv = prev.ncinv + a.assoc;
+      const cfo = pat - da + deferred - a.assoc + (prev.rec - rec) + (prev.inv - inv) + (pay - prev.pay);
+      const cff = (borrow - prev.borrow) - div - minDiv;
+      const cash = prev.cash + cfo - capex + cff;
+      const assets = cash + prev.cinv + rec + inv + prev.oca + nfa + prev.gw + ncinv + prev.onca;
+      const liabEq = pay + prev.ocl + borrow + oncl + prev.share_cap + other_eq + nci_bal;
+      const twc = rec + inv - pay;
+      const ufcf = ebit * (1 - dcfTax) - da - capex + (prevTwc - twc);
+      prevTwc = twc;
+      const row = {year: a.year, actual: false, g, revenue, ebitda, ebitda_margin: ebitda / revenue, ebit, da: -da, capex, net_profit,
+        eps: net_profit / base.shares, cash, cinv: prev.cinv, rec, inv, oca: prev.oca, nfa, gw: prev.gw, ncinv, onca: prev.onca,
+        pay, ocl: prev.ocl, borrow, oncl, share_cap: prev.share_cap, other_eq, nci_bal, cfo, ufcf,
+        bal_check: Math.round(assets - liabEq) || 0};
+      out.push(row);
+      prev = row;
+    });
+    return out;
+  },
+});
+
 dash.calc('dcf_live', {
   title: 'DCF re-run with the controls',
-  description: 'Exit-multiple DCF from the workbook\'s free cash flows, using the WACC and exit multiple set on the page (workbook values by default).',
-  inputs: ['dcf_years', 'inputs'],
-  fn: (dcf_years, inputs) => {
+  description: 'Exit-multiple DCF on the page\'s 3-Statement free cash flows, using the WACC and exit multiple set on the page (workbook values by default).',
+  inputs: ['ts_live', 'dcf_years', 'inputs'],
+  fn: (ts_live, dcf_years, inputs) => {
     const p = dash.params();
     const v = (k) => inputs.find((r) => r.key === k).value;
     const wacc = p.wacc ?? v('dcf_wacc');
     const exit = p.exit_mult ?? v('dcf_exit');
-    const pv_fcf = dcf_years.reduce((s, y) => s + y.ufcf / Math.pow(1 + wacc, y.dper), 0);
-    const last = dcf_years[dcf_years.length - 1];
-    const pv_tv = (last.ebitda * exit) / Math.pow(1 + wacc, last.per);
+    const proj = ts_live.filter((r) => !r.actual);
+    const pv_fcf = proj.reduce((s, y, i) => s + y.ufcf / Math.pow(1 + wacc, dcf_years[i].dper), 0);
+    const last = proj[proj.length - 1];
+    const pv_tv = (last.ebitda * exit) / Math.pow(1 + wacc, dcf_years[dcf_years.length - 1].per);
     const ev = pv_fcf + pv_tv;
     const equity = ev - v('dcf_nd') - v('dcf_nci') + v('dcf_ninv');
     const value_per_share = equity / v('dcf_sh');
@@ -729,8 +843,8 @@ dash.draw('waterfall', (el) => {
 <script>
 // ---------- financials: EBITDA and net profit by year
 dash.draw('fin', (el) => {
-  const d = dash.data('financials');
-  if (d.status !== 'ok') {
+  const d = dash.data('ts_live');
+  if (d.status !== 'ok' || !d.data) {
     el.replaceChildren();
     if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); }
     return;
@@ -764,6 +878,34 @@ dash.draw('fin', (el) => {
 });
 </script>
 
+
+<script>
+// ---------- 3-Statement table
+dash.draw('ts-table', (tb) => {
+  const d = dash.data('ts_live');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 10; td.textContent = 'This table failed to load.'; } return; }
+  const F = fm.f;
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    const y = tr.insertCell(); y.textContent = r.year; if (r.actual) y.style.fontWeight = '600';
+    [F.cr(r.revenue), F.cr(r.ebitda), F.pct(r.ebitda_margin), F.cr(r.net_profit), r.eps.toFixed(2), F.crs(r.cash), F.cr(r.borrow),
+     r.ufcf === null ? '' : F.crs(r.ufcf), r.bal_check === 0 ? 'OK' : F.crs(r.bal_check)].forEach((t, i) => {
+      const td = tr.insertCell(); td.className = 'n'; td.textContent = t;
+      if (i === 8) td.classList.add(r.bal_check === 0 ? 'good' : 'bad');
+      if (i === 5 && r.cash < 0) td.classList.add('bad');
+    });
+  });
+});
+dash.draw('ts-warn', (el) => {
+  const d = dash.data('ts_live');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const neg = d.data.filter((r) => r.cash < 0).map((r) => r.year);
+  el.classList.toggle('bad', neg.length > 0);
+  if (neg.length) el.textContent = 'Cash goes negative in ' + neg.join(', ') + '. The model has no automatic revolver, so add borrowing to fund it.';
+});
+</script>
 
 <script>
 // ---------- comps drawings
