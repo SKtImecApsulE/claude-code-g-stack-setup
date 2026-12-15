@@ -50,7 +50,7 @@
 <div class="fm">
   <header id="top">
     <h1>Reliance and two real deals: how the data flows</h1>
-    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the NSE price of <b class="num dash-skeleton" data-draw="tk-px" data-source="inputs" data-field="value" data-where="key=dcf_px">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the DCF, SOTP, LBO and merger from the workbook's own inputs.</p>
+    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the price of <b class="num dash-skeleton" data-draw="one" data-src="comps_value" data-f="price" data-fmt="rs" data-source="comps_value" data-field="price" data-row="0">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the DCF, Comps, SOTP, LBO and merger from the workbook's own inputs.</p>
   </header>
 
   <section id="checks" data-embeddable>
@@ -127,13 +127,57 @@
     <div class="grid" style="margin-top: var(--cds-gap-lg);">
       <div id="methods-card" data-embeddable>
         <h3>Value per share by method (₹)</h3>
-        <div class="legend"><span><i class="sw" style="background: var(--cds-chart-muted)"></i>From the workbook</span><span><i class="sw" data-draw="sw0"></i>Re-run here with the controls</span><span>Dashed line: share price</span></div>
+        <div class="legend"><span><i class="sw" style="background: var(--cds-chart-muted)"></i>From the workbook (perpetuity DCF)</span><span><i class="sw" data-draw="sw0"></i>Re-run here with the controls</span><span>Dashed line: share price</span></div>
         <div class="chart" style="min-height: 220px" data-draw="methods" data-source="methods_live"></div>
       </div>
       <div id="sotp-card" data-embeddable>
         <h3>From businesses to value per share (₹)</h3>
         <p class="muted" style="margin-bottom: var(--cds-gap-sm);">Each business at Reliance's stake, then debt and investments, ending at the SOTP value.</p>
         <div class="chart" style="min-height: 260px" data-draw="waterfall" data-source="sotp_live sotp_total"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="comps" class="card" data-embeddable>
+    <div class="row"><h2>Comps: what refiners' prices say Reliance is worth</h2><button type="button" class="btn" data-reset="ril_px px_IOC px_BPCL px_HINDPETRO px_ONGC inc_IOC inc_BPCL inc_HINDPETRO inc_ONGC comp_ev comp_pe">Back to workbook values</button></div>
+    <p class="muted">₹ crore. Move a peer's share price and its multiples, the peer median and Reliance's implied value all move. Untick a peer to drop it from the median, or override the multiple applied. The Reliance price here is the one every "vs price" figure on this page uses, as Comps!C34 is in the workbook.</p>
+    <div class="levers" style="margin-top: var(--cds-gap-md);">
+      <div class="lever" id="lever-ril-px"><label for="lv-ril-px">Reliance share price (₹)</label><output data-draw="lv" data-lever="ril_px">—</output>
+        <input type="range" id="lv-ril-px" data-param="ril_px" min="800" max="1800" step="5" aria-label="Reliance share price">
+        <span class="muted">NSE 15-Dec-2026: <span class="dash-skeleton" data-draw="wb" data-fmt="rs" data-source="comps_inputs" data-field="price" data-where="ticker=RELIANCE">—</span> (Comps!C34)<span data-draw="chg" data-lever="ril_px"></span></span></div>
+        <div class="lever" id="lever-px-IOC"><label for="lv-px-IOC">Indian Oil share price (₹)</label><output data-draw="lv" data-lever="px_IOC">—</output>
+          <input type="range" id="lv-px-IOC" data-param="px_IOC" min="70" max="220" step="0.5" aria-label="Indian Oil share price">
+          <span class="muted"><label><input type="checkbox" data-include="inc_IOC" checked> Include in median</label> · NSE <span class="dash-skeleton" data-draw="wb" data-fmt="rs2" data-source="comps_inputs" data-field="price" data-where="ticker=IOC">—</span><span data-draw="chg" data-lever="px_IOC"></span></span></div>
+        <div class="lever" id="lever-px-BPCL"><label for="lv-px-BPCL">BPCL share price (₹)</label><output data-draw="lv" data-lever="px_BPCL">—</output>
+          <input type="range" id="lv-px-BPCL" data-param="px_BPCL" min="150" max="450" step="1" aria-label="BPCL share price">
+          <span class="muted"><label><input type="checkbox" data-include="inc_BPCL" checked> Include in median</label> · NSE <span class="dash-skeleton" data-draw="wb" data-fmt="rs2" data-source="comps_inputs" data-field="price" data-where="ticker=BPCL">—</span><span data-draw="chg" data-lever="px_BPCL"></span></span></div>
+        <div class="lever" id="lever-px-HINDPETRO"><label for="lv-px-HINDPETRO">HPCL share price (₹)</label><output data-draw="lv" data-lever="px_HINDPETRO">—</output>
+          <input type="range" id="lv-px-HINDPETRO" data-param="px_HINDPETRO" min="200" max="600" step="1" aria-label="HPCL share price">
+          <span class="muted"><label><input type="checkbox" data-include="inc_HINDPETRO" checked> Include in median</label> · NSE <span class="dash-skeleton" data-draw="wb" data-fmt="rs2" data-source="comps_inputs" data-field="price" data-where="ticker=HINDPETRO">—</span><span data-draw="chg" data-lever="px_HINDPETRO"></span></span></div>
+        <div class="lever" id="lever-px-ONGC"><label for="lv-px-ONGC">ONGC share price (₹)</label><output data-draw="lv" data-lever="px_ONGC">—</output>
+          <input type="range" id="lv-px-ONGC" data-param="px_ONGC" min="110" max="330" step="0.5" aria-label="ONGC share price">
+          <span class="muted"><label><input type="checkbox" data-include="inc_ONGC" checked> Include in median</label> · NSE <span class="dash-skeleton" data-draw="wb" data-fmt="rs2" data-source="comps_inputs" data-field="price" data-where="ticker=ONGC">—</span><span data-draw="chg" data-lever="px_ONGC"></span></span></div>
+      <div class="lever" id="lever-comp-ev"><label for="lv-comp-ev">EV / EBITDA applied to Reliance</label><output data-draw="lv" data-lever="comp_ev">—</output>
+        <input type="range" id="lv-comp-ev" data-param="comp_ev" min="2" max="20" step="0.1" aria-label="EV to EBITDA multiple applied">
+        <span class="muted">Peer median: <span class="dash-skeleton" data-draw="one" data-src="comps_value" data-f="median_ev" data-fmt="x" data-source="comps_value" data-field="median_ev" data-row="0">—</span><span data-draw="chg" data-lever="comp_ev"></span></span></div>
+      <div class="lever" id="lever-comp-pe"><label for="lv-comp-pe">P / E applied to Reliance</label><output data-draw="lv" data-lever="comp_pe">—</output>
+        <input type="range" id="lv-comp-pe" data-param="comp_pe" min="2" max="40" step="0.5" aria-label="P to E multiple applied">
+        <span class="muted">Peer median: <span class="dash-skeleton" data-draw="one" data-src="comps_value" data-f="median_pe" data-fmt="x" data-source="comps_value" data-field="median_pe" data-row="0">—</span><span data-draw="chg" data-lever="comp_pe"></span></span></div>
+    </div>
+    <div class="tiles" style="margin: var(--cds-gap-md) 0;">
+      <div class="tile card" id="tile-comp-ev"><span class="muted">Implied value, EV / EBITDA</span><span class="big dash-skeleton" data-draw="one" data-src="comps_value" data-f="value_ev" data-fmt="rs" data-source="comps_value" data-field="value_ev" data-row="0">—</span><span class="muted"><span class="dash-skeleton" data-draw="one" data-src="comps_value" data-f="upside_ev" data-fmt="spct" data-source="comps_value" data-field="upside_ev" data-row="0">—</span> vs price</span></div>
+      <div class="tile card" id="tile-comp-pe"><span class="muted">Implied value, P / E</span><span class="big dash-skeleton" data-draw="one" data-src="comps_value" data-f="value_pe" data-fmt="rs" data-source="comps_value" data-field="value_pe" data-row="0">—</span><span class="muted"><span class="dash-skeleton" data-draw="one" data-src="comps_value" data-f="upside_pe" data-fmt="spct" data-source="comps_value" data-field="upside_pe" data-row="0">—</span> vs price</span></div>
+      <div class="tile card" id="tile-comp-ril"><span class="muted">Reliance's own EV / EBITDA</span><span class="big dash-skeleton" data-draw="one" data-src="comps_value" data-f="ril_ev_ebitda" data-fmt="x" data-source="comps_value" data-field="ril_ev_ebitda" data-row="0">—</span><span class="muted">premium to peer median <span class="dash-skeleton" data-draw="one" data-src="comps_value" data-f="premium" data-fmt="pct0" data-source="comps_value" data-field="premium" data-row="0">—</span></span></div>
+    </div>
+    <div class="grid">
+      <div id="comps-chart-card">
+        <h3>LTM EV / EBITDA</h3>
+        <div class="legend"><span><i class="sw" data-draw="sw0"></i>Peer in the median</span><span><i class="sw" style="background: var(--cds-chart-muted)"></i>Left out</span><span><i class="sw" data-draw="sw1"></i>Reliance</span><span>Dashed line: multiple applied</span></div>
+        <div class="chart" style="min-height: 170px" data-draw="comps-chart" data-source="comps_live comps_value"></div>
+      </div>
+      <div class="tablewrap" id="comps-table">
+        <h3>Trading multiples</h3>
+        <table data-source="comps_live" data-row-key="ticker"><thead><tr><th data-field="company">Company</th><th class="n" data-field="price">Price (₹)</th><th class="n" data-field="ev">EV</th><th class="n" data-field="ev_ebitda">EV / EBITDA</th><th class="n" data-field="pe">P / E</th></tr></thead><tbody data-draw="comps-table"></tbody></table>
       </div>
     </div>
   </section>
@@ -207,7 +251,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">DCF: present value of FY2027-FY2031 unlevered free cash flow (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps and the perpetuity DCF are shown as the workbook calculated them.</p>
+    <p style="margin-top: var(--cds-gap-sm);">DCF: present value of FY2027-FY2031 unlevered free cash flow (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF is shown as the workbook calculated it.</p>
   </details>
 </div>
 
@@ -225,6 +269,7 @@ window.fm = (() => {
     x2: (v) => v.toFixed(2) + 'x',
     usd: (v) => '$' + nf0.format(v),
     usd2: (v) => '$' + v.toFixed(2),
+    rs2: (v) => '₹' + v.toFixed(2),
     crs: (v) => (v < 0 ? '−' : '') + nf0.format(Math.abs(v)),
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
@@ -242,13 +287,20 @@ window.fm = (() => {
     xai_ev: {src: 'lbo_inputs', key: 'xai_ev', field: 'value', fmt: 'usd'},
     mg_ratio: {src: 'merger_inputs', key: 'ratio', field: 'value', fmt: 'x2'},
     mg_syn: {fixed: 0, fmt: 'crs'},
+    ril_px: {src: 'comps_inputs', keyField: 'ticker', key: 'RELIANCE', field: 'price', fmt: 'rs'},
+    px_IOC: {src: 'comps_inputs', keyField: 'ticker', key: 'IOC', field: 'price', fmt: 'rs2'},
+    px_BPCL: {src: 'comps_inputs', keyField: 'ticker', key: 'BPCL', field: 'price', fmt: 'rs2'},
+    px_HINDPETRO: {src: 'comps_inputs', keyField: 'ticker', key: 'HINDPETRO', field: 'price', fmt: 'rs2'},
+    px_ONGC: {src: 'comps_inputs', keyField: 'ticker', key: 'ONGC', field: 'price', fmt: 'rs2'},
+    comp_ev: {src: 'comps_value', row: 0, field: 'median_ev', fmt: 'x'},
+    comp_pe: {src: 'comps_value', row: 0, field: 'median_pe', fmt: 'x'},
   };
   const base = (name) => {
     const L = LEVERS[name];
     if ('fixed' in L) return L.fixed;
     const d = dash.data(L.src);
     if (d.status !== 'ok') return null;
-    const r = d.data.find((row) => row.key === L.key);
+    const r = 'row' in L ? (d.data || [])[L.row] : d.data.find((row) => row[L.keyField || 'key'] === L.key);
     return r ? r[L.field] : null;
   };
   const current = (name) => {
@@ -293,7 +345,7 @@ dash.calc('dcf_live', {
     const equity = ev - v('dcf_nd') - v('dcf_nci') + v('dcf_ninv');
     const value_per_share = equity / v('dcf_sh');
     return [{wacc, exit_multiple: exit, pv_fcf, pv_tv, ev, tv_share: pv_tv / ev, equity, value_per_share,
-             upside: value_per_share / v('dcf_px') - 1}];
+             upside: value_per_share / (p.ril_px ?? v('dcf_px')) - 1}];
   },
 });
 
@@ -324,76 +376,66 @@ dash.calc('sotp_total', {
   inputs: ['sotp_live', 'inputs'],
   fn: (sotp_live, inputs) => {
     const v = (k) => inputs.find((r) => r.key === k).value;
+    const px = dash.params().ril_px ?? v('dcf_px');
     const gross = sotp_live.filter((r) => r.kind === 'business').reduce((s, r) => s + r.value_cr, 0);
     const equity = sotp_live.reduce((s, r) => s + r.value_cr, 0);
     const value_per_share = equity / v('dcf_sh');
-    return [{gross, equity, value_per_share, upside: value_per_share / v('dcf_px') - 1}];
+    return [{gross, equity, value_per_share, price: px, upside: value_per_share / px - 1}];
+  },
+});
+
+dash.calc('comps_live', {
+  title: 'Comps re-run with the controls',
+  description: 'Each company\'s market value, EV, LTM EV/EBITDA and P/E at the share prices set on the page; peers can be left out of the median.',
+  inputs: ['comps_inputs'],
+  fn: (comps_inputs) => {
+    const p = dash.params();
+    return comps_inputs.map((c) => {
+      const price = p[c.ticker === 'RELIANCE' ? 'ril_px' : 'px_' + c.ticker] ?? c.price;
+      const mcap = price * c.shares;
+      const ev = mcap + c.net_debt + c.nci;
+      return {company: c.company, ticker: c.ticker, role: c.role, price, market_cap: mcap, ev,
+              ev_ebitda: c.ltm_ebitda > 0 ? ev / c.ltm_ebitda : null, pe: c.ltm_eps > 0 ? price / c.ltm_eps : null,
+              included: c.role === 'Target' ? false : p['inc_' + c.ticker] !== false};
+    });
+  },
+});
+
+dash.calc('comps_value', {
+  title: 'Reliance value implied by the comps',
+  description: 'Peer median EV/EBITDA and P/E (or the multiple set on the page) applied to Reliance\'s LTM EBITDA and EPS, less net debt and minority interest, per share.',
+  inputs: ['comps_live', 'comps_inputs'],
+  fn: (comps_live, comps_inputs) => {
+    const p = dash.params();
+    const med = (a) => { const s = a.filter((x) => x !== null).sort((x, y) => x - y); if (!s.length) return null; const m = s.length / 2; return s.length % 2 ? s[Math.floor(m)] : (s[m - 1] + s[m]) / 2; };
+    const peers = comps_live.filter((c) => c.included);
+    const median_ev = med(peers.map((c) => c.ev_ebitda));
+    const median_pe = med(peers.map((c) => c.pe));
+    const ril = comps_inputs.find((c) => c.role === 'Target');
+    const live = comps_live.find((c) => c.role === 'Target');
+    const ev_mult = p.comp_ev ?? median_ev;
+    const pe_mult = p.comp_pe ?? median_pe;
+    const value_ev = ev_mult === null ? null : (ev_mult * ril.ltm_ebitda - ril.net_debt - ril.nci) / ril.shares;
+    const value_pe = pe_mult === null ? null : pe_mult * ril.ltm_eps;
+    return [{peers_in: peers.length, median_ev, median_pe, ev_applied: ev_mult, pe_applied: pe_mult, value_ev, value_pe,
+             price: live.price, upside_ev: value_ev / live.price - 1, upside_pe: value_pe / live.price - 1,
+             ril_ev_ebitda: live.ev_ebitda, premium: live.ev_ebitda / median_ev - 1}];
   },
 });
 
 dash.calc('methods_live', {
   title: 'Value per share by method',
-  description: 'The Dashboard sheet\'s methods; DCF (exit multiple) and SOTP replaced by the page\'s re-run values.',
-  inputs: ['valuation', 'dcf_live', 'sotp_total'],
-  fn: (valuation, dcf_live, sotp_total) => valuation.map((r) => {
+  description: 'The Dashboard sheet\'s methods, with the price, DCF (exit multiple), comps and SOTP replaced by the page\'s re-run values.',
+  inputs: ['valuation', 'dcf_live', 'sotp_total', 'comps_value'],
+  fn: (valuation, dcf_live, sotp_total, comps_value) => valuation.map((r) => {
     let value = r.value_per_share, live = false;
+    if (r.method.startsWith('Current share price')) { value = comps_value[0].price; live = true; }
     if (r.method.startsWith('DCF, exit')) { value = dcf_live[0].value_per_share; live = true; }
+    if (r.method.startsWith('Comps') && r.method.includes('EV/EBITDA')) { value = comps_value[0].value_ev; live = true; }
+    if (r.method.startsWith('Comps') && r.method.includes('P/E')) { value = comps_value[0].value_pe; live = true; }
     if (r.method.startsWith('SOTP')) { value = sotp_total[0].value_per_share; live = true; }
     return {method: r.method, value_per_share: value, live};
   }),
-});
-
-dash.calc('lbo_live', {
-  title: 'Twitter LBO re-run with the controls',
-  description: 'Equity invested (debt fixed at $13bn), management-case exit equity and IRR at end-2027, and the actual xAI sale, using the prices and multiples set on the page.',
-  inputs: ['lbo_inputs'],
-  fn: (lbo_inputs) => {
-    const p = dash.params();
-    const v = (k) => lbo_inputs.find((r) => r.key === k).value;
-    const px = p.lbo_px ?? v('px');
-    const equity_in = v('ieq') + (px - v('px')) * v('sh');
-    const exit_ev = v('ebitda27') * (p.lbo_pct ?? 1) * (p.exit_lbo ?? v('exit'));
-    const equity_out = exit_ev - v('nd_exit');
-    const moic = equity_out / equity_in;
-    const irr = equity_out <= 0 ? -1 : Math.pow(moic, 1 / v('yrs')) - 1;
-    const actual_equity = (p.xai_ev ?? v('xai_ev')) - v('xai_debt');
-    const actual_moic = actual_equity / equity_in;
-    const actual_irr = actual_equity <= 0 ? -1 : Math.pow(actual_moic, 1 / v('xai_yrs')) - 1;
-    return [{price: px, equity_in, exit_ev, equity_out, moic, irr, actual_equity, actual_moic, actual_irr}];
-  },
-});
-
-dash.calc('merger_live', {
-  title: 'HDFC merger EPS re-run with the controls',
-  description: 'Pro forma EPS on each basis with the exchange ratio and after-tax synergies set on the page; HDFC Bank shares held by HDFC Ltd are cancelled.',
-  inputs: ['merger_bases', 'merger_inputs'],
-  fn: (merger_bases, merger_inputs) => {
-    const p = dash.params();
-    const v = (k) => merger_inputs.find((r) => r.key === k).value;
-    const ratio = p.mg_ratio ?? v('ratio');
-    const tax = v('tax');
-    return merger_bases.map((b) => {
-      const syn = p.mg_syn ?? b.syn;
-      const profit = b.ani + b.tni + b.elim + syn * (1 - tax);
-      const shares = b.ash + b.tsh * ratio - v('canc');
-      const eps = profit / shares;
-      return {basis: b.basis, eps_standalone: b.aeps, eps_pro_forma: eps, accretion: eps / b.aeps - 1,
-              ownership: (b.tsh * ratio) / shares, pro_forma_profit: profit, pro_forma_shares: shares,
-              breakeven: (b.aeps * shares - (profit - syn * (1 - tax))) / (1 - tax)};
-    });
-  },
-});
-
-dash.calc('merger_terms', {
-  title: 'HDFC merger deal terms at the chosen ratio',
-  description: 'Implied value per HDFC Ltd share, premium to its 1-Apr-2022 close, and deal value, at the exchange ratio set on the page.',
-  inputs: ['merger_inputs'],
-  fn: (merger_inputs) => {
-    const v = (k) => merger_inputs.find((r) => r.key === k).value;
-    const ratio = dash.params().mg_ratio ?? v('ratio');
-    const offer = ratio * v('pa');
-    return [{ratio, offer, premium: offer / v('pt') - 1, deal_value: v('tsh0') * offer}];
-  },
 });
 </script>
 
@@ -418,12 +460,6 @@ dash.draw('tk-sotp-ud', (el) => {
   el.textContent = Math.abs(u * 100).toFixed(1) + '% ' + (u >= 0 ? 'above' : 'below');
 });
 dash.draw('tk-dcf', one('dcf_live', 'value_per_share', F.rs));
-dash.draw('tk-px', (el) => {
-  const d = dash.data('inputs');
-  fm.unskel(el, d.status);
-  const r = d.status === 'ok' ? d.data.find((x) => x.key === 'dcf_px') : null;
-  el.textContent = r ? F.rs(r.value) : '—';
-});
 dash.draw('v-dcf', one('dcf_live', 'value_per_share', F.rs));
 dash.draw('v-dcf-ud', one('dcf_live', 'upside', F.spct));
 dash.draw('v-sotp', one('sotp_total', 'value_per_share', F.rs));
@@ -445,8 +481,8 @@ dash.draw('chg', (el) => {
 dash.draw('wb', (el) => {
   const d = dash.data(el.dataset.source);
   fm.unskel(el, d.status);
-  const m = /^key=(.*)$/.exec(el.dataset.where || '');
-  const r = d.status === 'ok' && m ? d.data.find((x) => x.key === m[1]) : null;
+  const m = /^([^=]+)=(.*)$/.exec(el.dataset.where || '');
+  const r = d.status === 'ok' && m ? d.data.find((x) => String(x[m[1]]) === decodeURIComponent(m[2])) : null;
   const v = r ? r[el.dataset.field] : null;
   el.textContent = v === null || v === undefined ? '—' : F[el.dataset.fmt](v);
 });
@@ -465,6 +501,12 @@ document.querySelectorAll('input[data-param]').forEach((s) => {
   s.addEventListener('input', () => dash.setParams({[s.dataset.param]: Number(s.value)}));
 });
 document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null})));
+document.querySelectorAll('input[data-include]').forEach((c) => {
+  c.addEventListener('change', () => dash.setParams({[c.dataset.include]: c.checked ? null : false}));
+});
+dash.onData(() => {
+  document.querySelectorAll('input[data-include]').forEach((c) => { c.checked = dash.params()[c.dataset.include] !== false; });
+});
 document.querySelectorAll('[data-reset]').forEach((b) => b.addEventListener('click', () => dash.setParams(Object.fromEntries(b.dataset.reset.split(' ').map((k) => [k, null])))));
 // generic single figure from a calc row
 dash.draw('one', (el) => {
@@ -610,14 +652,14 @@ dash.draw('flow-detail', (el) => {
 // ---------- value by method (horizontal bars with price line)
 dash.draw('methods', (el) => {
   const F = fm.f;
-  const d = dash.data('methods_live'), inp = dash.data('inputs');
-  if (d.status !== 'ok' || inp.status !== 'ok' || !d.data) {
+  const d = dash.data('methods_live');
+  if (d.status !== 'ok' || !d.data) {
     el.replaceChildren();
     if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); }
     return;
   }
   const rows = d.data.filter((r) => !r.method.startsWith('Current share price'));
-  const px = inp.data.find((r) => r.key === 'dcf_px').value;
+  const px = d.data.find((r) => r.method.startsWith('Current share price')).value_per_share;
   const W = el.clientWidth || 400, barH = 26, gap = 10;
   el.replaceChildren();
   const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Bar chart of Reliance value per share by method against the share price');
@@ -722,6 +764,53 @@ dash.draw('fin', (el) => {
 });
 </script>
 
+
+<script>
+// ---------- comps drawings
+dash.draw('comps-chart', (el) => {
+  const d = dash.data('comps_live'), v = dash.data('comps_value');
+  if (d.status !== 'ok' || v.status !== 'ok' || !d.data || !v.data) { el.replaceChildren(); if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); } return; }
+  const F = fm.f, rows = d.data.filter((r) => r.ev_ebitda !== null), applied = v.data[0].ev_applied;
+  const W = el.clientWidth || 400, barH = 22, gap = 8;
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'LTM EV to EBITDA for Reliance and its peers, with the multiple applied');
+  const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').text((r) => r.company);
+  let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+  lw = Math.min(lw + 10, W * 0.42);
+  const x = d3.scaleLinear().domain([0, Math.max(applied || 0, d3.max(rows, (r) => r.ev_ebitda)) * 1.08]).range([lw, W - 48]);
+  const H = rows.length * (barH + gap) + 18;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  labs.attr('x', lw - 8).attr('y', (r, i) => i * (barH + gap) + barH / 2 + 4).attr('text-anchor', 'end');
+  const T = fm.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', lw).attr('y', (r, i) => i * (barH + gap)).attr('height', barH).attr('rx', 2)
+    .attr('width', (r) => Math.max(1, x(r.ev_ebitda) - lw))
+    .style('fill', (r) => r.role === 'Target' ? dash.colors[1] : r.included ? dash.colors[0] : 'var(--cds-chart-muted)')
+    .on('pointermove', (ev, r) => T.show(ev, [r.company, 'EV ₹' + F.cr(r.ev) + ' cr at ₹' + r.price.toFixed(2), 'EV / EBITDA ' + F.x(r.ev_ebitda), r.role === 'Target' ? 'Reliance' : r.included ? 'In the peer median' : 'Left out of the median']))
+    .on('pointerleave', () => T.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab num').attr('x', (r) => x(r.ev_ebitda) + 6)
+    .attr('y', (r, i) => i * (barH + gap) + barH / 2 + 4).text((r) => F.x(r.ev_ebitda));
+  if (applied !== null) {
+    const yEnd = rows.length * (barH + gap) - gap;
+    svg.append('line').attr('x1', x(applied)).attr('x2', x(applied)).attr('y1', -4).attr('y2', yEnd + 4).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5);
+    svg.append('text').attr('x', x(applied)).attr('y', yEnd + 16).attr('text-anchor', 'middle').text('Applied ' + F.x(applied));
+  }
+});
+
+dash.draw('comps-table', (tb) => {
+  const d = dash.data('comps_live');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 5; td.textContent = 'This table failed to load.'; } return; }
+  const F = fm.f;
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    const name = tr.insertCell(); name.textContent = r.company + (r.role === 'Peer' && !r.included ? ' (left out)' : '');
+    if (r.role === 'Target') name.style.fontWeight = '600';
+    [r.price.toFixed(2), F.cr(r.ev), r.ev_ebitda === null ? 'n/m' : F.x(r.ev_ebitda), r.pe === null ? 'n/m' : F.x(r.pe)].forEach((t) => {
+      const td = tr.insertCell(); td.className = 'n'; td.textContent = t;
+    });
+  });
+});
+</script>
 
 <script>
 // ---------- LBO and merger drawings

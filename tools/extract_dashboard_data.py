@@ -237,3 +237,18 @@ for col in 'CDE':
     bases.append({'basis': mg[f'{col}{find(mg, "Basis")}'].value, **{k: num(mg[f'{col}{r}'].value) for k, r in rr.items()},
                   'column': f'Merger!{col}'})
 save('merger_bases', bases)
+
+# ---------------------------------------------------------------- comps inputs for the sliders
+cp = vw['Comps']
+mk = find(cp, 'INPUTS: MARKET DATA')
+crow = {k: find_after(cp, lab, mk, 'B') for k, lab in [
+    ('company', 'Company'), ('ticker', 'NSE ticker'), ('price', 'Share price'), ('shares', 'Shares outstanding'),
+    ('net_debt', 'Net debt'), ('nci', 'Plus: non-controlling'), ('ltm_revenue', 'LTM revenue'),
+    ('ltm_ebitda', 'LTM EBITDA'), ('ltm_eps', 'LTM EPS')]}
+comps = []
+for i, col in enumerate('CDEFG'):
+    row = {k: (cp[f'{col}{r}'].value if k in ('company', 'ticker') else num(cp[f'{col}{r}'].value)) for k, r in crow.items()}
+    row['role'] = 'Target' if i == 0 else 'Peer'
+    row['column'] = f'Comps!{col}'
+    comps.append(row)
+save('comps_inputs', comps)
