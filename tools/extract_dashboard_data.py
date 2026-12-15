@@ -109,7 +109,9 @@ def add(key, label, value, unit, where):
     inp.append({'key': key, 'label': label, 'value': num(value), 'unit': unit, 'cell': where})
 
 
-for key, lab, unit in [('wacc', 'WACC', '%'), ('tax', 'Tax rate', '%'), ('tg', 'Terminal growth rate', '%'),
+for key, lab, unit in [('wacc', 'WACC', '%'), ('rf', 'Risk-free rate', '%'), ('beta', 'Equity beta', 'x'),
+                       ('erp', 'Equity risk premium', '%'), ('kd', 'Pre-tax cost of debt', '%'),
+                       ('dw', 'Target debt / (debt + equity)', '%'), ('tax', 'Tax rate', '%'), ('tg', 'Terminal growth rate', '%'),
                        ('exit', 'Exit EV / EBITDA multiple', 'x'), ('nd', 'Less: net debt', '₹ cr'),
                        ('nci', 'Less: non-controlling interest', '₹ cr'), ('ninv', 'Plus: non-current investments', '₹ cr'),
                        ('sh', 'Shares outstanding', 'crore'), ('px', 'Current share price', '₹'),

@@ -71,7 +71,7 @@
   </section>
 
   <section id="three-statement" class="card" data-embeddable>
-    <div class="row"><h2>3-Statement: Reliance's projections, FY2027-FY2031</h2><button type="button" class="btn" data-reset="ts_g_shift ts_margin ts_capex_shift ts_da ts_tax ts_rec_days ts_inv_days ts_pay_days ts_borrow ts_payout">Back to workbook values</button></div>
+    <div class="row"><h2>3-Statement: Reliance's projections, FY2027-FY2031</h2><button type="button" class="btn" data-reset="ts_fin ts_g_shift ts_margin ts_capex_shift ts_da ts_tax ts_rec_days ts_inv_days ts_pay_days ts_borrow ts_payout">Back to workbook values</button></div>
     <p class="muted">₹ crore. The page re-runs the whole model from the FY2026 balance sheet: income statement, balance sheet and cash flow, with cash as the balancing item. The projected free cash flow and FY2031 EBITDA feed the DCF below, as they do in the workbook.</p>
     <div class="levers" style="margin-top: var(--cds-gap-md);">
       <div class="lever" id="lever-ts-g"><label for="lv-ts-g">Revenue growth: change every year (pp)</label><output data-draw="lv" data-lever="ts_g_shift">—</output>
@@ -149,15 +149,35 @@
 
     <h3>DCF levers</h3>
     <div class="levers">
-      <div class="lever" id="lever-wacc"><label for="lv-wacc">WACC</label><output data-draw="lv" data-lever="wacc">—</output>
+      <div class="lever" id="lever-wacc"><label for="lv-wacc">WACC used</label><output data-draw="lv" data-lever="wacc">—</output>
         <input type="range" id="lv-wacc" data-param="wacc" min="0.08" max="0.17" step="0.0025" aria-label="WACC">
-        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="inputs" data-field="value" data-where="key=dcf_wacc">—</span> (DCF!C13)<span data-draw="chg" data-lever="wacc"></span></span></div>
+        <span class="muted">Built up below: <span class="dash-skeleton" data-draw="one" data-src="wacc_live" data-f="wacc_buildup" data-fmt="pct2" data-source="wacc_live" data-field="wacc_buildup" data-row="0">—</span>; workbook <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="inputs" data-field="value" data-where="key=dcf_wacc">—</span> (DCF!C13)<span data-draw="wacc-note"></span></span></div>
       <div class="lever" id="lever-exit"><label for="lv-exit">Exit EV / EBITDA multiple</label><output data-draw="lv" data-lever="exit_mult">—</output>
         <input type="range" id="lv-exit" data-param="exit_mult" min="5" max="16" step="0.5" aria-label="Exit multiple">
         <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="inputs" data-field="value" data-where="key=dcf_exit">—</span> (DCF!C16)<span data-draw="chg" data-lever="exit_mult"></span></span></div>
       <div class="lever" id="lever-tg"><label for="lv-tg">Terminal growth (perpetuity method)</label><output data-draw="lv" data-lever="tg">—</output>
         <input type="range" id="lv-tg" data-param="tg" min="0.02" max="0.09" step="0.0025" aria-label="Terminal growth rate">
         <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="inputs" data-field="value" data-where="key=dcf_tg">—</span> (DCF!C15)<span data-draw="chg" data-lever="tg"></span></span></div>
+    </div>
+
+    <h3 style="margin-top: var(--cds-gap-lg);">WACC build-up</h3>
+    <p class="muted" style="margin-bottom: var(--cds-gap-sm);">Cost of equity <b class="num dash-skeleton" data-draw="one" data-src="wacc_live" data-f="cost_of_equity" data-fmt="pct2" data-source="wacc_live" data-field="cost_of_equity" data-row="0">—</b> = risk-free + beta × equity risk premium. After-tax cost of debt <b class="num dash-skeleton" data-draw="one" data-src="wacc_live" data-f="kd_after_tax" data-fmt="pct2" data-source="wacc_live" data-field="kd_after_tax" data-row="0">—</b> = cost of debt × (1 − tax rate <b class="num dash-skeleton" data-draw="one" data-src="wacc_live" data-f="tax" data-fmt="pct" data-source="wacc_live" data-field="tax" data-row="0">—</b>, set in the 3-Statement section). Moving any of these clears a WACC typed in directly.</p>
+    <div class="levers">
+      <div class="lever" id="lever-wacc-rf"><label for="lv-wacc-rf">Risk-free rate (India 10-year)</label><output data-draw="lv" data-lever="wacc_rf">—</output>
+        <input type="range" id="lv-wacc-rf" data-param="wacc_rf" data-clears="wacc" min="0.05" max="0.1" step="0.0005" aria-label="Risk-free rate (India 10-year)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="inputs" data-field="value" data-where="key=dcf_rf">—</span> (DCF!C5; CCIL 14-Dec-2026)<span data-draw="chg" data-lever="wacc_rf"></span></span></div>
+      <div class="lever" id="lever-wacc-beta"><label for="lv-wacc-beta">Equity beta</label><output data-draw="lv" data-lever="wacc_beta">—</output>
+        <input type="range" id="lv-wacc-beta" data-param="wacc_beta" data-clears="wacc" min="0.5" max="1.8" step="0.05" aria-label="Equity beta">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="num2" data-source="inputs" data-field="value" data-where="key=dcf_beta">—</span> (DCF!C6)<span data-draw="chg" data-lever="wacc_beta"></span></span></div>
+      <div class="lever" id="lever-wacc-erp"><label for="lv-wacc-erp">Equity risk premium</label><output data-draw="lv" data-lever="wacc_erp">—</output>
+        <input type="range" id="lv-wacc-erp" data-param="wacc_erp" data-clears="wacc" min="0.04" max="0.09" step="0.0025" aria-label="Equity risk premium">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="inputs" data-field="value" data-where="key=dcf_erp">—</span> (DCF!C7)<span data-draw="chg" data-lever="wacc_erp"></span></span></div>
+      <div class="lever" id="lever-wacc-kd"><label for="lv-wacc-kd">Pre-tax cost of debt (also the 3-Statement interest rate)</label><output data-draw="lv" data-lever="ts_fin">—</output>
+        <input type="range" id="lv-wacc-kd" data-param="ts_fin" data-clears="wacc" min="0.05" max="0.11" step="0.0025" aria-label="Pre-tax cost of debt (also the 3-Statement interest rate)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct2" data-source="three_statement" data-field="fin_rate" data-where="year=FY2027E">—</span> (3-Statement row 12)<span data-draw="chg" data-lever="ts_fin"></span></span></div>
+      <div class="lever" id="lever-wacc-dw"><label for="lv-wacc-dw">Target debt / (debt + equity)</label><output data-draw="lv" data-lever="wacc_dw">—</output>
+        <input type="range" id="lv-wacc-dw" data-param="wacc_dw" data-clears="wacc" min="0" max="0.5" step="0.01" aria-label="Target debt / (debt + equity)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct0" data-source="inputs" data-field="value" data-where="key=dcf_dw">—</span> (DCF!C12)<span data-draw="chg" data-lever="wacc_dw"></span></span></div>
     </div>
 
     <h3 style="margin-top: var(--cds-gap-lg);">SOTP levers</h3>
@@ -323,7 +343,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. DCF (exit multiple): present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF uses the FY2031 free cash flow × (1 + growth) / (WACC − growth) as terminal value.</p>
+    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. WACC: target debt share × cost of debt × (1 − tax) + the rest × (risk-free + beta × equity risk premium); cost of debt and tax are the 3-Statement FY2027 drivers, as in the workbook. DCF (exit multiple): present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF uses the FY2031 free cash flow × (1 + growth) / (WACC − growth) as terminal value.</p>
   </details>
 </div>
 
@@ -344,11 +364,18 @@ window.fm = (() => {
     rs2: (v) => '₹' + v.toFixed(2),
     sppt: (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + ' pp',
     days: (v) => v.toFixed(0) + ' days',
+    pct2: (v) => (v * 100).toFixed(2) + '%',
+    num2: (v) => v.toFixed(2),
     crs: (v) => (v < 0 ? '−' : '') + nf0.format(Math.abs(v)),
   };
   const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
   const LEVERS = {
-    wacc: {src: 'inputs', key: 'dcf_wacc', field: 'value', fmt: 'pct'},
+    wacc: {src: 'wacc_live', row: 0, field: 'wacc_buildup', fmt: 'pct2'},
+    wacc_rf: {src: 'inputs', key: 'dcf_rf', field: 'value', fmt: 'pct2'},
+    wacc_beta: {src: 'inputs', key: 'dcf_beta', field: 'value', fmt: 'num2'},
+    wacc_erp: {src: 'inputs', key: 'dcf_erp', field: 'value', fmt: 'pct2'},
+    wacc_dw: {src: 'inputs', key: 'dcf_dw', field: 'value', fmt: 'pct0'},
+    ts_fin: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'fin_rate', fmt: 'pct2'},
     exit_mult: {src: 'inputs', key: 'dcf_exit', field: 'value', fmt: 'x'},
     o2c_mult: {src: 'segments', key: 'o2c', field: 'multiple', fmt: 'x'},
     retail_mult: {src: 'segments', key: 'retail', field: 'multiple', fmt: 'x'},
@@ -430,7 +457,7 @@ dash.calc('ts_live', {
     const out = three_statement.filter((r) => r.actual).map((r) => ({...r, eps: r.net_profit / r.shares, ufcf: null, da: null, capex: null}));
     let prev = base;
     let prevTwc = base.rec + base.inv - base.pay;
-    const dcfTax = inputs.find((r) => r.key === 'dcf_tax').value;
+    const dcfTax = p.ts_tax ?? three_statement.find((r) => r.year === 'FY2027E').tax_rate; // DCF!C10 links to the 3-Statement FY2027 tax rate
     three_statement.filter((r) => !r.actual).forEach((a) => {
       const g = a.g + (p.ts_g_shift ?? 0);
       const opcPct = p.ts_margin === null || p.ts_margin === undefined ? a.opc_pct : 1 - p.ts_margin;
@@ -444,7 +471,7 @@ dash.calc('ts_live', {
       const da = -prev.nfa * daPct;
       const ebit = ebitda + da;
       const oi = (prev.cash + prev.cinv + prev.ncinv) * a.oi_yield;
-      const fin = -prev.borrow * a.fin_rate;
+      const fin = -prev.borrow * (p.ts_fin ?? a.fin_rate);
       const pbt = ebit + oi + fin;
       const tax = -Math.max(0, pbt) * taxRate;
       const pat = pbt + tax + a.assoc;
@@ -480,14 +507,33 @@ dash.calc('ts_live', {
   },
 });
 
-dash.calc('dcf_live', {
-  title: 'DCF re-run with the controls',
-  description: 'Exit-multiple DCF on the page\'s 3-Statement free cash flows, using the WACC and exit multiple set on the page (workbook values by default).',
-  inputs: ['ts_live', 'dcf_years', 'inputs'],
-  fn: (ts_live, dcf_years, inputs) => {
+dash.calc('wacc_live', {
+  title: 'WACC re-run with the controls',
+  description: 'Cost of equity (risk-free + beta × equity risk premium) and after-tax cost of debt, weighted by the target debt share; cost of debt and tax rate come from the 3-Statement FY2027 drivers, as in the workbook.',
+  inputs: ['inputs', 'three_statement'],
+  fn: (inputs, three_statement) => {
     const p = dash.params();
     const v = (k) => inputs.find((r) => r.key === k).value;
-    const wacc = p.wacc ?? v('dcf_wacc');
+    const fy27 = three_statement.find((r) => r.year === 'FY2027E');
+    const rf = p.wacc_rf ?? v('dcf_rf'), beta = p.wacc_beta ?? v('dcf_beta'), erp = p.wacc_erp ?? v('dcf_erp');
+    const kd = p.ts_fin ?? fy27.fin_rate, tax = p.ts_tax ?? fy27.tax_rate, dw = p.wacc_dw ?? v('dcf_dw');
+    const cost_of_equity = rf + beta * erp;
+    const kd_after_tax = kd * (1 - tax);
+    const wacc_buildup = dw * kd_after_tax + (1 - dw) * cost_of_equity;
+    const overridden = p.wacc !== null && p.wacc !== undefined;
+    return [{rf, beta, erp, kd, tax, debt_weight: dw, cost_of_equity, kd_after_tax, wacc_buildup,
+             wacc: overridden ? p.wacc : wacc_buildup, overridden}];
+  },
+});
+
+dash.calc('dcf_live', {
+  title: 'DCF re-run with the controls',
+  description: 'Exit-multiple and perpetuity DCF on the page\'s 3-Statement free cash flows, using the page\'s WACC, exit multiple and terminal growth (workbook values by default).',
+  inputs: ['ts_live', 'dcf_years', 'inputs', 'wacc_live'],
+  fn: (ts_live, dcf_years, inputs, wacc_live) => {
+    const p = dash.params();
+    const v = (k) => inputs.find((r) => r.key === k).value;
+    const wacc = wacc_live[0].wacc;
     const exit = p.exit_mult ?? v('dcf_exit');
     const proj = ts_live.filter((r) => !r.actual);
     const pv_fcf = proj.reduce((s, y, i) => s + y.ufcf / Math.pow(1 + wacc, dcf_years[i].dper), 0);
@@ -644,6 +690,11 @@ dash.draw('wb', (el) => {
   const v = r ? r[el.dataset.field] : null;
   el.textContent = v === null || v === undefined ? '—' : F[el.dataset.fmt](v);
 });
+dash.draw('wacc-note', (el) => {
+  const d = dash.data('wacc_live');
+  el.replaceChildren();
+  if (d.status === 'ok' && d.data && d.data[0].overridden) { const s = document.createElement('span'); s.className = 'chip'; s.textContent = 'set directly'; el.appendChild(s); }
+});
 dash.draw('changes', (ul) => {
   const p = dash.params();
   const items = [];
@@ -674,9 +725,9 @@ dash.onData(() => {
   });
 });
 document.querySelectorAll('input[data-param]').forEach((s) => {
-  s.addEventListener('input', () => dash.setParams({[s.dataset.param]: Number(s.value)}));
+  s.addEventListener('input', () => dash.setParams(s.dataset.clears ? {[s.dataset.param]: Number(s.value), [s.dataset.clears]: null} : {[s.dataset.param]: Number(s.value)}));
 });
-document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, tg: null, eap_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null, stake_o2c: null, stake_eap: null, stake_retail: null, stake_jio: null, stake_others: null})));
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, wacc_rf: null, wacc_beta: null, wacc_erp: null, wacc_dw: null, ts_fin: null, exit_mult: null, tg: null, eap_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null, stake_o2c: null, stake_eap: null, stake_retail: null, stake_jio: null, stake_others: null})));
 document.querySelectorAll('input[data-include]').forEach((c) => {
   c.addEventListener('change', () => dash.setParams({[c.dataset.include]: c.checked ? null : false}));
 });
