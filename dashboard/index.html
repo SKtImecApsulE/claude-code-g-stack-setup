@@ -171,6 +171,26 @@
         <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct0" data-source="inputs" data-field="value" data-where="key=sotp_hd">—</span><span data-draw="chg" data-lever="holdco"></span></span></div>
     </div>
 
+
+    <h3 style="margin-top: var(--cds-gap-lg);">Reliance's stake in each business</h3>
+    <p class="muted" style="margin-bottom: var(--cds-gap-sm);">Value counted for Reliance is the business's value × this stake. Net debt excluding Jio is still deducted in full.</p>
+    <div class="levers">
+      <div class="lever" id="lever-stake-o2c"><label for="lv-stake-o2c">Oil to Chemicals</label><output data-draw="lv" data-lever="stake_o2c">—</output>
+        <input type="range" id="lv-stake-o2c" data-param="stake_o2c" min="0" max="1" step="0.005" aria-label="Reliance stake in Oil to Chemicals">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="segments" data-field="stake" data-where="key=o2c">—</span> (SOTP!F15)<span data-draw="chg" data-lever="stake_o2c"></span></span></div>
+      <div class="lever" id="lever-stake-eap"><label for="lv-stake-eap">Oil and Gas (E&amp;P)</label><output data-draw="lv" data-lever="stake_eap">—</output>
+        <input type="range" id="lv-stake-eap" data-param="stake_eap" min="0" max="1" step="0.005" aria-label="Reliance stake in Oil and Gas (E&amp;P)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="segments" data-field="stake" data-where="key=eap">—</span> (SOTP!F16; already RIL's share of KG-D6)<span data-draw="chg" data-lever="stake_eap"></span></span></div>
+      <div class="lever" id="lever-stake-retail"><label for="lv-stake-retail">Retail (RRVL)</label><output data-draw="lv" data-lever="stake_retail">—</output>
+        <input type="range" id="lv-stake-retail" data-param="stake_retail" min="0" max="1" step="0.005" aria-label="Reliance stake in Retail (RRVL)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="segments" data-field="stake" data-where="key=retail">—</span> (SOTP!F17)<span data-draw="chg" data-lever="stake_retail"></span></span></div>
+      <div class="lever" id="lever-stake-jio"><label for="lv-stake-jio">Jio Platforms</label><output data-draw="lv" data-lever="stake_jio">—</output>
+        <input type="range" id="lv-stake-jio" data-param="stake_jio" min="0" max="1" step="0.005" aria-label="Reliance stake in Jio Platforms">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="segments" data-field="stake" data-where="key=jio">—</span> (593.8 of 920.9 crore shares)<span data-draw="chg" data-lever="stake_jio"></span></span></div>
+      <div class="lever" id="lever-stake-others"><label for="lv-stake-others">Others (media, new energy)</label><output data-draw="lv" data-lever="stake_others">—</output>
+        <input type="range" id="lv-stake-others" data-param="stake_others" min="0" max="1" step="0.005" aria-label="Reliance stake in Others (media, new energy)">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="segments" data-field="stake" data-where="key=others">—</span> (SOTP!F19)<span data-draw="chg" data-lever="stake_others"></span></span></div>
+    </div>
     <div class="grid" style="margin-top: var(--cds-gap-lg);">
       <div id="methods-card" data-embeddable>
         <h3>Value per share by method (₹)</h3>
@@ -292,7 +312,7 @@
 
   <details class="muted">
     <summary>How the working model calculates</summary>
-    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. DCF: present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF is shown as the workbook calculated it.</p>
+    <p style="margin-top: var(--cds-gap-sm);">3-Statement: each year follows the workbook's formulas: revenue from growth, costs from the margin, D&amp;A on opening fixed assets, other income and interest on opening balances, working capital from days, fixed assets from capex less D&amp;A, and cash from the cash flow statement; growth and capex move by the same number of points every year. DCF: present value of FY2027-FY2031 unlevered free cash flow (EBIT after the DCF tax rate, plus D&amp;A, less capex and the rise in working capital) (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × its 920.9 crore shares × Reliance's stake (64.5% by default), less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. LBO: equity invested is $33.5bn plus (price − $54.20) × 765.2m shares, with debt fixed; exit equity is 2027 EBITDA × % of plan × exit multiple less the management-case net debt at exit; IRR over the workbook's holding periods. Merger: pro forma profit (both banks plus after-tax synergies, less intra-group dividends) over HDFC Bank shares plus new shares at the chosen ratio less the 116.4 crore shares HDFC Ltd held. Comps: each company's EV is its price × shares plus net debt and minority interest; Reliance's implied value is the peer median (or chosen) multiple × its LTM EBITDA, less its net debt and minority interest, per share, and median P/E × LTM EPS. The perpetuity DCF is shown as the workbook calculated it.</p>
   </details>
 </div>
 
@@ -337,6 +357,11 @@ window.fm = (() => {
     px_ONGC: {src: 'comps_inputs', keyField: 'ticker', key: 'ONGC', field: 'price', fmt: 'rs2'},
     comp_ev: {src: 'comps_value', row: 0, field: 'median_ev', fmt: 'x'},
     comp_pe: {src: 'comps_value', row: 0, field: 'median_pe', fmt: 'x'},
+    stake_o2c: {src: 'segments', key: 'o2c', field: 'stake', fmt: 'pct'},
+    stake_eap: {src: 'segments', key: 'eap', field: 'stake', fmt: 'pct'},
+    stake_retail: {src: 'segments', key: 'retail', field: 'stake', fmt: 'pct'},
+    stake_jio: {src: 'segments', key: 'jio', field: 'stake', fmt: 'pct'},
+    stake_others: {src: 'segments', key: 'others', field: 'stake', fmt: 'pct'},
     ts_g_shift: {fixed: 0, fmt: 'sppt'},
     ts_margin: {src: 'three_statement', keyField: 'year', key: 'FY2027E', field: 'ebitda_margin', fmt: 'pct'},
     ts_capex_shift: {fixed: 0, fmt: 'sppt'},
@@ -465,7 +490,7 @@ dash.calc('dcf_live', {
 
 dash.calc('sotp_live', {
   title: 'SOTP steps re-run with the controls',
-  description: 'Each business at its multiple and Reliance\'s stake, Jio at its share price less the holding-company discount, then net debt excluding Jio and investments; ₹ crore and ₹ per share.',
+  description: 'Each business at its multiple and Reliance\'s stake (both settable on the page), Jio at its market value × stake less the holding-company discount, then net debt excluding Jio and investments; ₹ crore and ₹ per share.',
   inputs: ['segments', 'inputs'],
   fn: (segments, inputs) => {
     const p = dash.params();
@@ -473,10 +498,11 @@ dash.calc('sotp_live', {
     const mult = {o2c: p.o2c_mult, retail: p.retail_mult, others: p.others_mult};
     const sh = v('dcf_sh');
     const rows = segments.map((s) => {
+      const stake = p['stake_' + s.key] ?? (s.key === 'jio' ? v('sotp_jril') / v('sotp_jsh') : s.stake);
       let value;
-      if (s.key === 'jio') value = (p.jio_px ?? v('sotp_jpx')) * v('sotp_jril') * (1 - (p.holdco ?? v('sotp_hd')));
-      else value = s.ltm_ebitda * (mult[s.key] ?? s.multiple) * s.stake;
-      return {item: s.segment, kind: 'business', value_cr: value, per_share: value / sh};
+      if (s.key === 'jio') value = (p.jio_px ?? v('sotp_jpx')) * v('sotp_jsh') * stake * (1 - (p.holdco ?? v('sotp_hd')));
+      else value = s.ltm_ebitda * (mult[s.key] ?? s.multiple) * stake;
+      return {item: s.segment, kind: 'business', stake, value_cr: value, per_share: value / sh};
     });
     rows.push({item: 'Less: net debt excluding Jio', kind: 'bridge', value_cr: v('sotp_ndx'), per_share: v('sotp_ndx') / sh});
     rows.push({item: 'Plus: non-current investments', kind: 'bridge', value_cr: v('sotp_inv'), per_share: v('sotp_inv') / sh});
@@ -614,7 +640,7 @@ dash.onData(() => {
 document.querySelectorAll('input[data-param]').forEach((s) => {
   s.addEventListener('input', () => dash.setParams({[s.dataset.param]: Number(s.value)}));
 });
-document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null})));
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.setParams({wacc: null, exit_mult: null, o2c_mult: null, retail_mult: null, others_mult: null, jio_px: null, holdco: null, stake_o2c: null, stake_eap: null, stake_retail: null, stake_jio: null, stake_others: null})));
 document.querySelectorAll('input[data-include]').forEach((c) => {
   c.addEventListener('change', () => dash.setParams({[c.dataset.include]: c.checked ? null : false}));
 });
