@@ -1,0 +1,187 @@
+"""Read Financial_Models.xlsx (after recalculation) and write the JSON files the
+live data-flow dashboard draws: how cells flow between sheets, plus the actual
+inputs and outputs the interactive levers recompute.
+
+Usage: python3 tools/extract_dashboard_data.py Financial_Models.xlsx out_dir
+Each file is {rows, meta}; meta carries this script's own text so readers can
+check how every number was taken from the workbook.
+"""
+import collections
+import json
+import os
+import re
+import sys
+
+import openpyxl
+
+SRC, OUT = sys.argv[1], sys.argv[2]
+os.makedirs(OUT, exist_ok=True)
+CODE = open(os.path.abspath(__file__)).read()
+fw = openpyxl.load_workbook(SRC)                   # formulas
+vw = openpyxl.load_workbook(SRC, data_only=True)   # cached values
+META = [{'label': 'extract_dashboard_data.py', 'value': CODE, 'type': 'code', 'lang': 'python'},
+        {'label': 'Input', 'value': os.path.basename(SRC)}]
+
+
+def num(x):
+    return None if x is None else round(float(x), 6)
+
+
+def save(name, rows):
+    with open(os.path.join(OUT, name + '.json'), 'w') as fh:
+        json.dump({'rows': rows, 'meta': META}, fh, ensure_ascii=False)
+    print(name, len(rows))
+
+
+def find(ws, label, col='A'):
+    """Row number whose column-A text starts with label."""
+    for r in range(1, ws.max_row + 1):
+        v = ws[f'{col}{r}'].value
+        if isinstance(v, str) and v.strip().startswith(label):
+            return r
+    raise KeyError(f'{ws.title}: {label}')
+
+
+# ---------------------------------------------------------------- flow of cells
+names = [ws.title for ws in fw]
+alt = '|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True))
+REF = re.compile(r"(?:'(" + alt + r")'|(?<![A-Za-z0-9_\-])(" + alt + r"))!\$?[A-Z]{1,3}\$?\d+")
+BLUE = ('FF0000FF', '000000FF')
+links, inputs, formulas = collections.Counter(), collections.Counter(), collections.Counter()
+for ws in fw:
+    for row in ws.iter_rows():
+        for c in row:
+            v = c.value
+            if isinstance(v, str) and v.startswith('='):
+                formulas[ws.title] += 1
+                for src in {a or b for a, b in REF.findall(v)}:
+                    if src != ws.title:
+                        links[(src, ws.title)] += 1
+            elif isinstance(v, (int, float)) and c.font is not None and c.font.color is not None \
+                    and c.font.color.rgb in BLUE:
+                inputs[ws.title] += 1
+ROLE = {'3-Statement': 'Reliance income statement, balance sheet and cash flow, FY2025-FY2031',
+        'Comps': 'Reliance vs IOC, BPCL, HPCL, ONGC trading multiples; holds the share price',
+        'DCF': 'Free cash flow from the 3-Statement sheet, discounted at WACC',
+        'SOTP': 'Each Reliance business valued separately; Jio at its NSE price',
+        'LBO': "Musk's 2022 buyout of Twitter: debt schedule, IRR and MOIC",
+        'Merger': 'HDFC Ltd into HDFC Bank: EPS accretion / dilution',
+        'Dashboard': 'Key outputs and model checks',
+        'Index': 'Contents and sources'}
+INPUT_NODE = 'Reported data & assumptions'
+sheets = [{'sheet': INPUT_NODE, 'formulas': 0, 'inputs': sum(inputs.values()),
+           'role': 'Blue input cells: figures from filings, NSE prices, deal documents, and my assumptions'}]
+sheets += [{'sheet': n, 'formulas': formulas[n], 'inputs': inputs[n], 'role': ROLE.get(n, '')}
+           for n in names if n != 'Index']
+save('sheets', sheets)
+flows = [{'from': INPUT_NODE, 'to': n, 'cells': inputs[n], 'kind': 'input'} for n in names if inputs[n]]
+flows += [{'from': a, 'to': b, 'cells': k, 'kind': 'link'} for (a, b), k in sorted(links.items())]
+save('flows', flows)
+
+# ---------------------------------------------------------------- source documents (Index)
+ix = vw['Index']
+r0 = find(ix, 'Data sources')
+docs = []
+for r in range(r0 + 1, r0 + 40):
+    lab, url = ix[f'B{r}'].value, ix[f'D{r}'].value
+    if not lab:
+        break
+    docs.append({'document': lab, 'url': url})
+save('documents', docs)
+
+# ---------------------------------------------------------------- DCF years
+d = vw['DCF']
+hdr = find(d, 'Fiscal year ending')
+rows = {k: find(d, lab) for k, lab in [('revenue', 'Revenue'), ('ebitda', 'EBITDA'), ('ufcf', 'Unlevered free cash flow'),
+                                       ('dper', 'Discount period'), ('per', 'Period')]}
+dcf = []
+for col in 'EFGHI':
+    dcf.append({'year': d[f'{col}{hdr}'].value, **{k: num(d[f'{col}{r}'].value) for k, r in rows.items()}})
+save('dcf_years', dcf)
+
+# ---------------------------------------------------------------- model inputs used by the levers
+s = vw['SOTP']
+c = vw['Comps']
+inp = []
+
+
+def add(key, label, value, unit, where):
+    inp.append({'key': key, 'label': label, 'value': num(value), 'unit': unit, 'cell': where})
+
+
+for key, lab, unit in [('wacc', 'WACC', '%'), ('tg', 'Terminal growth rate', '%'),
+                       ('exit', 'Exit EV / EBITDA multiple', 'x'), ('nd', 'Less: net debt', '₹ cr'),
+                       ('nci', 'Less: non-controlling interest', '₹ cr'), ('ninv', 'Plus: non-current investments', '₹ cr'),
+                       ('sh', 'Shares outstanding', 'crore'), ('px', 'Current share price', '₹'),
+                       ('vps', 'Implied value per share', '₹')]:
+    r = find(d, lab)
+    add('dcf_' + key, 'DCF: ' + d[f'A{r}'].value, d[f'C{r}'].value, unit, f'DCF!C{r}')
+for key, lab, colx, unit in [('ndx', 'Less: net debt excluding Jio', 'G', '₹ cr'),
+                             ('inv', 'Plus: non-current investments', 'G', '₹ cr'),
+                             ('jnd', "Less: Jio Platforms' own net debt", 'C', '₹ cr'),
+                             ('jpx', 'Jio Platforms share price', 'C', '₹'),
+                             ('jsh', 'Jio Platforms shares outstanding', 'C', 'crore'),
+                             ('jril', 'Jio shares held by RIL', 'C', 'crore'),
+                             ('hd', 'Holding-company discount', 'C', '%'),
+                             ('vps', 'SOTP value per share', 'C', '₹')]:
+    r = find(s, lab)
+    add('sotp_' + key, 'SOTP: ' + s[f'A{r}'].value, s[f'{colx}{r}'].value, unit, f'SOTP!{colx}{r}')
+save('inputs', inp)
+
+# ---------------------------------------------------------------- SOTP segments
+r1 = find(s, 'VALUATION BY SEGMENT') + 2
+seg = []
+keys = ['o2c', 'eap', 'retail', 'jio', 'others']
+for i, k in enumerate(keys):
+    r = r1 + i
+    seg.append({'segment': s[f'A{r}'].value.split(':')[0], 'key': k, 'ltm_ebitda': num(s[f'B{r}'].value),
+                'peer_multiple': num(s[f'C{r}'].value), 'multiple': num(s[f'D{r}'].value),
+                'stake': num(s[f'F{r}'].value), 'value_to_ril': num(s[f'G{r}'].value),
+                'row': f'SOTP!A{r}'})
+save('segments', seg)
+
+# ---------------------------------------------------------------- valuation methods (Dashboard)
+db = vw['Dashboard']
+r0 = find(db, 'RELIANCE INDUSTRIES: VALUATION', 'B')
+val = []
+for r in range(r0 + 1, r0 + 7):
+    val.append({'method': db[f'B{r}'].value, 'value_per_share': num(db[f'C{r}'].value), 'cell': f'Dashboard!C{r}'})
+save('valuation', val)
+
+# ---------------------------------------------------------------- 3-Statement history and projection
+t = vw['3-Statement']
+yr = None
+for r in range(1, 12):
+    if t[f'C{r}'].value and str(t[f'C{r}'].value).startswith('FY'):
+        yr = r
+        break
+fin = []
+lines = [('revenue', 'Revenue from operations'), ('ebitda', 'EBITDA (before'), ('net_profit', 'Net profit attributable')]
+lr = {}
+for k, lab in lines:
+    try:
+        lr[k] = find(t, lab)
+    except KeyError:
+        pass
+for col in 'CDEFGHI':
+    y = t[f'{col}{yr}'].value
+    fin.append({'year': y, 'actual': not str(y).endswith('E'), **{k: num(t[f'{col}{r}'].value) for k, r in lr.items()}})
+save('financials', fin)
+
+# ---------------------------------------------------------------- deal outcomes (Dashboard)
+deals = []
+for colL, colV, deal in (('B', 'C', 'LBO: Musk / Twitter'), ('F', 'G', 'Merger: HDFC Ltd into HDFC Bank')):
+    start = find(db, deal.split(':')[0].upper() + ':', colL)
+    for r in range(start + 1, start + 14):
+        lab, v = db[f'{colL}{r}'].value, db[f'{colV}{r}'].value
+        if lab and isinstance(v, (int, float)):
+            deals.append({'deal': deal.split(':')[0], 'metric': lab, 'value': num(v), 'cell': f'Dashboard!{colV}{r}'})
+        if deal.startswith('Merger') and lab and isinstance(db[f'H{r}'].value, (int, float)):
+            deals.append({'deal': 'Merger', 'metric': lab + ': accretion', 'value': num(db[f'H{r}'].value),
+                          'cell': f'Dashboard!H{r}'})
+save('deals', deals)
+
+checks = []
+for r in range(5, 9):
+    checks.append({'check': db[f'B{r}'].value, 'status': db[f'C{r}'].value, 'cell': f'Dashboard!C{r}'})
+save('checks', checks)

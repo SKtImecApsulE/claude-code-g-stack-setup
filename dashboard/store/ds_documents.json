@@ -1,0 +1,1 @@
+{"title": "Source documents", "description": "Filings and price pages listed on the workbook Index sheet.", "source": {"kind": "file", "url": "/_blob/0ba9947867344332d2ade953180fad37", "name": "documents.json", "format": "json"}, "updated": {"at": "2026-12-15T15:48:33Z", "by": "Claude, from Financial_Models.xlsx via tools/extract_dashboard_data.py"}}

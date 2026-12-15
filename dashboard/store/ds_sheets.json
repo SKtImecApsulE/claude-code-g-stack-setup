@@ -1,0 +1,1 @@
+{"title": "Workbook sheets", "description": "Formula and blue input cell counts per sheet of the workbook.", "source": {"kind": "file", "url": "/_blob/4eaf38a21283d5e9de6389e49d911fa9", "name": "sheets.json", "format": "json"}, "updated": {"at": "2026-12-15T15:48:33Z", "by": "Claude, from Financial_Models.xlsx via tools/extract_dashboard_data.py"}}

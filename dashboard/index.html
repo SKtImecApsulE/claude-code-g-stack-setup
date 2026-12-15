@@ -1,0 +1,651 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.fm { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+.fm h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.fm h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.fm h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.fm p { margin: 0; }
+.fm .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.fm .lede { font-size: var(--cds-font-size-body); max-width: 70ch; margin-top: var(--cds-gap-sm); }
+.fm .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.fm .grid { display: grid; gap: var(--cds-gap-lg); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+.fm .tiles { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.fm .tile .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; display: block; margin: var(--cds-gap-xs) 0; }
+.fm .num { font-variant-numeric: tabular-nums; }
+.fm .good { color: var(--color-ok); } .fm .bad { color: var(--color-bad); }
+.fm .checks { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); list-style: none; padding: 0; margin: 0; }
+.fm .checks li { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); display: flex; gap: var(--cds-gap-xs); align-items: center; }
+.fm .chart { position: relative; width: 100%; }
+.fm .chart svg { display: block; width: 100%; overflow: visible; }
+.fm .chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.fm .chart .lab { fill: var(--color-fg); }
+.fm .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 260px; z-index: 5; }
+.fm .flowbox { min-height: 360px; }
+.fm .flow-node { cursor: pointer; }
+.fm .flow-node rect { stroke: var(--color-border-line); fill: var(--color-bg); }
+.fm .flow-node.sel rect { stroke: var(--color-fg); stroke-width: 2; }
+.fm .flow-link { fill: none; stroke-opacity: .35; }
+.fm .flow-link.dim { stroke-opacity: .07; }
+.fm .flow-link.hi { stroke-opacity: .75; }
+.fm .levers { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.fm .lever { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--cds-gap-sm); align-items: baseline; }
+.fm .lever label { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.fm .lever output { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); text-align: right; }
+.fm .lever input[type=range] { grid-column: 1 / -1; width: 100%; }
+.fm .lever .muted { grid-column: 1 / -1; }
+.fm .chip { font-size: var(--cds-font-size-caption); border-radius: 999px; padding: 0 var(--cds-pad-sm); border: 1px solid var(--color-warn); color: var(--color-warn); margin-left: var(--cds-gap-xs); }
+.fm .btn { font: inherit; font-size: var(--cds-font-size-caption); background: var(--color-bg); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-md); cursor: pointer; }
+.fm .row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; }
+.fm .tablewrap { overflow-x: auto; }
+.fm table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.fm th, .fm td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.fm td.n, .fm th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fm .detail { margin-top: var(--cds-gap-md); min-height: 64px; }
+.fm .legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+.fm .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.fm a { color: inherit; }
+</style>
+
+<div class="fm">
+  <header id="top">
+    <h1>Reliance and two real deals: how the data flows</h1>
+    <p class="lede">On the sum of the parts Reliance is worth <b class="num dash-skeleton" data-draw="tk-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</b> a share, <b class="num dash-skeleton" data-draw="tk-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</b> against the NSE price of <b class="num dash-skeleton" data-draw="tk-px" data-source="inputs" data-field="value" data-where="key=dcf_px">—</b>. The DCF gives <b class="num dash-skeleton" data-draw="tk-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</b>. Every figure here comes from Financial_Models.xlsx as recalculated on 15-Dec-2026. The controls below re-run the DCF and SOTP from the workbook's own inputs.</p>
+  </header>
+
+  <section id="checks" data-embeddable>
+    <h3>Model checks</h3>
+    <ul class="checks" data-draw="checks" data-source="checks"></ul>
+  </section>
+
+  <section id="flow" class="card" data-embeddable>
+    <h2>Where the numbers go</h2>
+    <p class="muted">Each band is real: the number of formula cells on one sheet that read a cell on another, counted from the workbook's formulas. Bands from the left are blue input cells (filings, NSE prices, deal documents and stated assumptions). Click a sheet to trace it.</p>
+    <div class="chart flowbox" data-draw="flow" data-source="flows sheets"></div>
+    <div class="detail" data-draw="flow-detail" data-source="sheets flows"></div>
+  </section>
+
+  <section id="model" class="card" data-embeddable>
+    <div class="row">
+      <h2>Working model: change an assumption, watch the value move</h2>
+      <button type="button" class="btn" id="reset">Back to workbook values</button>
+    </div>
+    <p class="muted">Each control starts at the value in the workbook. Moving one re-runs that model here with the workbook's cash flows, segment EBITDA, debt and share count. Nothing is saved, and the workbook itself is unchanged.</p>
+
+    <div class="tiles" style="margin: var(--cds-gap-md) 0;">
+      <div class="tile card" id="tile-dcf">
+        <span class="muted">DCF value per share (exit multiple)</span>
+        <span class="big dash-skeleton" data-draw="v-dcf" data-source="dcf_live" data-field="value_per_share" data-row="0">—</span>
+        <span class="muted"><span class="dash-skeleton" data-draw="v-dcf-ud" data-source="dcf_live" data-field="upside" data-row="0">—</span> vs price</span>
+      </div>
+      <div class="tile card" id="tile-sotp">
+        <span class="muted">SOTP value per share</span>
+        <span class="big dash-skeleton" data-draw="v-sotp" data-source="sotp_total" data-field="value_per_share" data-row="0">—</span>
+        <span class="muted"><span class="dash-skeleton" data-draw="v-sotp-ud" data-source="sotp_total" data-field="upside" data-row="0">—</span> vs price</span>
+      </div>
+      <div class="tile card" id="tile-ev">
+        <span class="muted">DCF enterprise value (₹ crore)</span>
+        <span class="big dash-skeleton" data-draw="v-ev" data-source="dcf_live" data-field="ev" data-row="0">—</span>
+        <span class="muted">Terminal value is <span class="dash-skeleton" data-draw="v-tvpct" data-source="dcf_live" data-field="tv_share" data-row="0">—</span> of it</span>
+      </div>
+      <div class="tile card" id="tile-gross">
+        <span class="muted">SOTP: businesses' value to Reliance (₹ crore)</span>
+        <span class="big dash-skeleton" data-draw="v-gross" data-source="sotp_total" data-field="gross" data-row="0">—</span>
+        <span class="muted">before net debt and investments</span>
+      </div>
+    </div>
+
+    <h3>DCF levers</h3>
+    <div class="levers">
+      <div class="lever" id="lever-wacc"><label for="lv-wacc">WACC</label><output data-draw="lv" data-lever="wacc">—</output>
+        <input type="range" id="lv-wacc" data-param="wacc" min="0.08" max="0.17" step="0.0025" aria-label="WACC">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct" data-source="inputs" data-field="value" data-where="key=dcf_wacc">—</span> (DCF!C13)<span data-draw="chg" data-lever="wacc"></span></span></div>
+      <div class="lever" id="lever-exit"><label for="lv-exit">Exit EV / EBITDA multiple</label><output data-draw="lv" data-lever="exit_mult">—</output>
+        <input type="range" id="lv-exit" data-param="exit_mult" min="5" max="16" step="0.5" aria-label="Exit multiple">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="inputs" data-field="value" data-where="key=dcf_exit">—</span> (DCF!C16)<span data-draw="chg" data-lever="exit_mult"></span></span></div>
+    </div>
+
+    <h3 style="margin-top: var(--cds-gap-lg);">SOTP levers</h3>
+    <div class="levers">
+      <div class="lever" id="lever-o2c"><label for="lv-o2c">Oil to Chemicals multiple</label><output data-draw="lv" data-lever="o2c_mult">—</output>
+        <input type="range" id="lv-o2c" data-param="o2c_mult" min="4" max="12" step="0.5" aria-label="Oil to Chemicals multiple">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="multiple" data-where="key=o2c">—</span>; refiner median <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="peer_multiple" data-where="key=o2c">—</span><span data-draw="chg" data-lever="o2c_mult"></span></span></div>
+      <div class="lever" id="lever-retail"><label for="lv-retail">Retail multiple</label><output data-draw="lv" data-lever="retail_mult">—</output>
+        <input type="range" id="lv-retail" data-param="retail_mult" min="15" max="50" step="1" aria-label="Retail multiple">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="multiple" data-where="key=retail">—</span>; DMart <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="peer_multiple" data-where="key=retail">—</span><span data-draw="chg" data-lever="retail_mult"></span></span></div>
+      <div class="lever" id="lever-others"><label for="lv-others">Others multiple</label><output data-draw="lv" data-lever="others_mult">—</output>
+        <input type="range" id="lv-others" data-param="others_mult" min="4" max="20" step="1" aria-label="Others multiple">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="x" data-source="segments" data-field="multiple" data-where="key=others">—</span><span data-draw="chg" data-lever="others_mult"></span></span></div>
+      <div class="lever" id="lever-jpx"><label for="lv-jpx">Jio Platforms share price (₹)</label><output data-draw="lv" data-lever="jio_px">—</output>
+        <input type="range" id="lv-jpx" data-param="jio_px" min="900" max="2000" step="10" aria-label="Jio share price">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="rs" data-source="inputs" data-field="value" data-where="key=sotp_jpx">—</span> (NSE, 15-Dec-2026)<span data-draw="chg" data-lever="jio_px"></span></span></div>
+      <div class="lever" id="lever-hd"><label for="lv-hd">Holding-company discount on Jio</label><output data-draw="lv" data-lever="holdco">—</output>
+        <input type="range" id="lv-hd" data-param="holdco" min="0" max="0.4" step="0.05" aria-label="Holding-company discount">
+        <span class="muted">Workbook: <span class="dash-skeleton" data-draw="wb" data-fmt="pct0" data-source="inputs" data-field="value" data-where="key=sotp_hd">—</span><span data-draw="chg" data-lever="holdco"></span></span></div>
+    </div>
+
+    <div class="grid" style="margin-top: var(--cds-gap-lg);">
+      <div id="methods-card" data-embeddable>
+        <h3>Value per share by method (₹)</h3>
+        <div class="legend"><span><i class="sw" style="background: var(--cds-chart-muted)"></i>From the workbook</span><span><i class="sw" data-draw="sw0"></i>Re-run here with the controls</span><span>Dashed line: share price</span></div>
+        <div class="chart" style="min-height: 220px" data-draw="methods" data-source="methods_live"></div>
+      </div>
+      <div id="sotp-card" data-embeddable>
+        <h3>From businesses to value per share (₹)</h3>
+        <p class="muted" style="margin-bottom: var(--cds-gap-sm);">Each business at Reliance's stake, then debt and investments, ending at the SOTP value.</p>
+        <div class="chart" style="min-height: 260px" data-draw="waterfall" data-source="sotp_live sotp_total"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="financials" class="card" data-embeddable>
+    <h2>Reliance: reported and projected (₹ crore)</h2>
+    <p class="muted">FY2025 and FY2026 are reported; FY2027-FY2031 are the 3-Statement sheet's projections, which feed the DCF.</p>
+    <div class="legend"><span><i class="sw" data-draw="sw0"></i>EBITDA</span><span><i class="sw" data-draw="sw1"></i>Net profit to shareholders</span><span>Paler bars: projected</span></div>
+    <div class="chart" style="min-height: 240px" data-draw="fin" data-source="financials"></div>
+  </section>
+
+  <section id="deals" class="grid">
+    <div class="card" id="lbo-card" data-embeddable>
+      <h2>LBO: Musk's 2022 buyout of Twitter</h2>
+      <p class="muted">US$ millions. Management's plan against the actual 2025 sale to xAI.</p>
+      <div class="tablewrap"><table data-source="deals" data-row-key="metric"><thead><tr><th data-field="metric">Metric</th><th class="n" data-field="value">Value</th></tr></thead><tbody data-draw="deal-lbo"></tbody></table></div>
+    </div>
+    <div class="card" id="merger-card" data-embeddable>
+      <h2>Merger: HDFC Ltd into HDFC Bank</h2>
+      <p class="muted">42 bank shares for every 25 HDFC Ltd shares. EPS accretion on the deal deck's basis and on actual results.</p>
+      <div class="tablewrap"><table data-source="deals" data-row-key="metric"><thead><tr><th data-field="metric">Metric</th><th class="n" data-field="value">Value</th></tr></thead><tbody data-draw="deal-merger"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="documents" class="card">
+    <h2>Source documents</h2>
+    <p class="muted">The filings and price pages behind the blue input cells, as listed on the workbook's Index sheet.</p>
+    <div class="tablewrap"><table data-source="documents" data-row-key="document"><thead><tr><th data-field="document">Document</th><th data-field="url">Link</th></tr></thead><tbody data-draw="docs"></tbody></table></div>
+  </section>
+
+  <details class="muted">
+    <summary>How the working model calculates</summary>
+    <p style="margin-top: var(--cds-gap-sm);">DCF: present value of FY2027-FY2031 unlevered free cash flow (mid-year discounting, as in the workbook), plus FY2031 EBITDA × exit multiple discounted five years, less net debt and minority interest, plus non-current investments, divided by 1,353 crore shares. SOTP: each segment's last-twelve-months EBITDA × multiple × Reliance's stake; Jio at its share price × Reliance's 593.8 crore Jio shares, less the holding-company discount; then net debt excluding Jio and non-current investments. Both match the workbook exactly at its own inputs. Comps and the perpetuity DCF are shown as the workbook calculated them.</p>
+  </details>
+</div>
+
+<script>
+// ---------- shared helpers (on window: each script has its own scope)
+window.fm = (() => {
+  const nf0 = new Intl.NumberFormat('en-IN', {maximumFractionDigits: 0});
+  const f = {
+    cr: (v) => nf0.format(v),
+    rs: (v) => '₹' + nf0.format(v),
+    pct: (v) => (v * 100).toFixed(1) + '%',
+    pct0: (v) => (v * 100).toFixed(0) + '%',
+    spct: (v) => (v >= 0 ? '+' : '−') + Math.abs(v * 100).toFixed(1) + '%',
+    x: (v) => v.toFixed(1) + 'x',
+    x2: (v) => v.toFixed(2) + 'x',
+    usd: (v) => '$' + nf0.format(v),
+  };
+  const enc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  const LEVERS = {
+    wacc: {src: 'inputs', key: 'dcf_wacc', field: 'value', fmt: 'pct'},
+    exit_mult: {src: 'inputs', key: 'dcf_exit', field: 'value', fmt: 'x'},
+    o2c_mult: {src: 'segments', key: 'o2c', field: 'multiple', fmt: 'x'},
+    retail_mult: {src: 'segments', key: 'retail', field: 'multiple', fmt: 'x'},
+    others_mult: {src: 'segments', key: 'others', field: 'multiple', fmt: 'x'},
+    jio_px: {src: 'inputs', key: 'sotp_jpx', field: 'value', fmt: 'rs'},
+    holdco: {src: 'inputs', key: 'sotp_hd', field: 'value', fmt: 'pct0'},
+  };
+  const base = (name) => {
+    const L = LEVERS[name];
+    const d = dash.data(L.src);
+    if (d.status !== 'ok') return null;
+    const r = d.data.find((row) => row.key === L.key);
+    return r ? r[L.field] : null;
+  };
+  const current = (name) => {
+    const p = dash.params()[name];
+    return p === null || p === undefined ? base(name) : p;
+  };
+  const tip = (box) => {
+    let t = box.querySelector('.tip');
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map((s, i) => { const d = document.createElement('div'); d.textContent = s; if (!i) d.style.fontWeight = '600'; return d; }));
+        t.hidden = false;
+        const b = box.getBoundingClientRect();
+        let x = ev.clientX - b.left + 12, y = ev.clientY - b.top + 12;
+        if (x + t.offsetWidth > b.width) x = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  };
+  const unskel = (el, status) => { if (status !== 'loading') el.classList.remove('dash-skeleton'); };
+  return {f, enc, LEVERS, base, current, tip, unskel, state: {sel: null}};
+})();
+</script>
+
+<script>
+// ---------- calculations (re-run when a control moves)
+dash.calc('dcf_live', {
+  title: 'DCF re-run with the controls',
+  description: 'Exit-multiple DCF from the workbook\'s free cash flows, using the WACC and exit multiple set on the page (workbook values by default).',
+  inputs: ['dcf_years', 'inputs'],
+  fn: (dcf_years, inputs) => {
+    const p = dash.params();
+    const v = (k) => inputs.find((r) => r.key === k).value;
+    const wacc = p.wacc ?? v('dcf_wacc');
+    const exit = p.exit_mult ?? v('dcf_exit');
+    const pv_fcf = dcf_years.reduce((s, y) => s + y.ufcf / Math.pow(1 + wacc, y.dper), 0);
+    const last = dcf_years[dcf_years.length - 1];
+    const pv_tv = (last.ebitda * exit) / Math.pow(1 + wacc, last.per);
+    const ev = pv_fcf + pv_tv;
+    const equity = ev - v('dcf_nd') - v('dcf_nci') + v('dcf_ninv');
+    const value_per_share = equity / v('dcf_sh');
+    return [{wacc, exit_multiple: exit, pv_fcf, pv_tv, ev, tv_share: pv_tv / ev, equity, value_per_share,
+             upside: value_per_share / v('dcf_px') - 1}];
+  },
+});
+
+dash.calc('sotp_live', {
+  title: 'SOTP steps re-run with the controls',
+  description: 'Each business at its multiple and Reliance\'s stake, Jio at its share price less the holding-company discount, then net debt excluding Jio and investments; ₹ crore and ₹ per share.',
+  inputs: ['segments', 'inputs'],
+  fn: (segments, inputs) => {
+    const p = dash.params();
+    const v = (k) => inputs.find((r) => r.key === k).value;
+    const mult = {o2c: p.o2c_mult, retail: p.retail_mult, others: p.others_mult};
+    const sh = v('dcf_sh');
+    const rows = segments.map((s) => {
+      let value;
+      if (s.key === 'jio') value = (p.jio_px ?? v('sotp_jpx')) * v('sotp_jril') * (1 - (p.holdco ?? v('sotp_hd')));
+      else value = s.ltm_ebitda * (mult[s.key] ?? s.multiple) * s.stake;
+      return {item: s.segment, kind: 'business', value_cr: value, per_share: value / sh};
+    });
+    rows.push({item: 'Less: net debt excluding Jio', kind: 'bridge', value_cr: v('sotp_ndx'), per_share: v('sotp_ndx') / sh});
+    rows.push({item: 'Plus: non-current investments', kind: 'bridge', value_cr: v('sotp_inv'), per_share: v('sotp_inv') / sh});
+    return rows;
+  },
+});
+
+dash.calc('sotp_total', {
+  title: 'SOTP value per share',
+  description: 'Sum of the SOTP steps, divided by Reliance\'s shares, compared with the NSE price.',
+  inputs: ['sotp_live', 'inputs'],
+  fn: (sotp_live, inputs) => {
+    const v = (k) => inputs.find((r) => r.key === k).value;
+    const gross = sotp_live.filter((r) => r.kind === 'business').reduce((s, r) => s + r.value_cr, 0);
+    const equity = sotp_live.reduce((s, r) => s + r.value_cr, 0);
+    const value_per_share = equity / v('dcf_sh');
+    return [{gross, equity, value_per_share, upside: value_per_share / v('dcf_px') - 1}];
+  },
+});
+
+dash.calc('methods_live', {
+  title: 'Value per share by method',
+  description: 'The Dashboard sheet\'s methods; DCF (exit multiple) and SOTP replaced by the page\'s re-run values.',
+  inputs: ['valuation', 'dcf_live', 'sotp_total'],
+  fn: (valuation, dcf_live, sotp_total) => valuation.map((r) => {
+    let value = r.value_per_share, live = false;
+    if (r.method.startsWith('DCF, exit')) { value = dcf_live[0].value_per_share; live = true; }
+    if (r.method.startsWith('SOTP')) { value = sotp_total[0].value_per_share; live = true; }
+    return {method: r.method, value_per_share: value, live};
+  }),
+});
+</script>
+
+<script>
+// ---------- headline numbers, tiles and levers
+const one = (id, field, fmt) => (el) => {
+  const d = dash.data(id);
+  fm.unskel(el, d.status);
+  el.classList.remove('good', 'bad');
+  if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+  const v = d.data[0][field];
+  el.textContent = fmt(v);
+  if (field === 'upside') el.classList.add(v >= 0 ? 'good' : 'bad');
+};
+const F = fm.f;
+dash.draw('tk-sotp', one('sotp_total', 'value_per_share', F.rs));
+dash.draw('tk-sotp-ud', (el) => {
+  const d = dash.data('sotp_total');
+  fm.unskel(el, d.status);
+  if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+  const u = d.data[0].upside;
+  el.textContent = Math.abs(u * 100).toFixed(1) + '% ' + (u >= 0 ? 'above' : 'below');
+});
+dash.draw('tk-dcf', one('dcf_live', 'value_per_share', F.rs));
+dash.draw('tk-px', (el) => {
+  const d = dash.data('inputs');
+  fm.unskel(el, d.status);
+  const r = d.status === 'ok' ? d.data.find((x) => x.key === 'dcf_px') : null;
+  el.textContent = r ? F.rs(r.value) : '—';
+});
+dash.draw('v-dcf', one('dcf_live', 'value_per_share', F.rs));
+dash.draw('v-dcf-ud', one('dcf_live', 'upside', F.spct));
+dash.draw('v-sotp', one('sotp_total', 'value_per_share', F.rs));
+dash.draw('v-sotp-ud', one('sotp_total', 'upside', F.spct));
+dash.draw('v-ev', one('dcf_live', 'ev', F.cr));
+dash.draw('v-tvpct', one('dcf_live', 'tv_share', F.pct));
+dash.draw('v-gross', one('sotp_total', 'gross', F.cr));
+
+dash.draw('lv', (el) => {
+  const L = fm.LEVERS[el.dataset.lever];
+  const v = fm.current(el.dataset.lever);
+  el.textContent = v === null ? '—' : F[L.fmt](v);
+});
+dash.draw('chg', (el) => {
+  const p = dash.params()[el.dataset.lever];
+  el.replaceChildren();
+  if (p !== null && p !== undefined) { const s = document.createElement('span'); s.className = 'chip'; s.textContent = 'changed'; el.appendChild(s); }
+});
+dash.draw('wb', (el) => {
+  const d = dash.data(el.dataset.source);
+  fm.unskel(el, d.status);
+  const m = /^key=(.*)$/.exec(el.dataset.where || '');
+  const r = d.status === 'ok' && m ? d.data.find((x) => x.key === m[1]) : null;
+  const v = r ? r[el.dataset.field] : null;
+  el.textContent = v === null || v === undefined ? '—' : F[el.dataset.fmt](v);
+});
+dash.draw('sw0', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('sw1', (el) => { el.style.background = dash.colors[1]; });
+
+// sliders: listen, and keep their position in step with the value in use
+dash.onData(() => {
+  document.querySelectorAll('input[data-param]').forEach((s) => {
+    if (document.activeElement === s) return;
+    const v = fm.current(s.dataset.param);
+    if (v !== null) s.value = v;
+  });
+});
+document.querySelectorAll('input[data-param]').forEach((s) => {
+  s.addEventListener('input', () => dash.setParams({[s.dataset.param]: Number(s.value)}));
+});
+document.querySelectorAll('#reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+</script>
+
+<script>
+// ---------- model checks
+dash.draw('checks', (el) => {
+  const d = dash.data('checks');
+  if (d.status !== 'ok') { el.replaceChildren(); if (d.status === 'error') { const li = document.createElement('li'); li.textContent = 'Checks failed to load.'; el.appendChild(li); } return; }
+  el.replaceChildren(...d.data.map((r) => {
+    const li = document.createElement('li');
+    const b = document.createElement('b');
+    b.textContent = r.status;
+    b.className = r.status === 'OK' ? 'good' : 'bad';
+    b.dataset.source = 'checks'; b.dataset.field = 'status'; b.dataset.where = 'check=' + fm.enc(r.check);
+    const t = document.createElement('span'); t.textContent = r.check;
+    li.append(b, t);
+    return li;
+  }));
+});
+</script>
+
+<script>
+// ---------- data-flow diagram
+dash.draw('flow', (el) => {
+  const fl = dash.data('flows'), sh = dash.data('sheets');
+  if (fl.status !== 'ok' || sh.status !== 'ok') {
+    el.replaceChildren();
+    if (fl.status === 'error' || sh.status === 'error') { const p = document.createElement('p'); p.textContent = 'The flow data failed to load.'; el.appendChild(p); }
+    return;
+  }
+  const W = el.clientWidth || 600;
+  const vertical = W < 640;
+  const names = sh.data.map((s) => s.sheet);
+  const info = Object.fromEntries(sh.data.map((s) => [s.sheet, s]));
+  // layer = longest path from the inputs node
+  const layer = Object.fromEntries(names.map((n) => [n, 0]));
+  for (let i = 0; i < names.length; i++) fl.data.forEach((l) => { layer[l.to] = Math.max(layer[l.to], layer[l.from] + 1); });
+  const nL = d3.max(Object.values(layer)) + 1;
+  const byLayer = d3.range(nL).map((k) => names.filter((n) => layer[n] === k));
+  const maxIn = d3.max(byLayer, (a) => a.length);
+  const wScale = (c) => Math.max(1.5, Math.sqrt(c) * 1.4);
+  const nodeW = vertical ? Math.min(150, (W - 16) / maxIn - 10) : Math.min(150, (W - 20) / nL - 40);
+  const nodeH = 46;
+  const H = vertical ? nL * 120 : Math.max(360, maxIn * 74);
+  const pos = {};
+  byLayer.forEach((arr, k) => {
+    arr.forEach((n, j) => {
+      if (vertical) {
+        const gap = W / arr.length;
+        pos[n] = {x: gap * j + (gap - nodeW) / 2, y: k * 120 + 8};
+      } else {
+        const gap = H / arr.length;
+        const colX = nL === 1 ? 0 : k * ((W - nodeW) / (nL - 1));
+        pos[n] = {x: colX, y: gap * j + (gap - nodeH) / 2};
+      }
+    });
+  });
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Diagram of how input cells and formula links flow between the workbook sheets');
+  const color = (l) => l.kind === 'input' ? dash.colors[0] : dash.colors[1];
+  const path = (l) => {
+    const a = pos[l.from], b = pos[l.to];
+    if (vertical) {
+      const x1 = a.x + nodeW / 2, y1 = a.y + nodeH, x2 = b.x + nodeW / 2, y2 = b.y, m = (y1 + y2) / 2;
+      return `M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`;
+    }
+    const x1 = a.x + nodeW, y1 = a.y + nodeH / 2, x2 = b.x, y2 = b.y + nodeH / 2, m = (x1 + x2) / 2;
+    return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`;
+  };
+  const T = fm.tip(el);
+  const links = svg.append('g').selectAll('path').data(fl.data).join('path')
+    .attr('class', 'flow-link').attr('d', path).attr('stroke-width', (l) => wScale(l.cells))
+    .style('stroke', color)
+    .on('pointermove', (ev, l) => T.show(ev, [`${l.from} → ${l.to}`, l.kind === 'input'
+      ? `${l.cells} blue input cells typed into ${l.to}`
+      : `${l.cells} formula cells in ${l.to} read ${l.from}`]))
+    .on('pointerleave', () => T.hide());
+  const nodes = svg.append('g').selectAll('g').data(names).join('g')
+    .attr('class', 'flow-node').attr('transform', (n) => `translate(${pos[n].x},${pos[n].y})`)
+    .attr('tabindex', 0).attr('role', 'button').attr('aria-label', (n) => 'Trace ' + n);
+  nodes.append('rect').attr('width', nodeW).attr('height', nodeH).attr('rx', 6);
+  nodes.append('text').attr('class', 'lab').attr('x', 8).attr('y', 18).text((n) => n === 'Reported data & assumptions' ? 'Inputs' : n);
+  nodes.append('text').attr('x', 8).attr('y', 35).text((n) => {
+    const s = info[n];
+    return nodeW < 110 ? String(s.formulas || s.inputs) : s.formulas ? `${s.formulas} formulas` : `${s.inputs} cells`;
+  });
+  // keep labels inside their boxes
+  nodes.selectAll('text').each(function () {
+    let t = this.textContent;
+    while (this.getComputedTextLength() > nodeW - 12 && t.length > 3) { t = t.slice(0, -2); this.textContent = t + '…'; }
+  });
+  const apply = () => {
+    const s = fm.state.sel;
+    nodes.classed('sel', (n) => n === s);
+    links.classed('hi', (l) => s && (l.from === s || l.to === s)).classed('dim', (l) => s && l.from !== s && l.to !== s);
+  };
+  const pick = (n) => { fm.state.sel = fm.state.sel === n ? null : n; apply(); dash.draw('flow-detail'); };
+  nodes.on('click', (ev, n) => pick(n)).on('keydown', (ev, n) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(n); } })
+    .on('pointermove', (ev, n) => T.show(ev, [n, info[n].role])).on('pointerleave', () => T.hide());
+  apply();
+});
+
+dash.draw('flow-detail', (el) => {
+  const sh = dash.data('sheets'), fl = dash.data('flows');
+  el.replaceChildren();
+  if (sh.status !== 'ok' || fl.status !== 'ok') return;
+  const n = fm.state.sel;
+  if (!n) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Select a sheet in the diagram to see what it reads and what reads it.'; el.appendChild(p); return; }
+  const s = sh.data.find((x) => x.sheet === n);
+  const h = document.createElement('h3'); h.textContent = n;
+  const role = document.createElement('p'); role.textContent = s.role;
+  const stats = document.createElement('p'); stats.className = 'muted';
+  const mk = (field, v) => { const b = document.createElement('b'); b.className = 'num'; b.textContent = v; b.dataset.source = 'sheets'; b.dataset.field = field; b.dataset.where = 'sheet=' + fm.enc(n); return b; };
+  stats.append(mk('formulas', s.formulas), ' formula cells, ', mk('inputs', s.inputs), ' input cells.');
+  const list = (title, arr, side) => {
+    const p = document.createElement('p'); p.className = 'muted';
+    p.append(title + ' ');
+    if (!arr.length) p.append('nothing.');
+    arr.forEach((l, i) => {
+      const b = document.createElement('b'); b.className = 'num'; b.textContent = l.cells;
+      b.dataset.source = 'flows'; b.dataset.field = 'cells'; b.dataset.where = 'from=' + fm.enc(l.from) + '&to=' + fm.enc(l.to);
+      p.append((i ? '; ' : '') + l[side] + ' (', b, ' cells)');
+    });
+    return p;
+  };
+  el.append(h, role, stats, list('Reads from:', fl.data.filter((l) => l.to === n), 'from'), list('Read by:', fl.data.filter((l) => l.from === n), 'to'));
+});
+</script>
+
+<script>
+// ---------- value by method (horizontal bars with price line)
+dash.draw('methods', (el) => {
+  const F = fm.f;
+  const d = dash.data('methods_live'), inp = dash.data('inputs');
+  if (d.status !== 'ok' || inp.status !== 'ok' || !d.data) {
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); }
+    return;
+  }
+  const rows = d.data.filter((r) => !r.method.startsWith('Current share price'));
+  const px = inp.data.find((r) => r.key === 'dcf_px').value;
+  const W = el.clientWidth || 400, barH = 26, gap = 10;
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Bar chart of Reliance value per share by method against the share price');
+  const short = (m) => m.replace('Comps: peer median LTM ', 'Comps, ').replace(' growth method', '').replace(' EV/EBITDA multiple method', ' multiple').replace(': each business valued separately', '');
+  const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab').text((r) => short(r.method));
+  let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+  lw = Math.min(lw + 10, W * 0.45);
+  const vw = 52;
+  const x = d3.scaleLinear().domain([0, Math.max(px, d3.max(rows, (r) => r.value_per_share)) * 1.05]).range([lw, W - vw]);
+  const H = rows.length * (barH + gap) + 24;
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  labs.attr('x', lw - 8).attr('y', (r, i) => i * (barH + gap) + barH / 2 + 4).attr('text-anchor', 'end');
+  const T = fm.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', lw).attr('y', (r, i) => i * (barH + gap)).attr('height', barH).attr('rx', 3)
+    .attr('width', (r) => Math.max(0, x(r.value_per_share) - lw))
+    .style('fill', (r) => r.live ? dash.colors[0] : 'var(--cds-chart-muted)')
+    .on('pointermove', (ev, r) => T.show(ev, [r.method, F.rs(r.value_per_share) + ' a share', F.spct(r.value_per_share / px - 1) + ' vs price', r.live ? 'Re-run here with the controls' : 'As calculated in the workbook']))
+    .on('pointerleave', () => T.hide());
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'lab num')
+    .attr('x', (r) => x(r.value_per_share) + 6).attr('y', (r, i) => i * (barH + gap) + barH / 2 + 4).text((r) => F.rs(r.value_per_share));
+  const yEnd = rows.length * (barH + gap) - gap;
+  svg.append('line').attr('x1', x(px)).attr('x2', x(px)).attr('y1', -4).attr('y2', yEnd + 4)
+    .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3').attr('stroke-width', 1.5);
+  svg.append('text').attr('x', x(px)).attr('y', yEnd + 18).attr('text-anchor', 'middle').text('Price ' + F.rs(px));
+});
+</script>
+
+<script>
+// ---------- SOTP waterfall
+dash.draw('waterfall', (el) => {
+  const d = dash.data('sotp_live'), t = dash.data('sotp_total');
+  if (d.status !== 'ok' || t.status !== 'ok' || !d.data || !t.data) {
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); }
+    return;
+  }
+  const F = fm.f;
+  let run = 0;
+  const steps = d.data.map((r) => { const s = {label: r.item, v: r.per_share, a: run, b: run + r.per_share, kind: r.kind}; run += r.per_share; return s; });
+  steps.push({label: 'SOTP value per share', v: t.data[0].value_per_share, a: 0, b: t.data[0].value_per_share, kind: 'total'});
+  const W = el.clientWidth || 400, barH = 22, gap = 8;
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Waterfall from each Reliance business to the SOTP value per share');
+  const short = (s) => s.replace(' (Jio Platforms)', '').replace(' (media, new energy, other)', '').replace(' (exploration & production)', '').replace(' (Reliance Retail Ventures)', '');
+  const labs = svg.append('g').selectAll('text').data(steps).join('text').attr('class', 'lab').text((s) => short(s.label));
+  let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+  lw = Math.min(lw + 10, W * 0.48);
+  const vw = 52;
+  const x = d3.scaleLinear().domain([Math.min(0, d3.min(steps, (s) => Math.min(s.a, s.b))), d3.max(steps, (s) => Math.max(s.a, s.b)) * 1.04]).range([lw, W - vw]);
+  const H = steps.length * (barH + gap);
+  svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
+  labs.attr('x', lw - 8).attr('y', (s, i) => i * (barH + gap) + barH / 2 + 4).attr('text-anchor', 'end').style('font-weight', (s) => s.kind === 'total' ? 600 : null);
+  const T = fm.tip(el);
+  const fill = (s) => s.kind === 'total' ? dash.colors[0] : s.v < 0 ? 'var(--cds-chart-status-critical)' : s.kind === 'bridge' ? 'var(--cds-chart-muted)' : dash.colors[1];
+  svg.append('g').selectAll('rect').data(steps).join('rect')
+    .attr('x', (s) => x(Math.min(s.a, s.b))).attr('y', (s, i) => i * (barH + gap)).attr('height', barH).attr('rx', 2)
+    .attr('width', (s) => Math.max(1, Math.abs(x(s.b) - x(s.a)))).style('fill', fill)
+    .on('pointermove', (ev, s) => T.show(ev, [s.label, (s.v < 0 ? '−' : '') + F.rs(Math.abs(s.v)) + ' a share']))
+    .on('pointerleave', () => T.hide());
+  svg.append('g').selectAll('text').data(steps).join('text').attr('class', 'lab num')
+    .attr('x', (s) => x(Math.max(s.a, s.b)) + 6).attr('y', (s, i) => i * (barH + gap) + barH / 2 + 4)
+    .text((s) => (s.v < 0 ? '−' : '') + F.rs(Math.abs(s.v)));
+});
+</script>
+
+<script>
+// ---------- financials: EBITDA and net profit by year
+dash.draw('fin', (el) => {
+  const d = dash.data('financials');
+  if (d.status !== 'ok') {
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.textContent = 'This chart failed to load.'; el.appendChild(p); }
+    return;
+  }
+  const F = fm.f;
+  const rows = d.data;
+  const W = el.clientWidth || 500, H = 240, m = {t: 10, r: 8, b: 26, l: 8};
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Reliance EBITDA and net profit, FY2025 to FY2031, reported then projected');
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.ebitda) * 1.1]).nice().range([H - m.b, m.t]);
+  const ya = svg.append('g');
+  ya.call(d3.axisLeft(y).ticks(4).tickFormat((v) => F.cr(v / 1000) + 'k').tickSize(0));
+  let tw = 0; ya.selectAll('text').each(function () { tw = Math.max(tw, this.getComputedTextLength()); });
+  m.l = tw + 12;
+  ya.attr('transform', `translate(${m.l},0)`).call((g) => g.select('.domain').remove());
+  svg.insert('g', ':first-child').selectAll('line').data(y.ticks(4)).join('line')
+    .attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)');
+  const x0 = d3.scaleBand().domain(rows.map((r) => r.year)).range([m.l, W - m.r]).padding(0.25);
+  const keys = ['ebitda', 'net_profit'];
+  const x1 = d3.scaleBand().domain(keys).range([0, x0.bandwidth()]).padding(0.08);
+  const xa = svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSize(0).tickFormat((t) => W < 480 ? t.replace('FY20', "'") : t));
+  xa.select('.domain').style('stroke', 'var(--cds-chart-axis)');
+  const T = fm.tip(el);
+  svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => `translate(${x0(r.year)},0)`)
+    .selectAll('rect').data((r) => keys.map((k) => ({k, r}))).join('rect')
+    .attr('x', (q) => x1(q.k)).attr('width', x1.bandwidth()).attr('y', (q) => y(q.r[q.k])).attr('height', (q) => y(0) - y(q.r[q.k])).attr('rx', 2)
+    .style('fill', (q) => dash.colors[keys.indexOf(q.k)]).style('opacity', (q) => q.r.actual ? 1 : 0.55)
+    .on('pointermove', (ev, q) => T.show(ev, [q.r.year + (q.r.actual ? ' (reported)' : ' (projected)'), 'EBITDA ₹' + F.cr(q.r.ebitda) + ' cr', 'Net profit ₹' + F.cr(q.r.net_profit) + ' cr', 'Revenue ₹' + F.cr(q.r.revenue) + ' cr']))
+    .on('pointerleave', () => T.hide());
+});
+</script>
+
+<script>
+// ---------- deal tables and documents
+const dealFmt = (deal, metric, v) => {
+  const F = fm.f;
+  if (/IRR|Premium|ownership|accretion/i.test(metric)) return F.spct(v).replace('+', metric.match(/ownership|Premium/i) ? '' : '+');
+  if (/MOIC/.test(metric)) return F.x2(v);
+  if (/EBITDA|multiple|cover|Exchange/i.test(metric)) return metric.startsWith('Exchange') ? v.toFixed(2) + 'x' : F.x(v);
+  if (deal === 'LBO') return F.usd(v);
+  if (/Deal value|synerg/i.test(metric)) return '₹' + F.cr(v) + ' cr';
+  return '₹' + v.toFixed(2);
+};
+const dealRows = (deal) => (tb) => {
+  const d = dash.data('deals');
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 2; td.textContent = 'This table failed to load.'; }
+    return;
+  }
+  d.data.filter((r) => r.deal === deal).forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.metric;
+    const td = tr.insertCell(); td.className = 'n'; td.textContent = dealFmt(deal, r.metric, r.value);
+    if (/IRR|accretion/.test(r.metric)) td.classList.add(r.value >= 0 ? 'good' : 'bad');
+  });
+};
+dash.draw('deal-lbo', dealRows('LBO'));
+dash.draw('deal-merger', dealRows('Merger'));
+dash.draw('docs', (tb) => {
+  const d = dash.data('documents');
+  tb.replaceChildren();
+  if (d.status !== 'ok') return;
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.document;
+    const td = tr.insertCell();
+    if (/^https?:\/\//.test(r.url || '')) {
+      const a = document.createElement('a'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = new URL(r.url).hostname.replace(/^www\./, ''); td.appendChild(a);
+    } else td.textContent = r.url || '';
+  });
+});
+</script>

@@ -1,0 +1,1 @@
+{"title": "SOTP segments", "description": "Each Reliance business: LTM EBITDA, multiple, stake and value from the SOTP sheet.", "source": {"kind": "file", "url": "/_blob/cf6c076a58b6f0976d6a98d5413896d5", "name": "segments.json", "format": "json"}, "updated": {"at": "2026-12-15T15:48:33Z", "by": "Claude, from Financial_Models.xlsx via tools/extract_dashboard_data.py"}}
