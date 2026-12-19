@@ -43,6 +43,8 @@ schema = {
                     "description": {"type": "string", "description": "Narration or description exactly as printed, including merchant name"},
                     "amount": {"type": "number", "description": "Transaction amount as printed, digits only, always positive"},
                     "currency": {"type": "string", "description": "Currency of this transaction as a 3-letter ISO code; same as the account currency unless a foreign currency is shown"},
+                    "original_amount": {"type": "number", "description": "For a foreign-currency transaction, the amount in the original foreign currency as printed in the description (e.g. 49.99 from 'USD 49.99 @ 84.10'), digits only; null if none"},
+                    "original_currency": {"type": "string", "description": "For a foreign-currency transaction, the 3-letter ISO code of the original foreign currency (e.g. USD, EUR, AED, JPY, GBP); null if none"},
                     "direction": {"type": "string", "enum": ["debit", "credit"], "description": "debit if money left the account, credit if it came in"},
                     "balance": {"type": "number", "description": "Running balance after this transaction, digits only, if printed"},
                 },
