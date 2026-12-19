@@ -76,6 +76,7 @@
         </table>
       </div>
       <p class="muted">A SBI Large Cap · B Nippon Large Cap · C PPFAS Flexi Cap · D Nippon Growth Mid Cap · E SBI Small Cap. Average is across the chosen funds (0 where not held). The bar is 3 funds, or every chosen fund when fewer than 3 are ticked.</p>
+      <div class="dlbar" id="common-download-bar"><button type="button" id="mf-dlc" class="reset-btn" hidden>Download CSV of these common stocks</button><span id="mf-dlc-na" class="muted" hidden>Downloads aren't available in this view.</span><span id="mf-dlc-ok" class="muted" hidden>Saved.</span><span id="mf-dlc-no" class="muted" hidden>Download cancelled.</span><span id="mf-dlc-err" class="muted" hidden>The download didn't work. Try again once the table has loaded.</span></div>
     </div>
     <div>
       <h2 id="sector-heading">Top 5 industries, look-through</h2>
@@ -85,6 +86,7 @@
           <tbody data-draw="sectortable"></tbody>
         </table>
       </div>
+      <div class="dlbar" id="industries-download-bar"><button type="button" id="mf-dli" class="reset-btn" hidden>Download CSV of all industries (not just the top 5)</button><span id="mf-dli-na" class="muted" hidden>Downloads aren't available in this view.</span><span id="mf-dli-ok" class="muted" hidden>Saved.</span><span id="mf-dli-no" class="muted" hidden>Download cancelled.</span><span id="mf-dli-err" class="muted" hidden>The download didn't work. Try again once the table has loaded.</span></div>
     </div>
   </div>
 
@@ -351,4 +353,40 @@ document.querySelectorAll('#mf-dlm').forEach((btn) => btn.addEventListener('clic
   try { await d.save({ filename: 'mf_overlap_matrix_' + tag + '_2026-10-31.csv', data: csv }); mfMsg2('ok'); }
   catch (e) { mfMsg2(e && e.code === 'declined' ? 'no' : 'err'); }
 }));
+</script>
+<script>
+claude.use('downloads').then((d) => {
+  ['mf-dli', 'mf-dlc'].forEach((p) => {
+    document.querySelectorAll('#' + p).forEach((b) => { b.hidden = !d; });
+    document.querySelectorAll('#' + p + '-na').forEach((s) => { s.hidden = !!d; });
+  });
+});
+const mfMsg3 = (prefix, id) => { ['ok', 'no', 'err'].forEach((k) => document.querySelectorAll('#' + prefix + '-' + k).forEach((el) => { el.hidden = k !== id; })); };
+const mfEsc = (x) => { const s = x == null ? '' : String(x); const t = /^[=+\-@\t\r]/.test(s) && isNaN(Number(s)) ? "'" + s : s; return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+window.mfIndustriesCsv = () => {
+  const lt = dash.data('lookthrough');
+  if (lt.status !== 'ok') return null;
+  const by = Array.from(d3.rollup(lt.data, (v) => ({ w: d3.sum(v, (r) => r.weight), n: v.length }), (r) => r.industry), ([industry, x]) => ({ industry, ...x }))
+    .sort((a, b) => b.w - a.w);
+  const lines = [['rank', 'industry_as_named_in_amc_files', 'stocks', 'lookthrough_weight_pct'].join(',')];
+  by.forEach((r, i) => lines.push([i + 1, r.industry, r.n, (r.w * 100).toFixed(4)].map(mfEsc).join(',')));
+  return lines.join('\r\n') + '\r\n';
+};
+window.mfCommonCsv = () => {
+  const c = dash.data('common'), s = dash.data('summary');
+  if (c.status !== 'ok' || s.status !== 'ok' || !s.data.length) return null;
+  const thr = s.data[0].threshold;
+  const lines = [['isin', 'stock', 'held_by_at_least_n_chosen_funds', 'weight_pct_A_sbi_large_cap', 'weight_pct_B_nippon_large_cap', 'weight_pct_C_ppfas_flexi_cap', 'weight_pct_D_nippon_growth_mid_cap', 'weight_pct_E_sbi_small_cap', 'average_weight_pct_chosen_funds'].join(',')];
+  c.data.forEach((r) => lines.push([r.isin, r.stock, thr, ...['A', 'B', 'C', 'D', 'E'].map((k) => (r[k] * 100).toFixed(4)), (r.avg * 100).toFixed(4)].map(mfEsc).join(',')));
+  return lines.join('\r\n') + '\r\n';
+};
+const mfSave3 = async (prefix, build, name) => {
+  const csv = build(), d = await claude.use('downloads');
+  if (!csv || !d) { mfMsg3(prefix, 'err'); return; }
+  const ch = dash.data('chosen'), tag = ch.status === 'ok' ? ch.data.map((f) => f.code).join('') : 'ABCDE';
+  try { await d.save({ filename: name + '_' + tag + '_2026-10-31.csv', data: csv }); mfMsg3(prefix, 'ok'); }
+  catch (e) { mfMsg3(prefix, e && e.code === 'declined' ? 'no' : 'err'); }
+};
+document.querySelectorAll('#mf-dli').forEach((b) => b.addEventListener('click', () => mfSave3('mf-dli', window.mfIndustriesCsv, 'mf_lookthrough_industries')));
+document.querySelectorAll('#mf-dlc').forEach((b) => b.addEventListener('click', () => mfSave3('mf-dlc', window.mfCommonCsv, 'mf_common_stocks')));
 </script>

@@ -43,6 +43,7 @@
     <div class="card"><div class="label">Subscription figures found</div><div class="big dash-skeleton" data-draw="subfound" data-source="stats" data-field="sub_found" data-row="0">—</div><div class="muted">of <span data-draw="subneed" data-source="stats" data-field="sub_needed" data-row="0">—</span> needed (QIB, NII, Retail, Total per IPO)</div></div>
   </div>
 
+  <div class="dlbar" id="stats-download-bar" style="margin-top: var(--cds-gap-md)"><button type="button" id="ipo-dls" class="reset-btn" hidden>Download CSV of the summary stats (this view and every group)</button><span id="ipo-dls-na" class="muted" hidden>Downloads aren't available in this view.</span><span id="ipo-dls-ok" class="muted" hidden>Saved.</span><span id="ipo-dls-no" class="muted" hidden>Download cancelled.</span><span id="ipo-dls-err" class="muted" hidden>The download didn't work. Try again once the figures have loaded.</span></div>
   <div class="gap" id="data-gap">
     <b>Why the bucket, correlation and hit-rate results are missing.</b> Final category-wise subscription (QIB, NII, Retail, Total) is published only on the NSE and BSE bid-detail pages, which refused automated access, so every value is NOT FOUND and nothing was estimated. The Excel workbook computes the QIB buckets (&lt;10x, 10–50x, 50–100x, &gt;100x), Spearman correlations and the leave-one-out ±5pp hit rate automatically once official final-day figures are entered.
   </div>
@@ -272,5 +273,48 @@ document.querySelectorAll('#ipo-dl').forEach((btn) => btn.addEventListener('clic
   const p = dash.params(), tag = [p.issue_type, p.month, p.size].filter(Boolean).join('_');
   try { await d.save({ filename: 'ipo_listing_reality_checker' + (tag ? '_' + tag : '_all') + '.csv', data: csv }); ipoDlMsg('ipo-dl-ok'); }
   catch (e) { ipoDlMsg(e && e.code === 'declined' ? 'ipo-dl-no' : 'ipo-dl-err'); }
+}));
+</script>
+<script>
+claude.use('downloads').then((d) => {
+  document.querySelectorAll('#ipo-dls').forEach((b) => { b.hidden = !d; });
+  document.querySelectorAll('#ipo-dls-na').forEach((s) => { s.hidden = !!d; });
+});
+const ipoMsg2 = (id) => { ['ok', 'no', 'err'].forEach((k) => document.querySelectorAll('#ipo-dls-' + k).forEach((el) => { el.hidden = k !== id; })); };
+window.ipoStatsCsv = () => {
+  const ip = dash.data('ipos');
+  if (ip.status !== 'ok') return null;
+  const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
+  const typeL = { '': 'all', fresh: 'mostly fresh issue', ofs: 'mostly offer for sale' };
+  const monthL = { '': 'all', '2026-09': 'Sep 2026', '2026-10': 'Oct 2026', '2026-11': 'Nov 2026', '2026-12': 'Dec 2026' };
+  const sizeL = { '': 'all', lt250: 'under Rs 250 cr', '250-750': 'Rs 250-750 cr', '750-2000': 'Rs 750-2,000 cr', ge2000: 'Rs 2,000 cr and above' };
+  const match = (r, t, m, z) => (!t || window.ipoType(r) === t) && (!m || String(r.listing_date).slice(0, 7) === m) && (!z || window.ipoSize(r) === z);
+  const esc = (x) => { const v = String(x); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const f = (v, dp) => (v == null || isNaN(v) ? 'NOT COMPUTABLE' : Number(v).toFixed(dp));
+  const group = (label, t, m, z) => {
+    const rows = ip.data.filter((r) => match(r, t, m, z));
+    const g = rows.filter((r) => num(r.issue_price) && num(r.listing_close) !== null).map((r) => ({
+      c: (num(r.listing_close) - num(r.issue_price)) / num(r.issue_price) * 100,
+      o: (num(r.listing_open) - num(r.issue_price)) / num(r.issue_price) * 100 }));
+    const c = g.map((x) => x.c), o = g.map((x) => x.o);
+    const subs = rows.reduce((n, r) => n + ['qib_x', 'nii_x', 'retail_x', 'total_x'].filter((k) => num(r[k]) !== null).length, 0);
+    return [label, typeL[t], monthL[m], sizeL[z], rows.length, g.length, f(d3.median(c), 2), f(d3.median(o), 2),
+      f(c.length ? c.filter((x) => x > 0).length / c.length * 100 : null, 1), f(d3.min(c), 2), f(d3.max(c), 2), subs, rows.length * 4].map(esc).join(',');
+  };
+  const p = dash.params(), t = p.issue_type || '', m = p.month || '', z = p.size || '';
+  const lines = [['group', 'issue_type', 'listing_month', 'issue_size', 'ipos', 'ipos_with_issue_price', 'median_gain_close_pct', 'median_gain_open_pct', 'pct_closed_above_issue', 'worst_gain_close_pct', 'best_gain_close_pct', 'subscription_values_found', 'subscription_values_needed'].join(',')];
+  lines.push(group('current view', t, m, z));
+  lines.push(group('all IPOs', '', '', ''));
+  ['fresh', 'ofs'].forEach((k) => lines.push(group('by issue type', k, '', '')));
+  ['2026-09', '2026-10', '2026-11', '2026-12'].forEach((k) => lines.push(group('by listing month', '', k, '')));
+  ['lt250', '250-750', '750-2000', 'ge2000'].forEach((k) => lines.push(group('by issue size', '', '', k)));
+  return lines.join('\r\n') + '\r\n';
+};
+document.querySelectorAll('#ipo-dls').forEach((btn) => btn.addEventListener('click', async () => {
+  const csv = window.ipoStatsCsv(), d = await claude.use('downloads');
+  if (!csv || !d) { ipoMsg2('err'); return; }
+  const p = dash.params(), tag = [p.issue_type, p.month, p.size].filter(Boolean).join('_');
+  try { await d.save({ filename: 'ipo_summary_stats' + (tag ? '_' + tag : '_all') + '.csv', data: csv }); ipoMsg2('ok'); }
+  catch (e) { ipoMsg2(e && e.code === 'declined' ? 'no' : 'err'); }
 }));
 </script>
