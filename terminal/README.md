@@ -28,7 +28,8 @@ Open http://127.0.0.1:4873 and choose a passphrase. Then type `BRK`:
 | Daily step (sessions end 6 AM) | Log in on zerodha.com | Approve the key, or type the authenticator code |
 
 To place orders you also need a **static IP address** registered with each broker (an exchange rule since 1 April 2026).
-Most home connections do not have one; ask your internet provider. Viewing works from any connection.
+Most home connections do not have one; ask your internet provider for a static IPv4 address. Viewing works from any connection.
+The terminal always connects over IPv4, so register the IPv4 address at developers.kite.trade/profile and groww.in/trade-api/api-keys.
 
 ## Where each number comes from
 

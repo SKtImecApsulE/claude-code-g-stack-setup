@@ -196,3 +196,6 @@ test('audit: quitting waits for an order in flight', async (t) => {
   const { app, req, login } = await boot(t); await login(); await req('/api/trading/arm', { passphrase: PASS }); const p = (await req('/api/order/preview', order())).body, k = app.brokers.kite, real = k.place.bind(k); let go; const gate = new Promise((r) => { go = r; }); let started; const began = new Promise((r) => { started = r; });
   k.place = async (o) => { started(); await gate; return real(o); }; const sent = req('/api/order/confirm', { ticket: p.ticket }); await began; assert.equal(app.orders.sending, true); go(); assert.equal((await sent).status, 200); assert.equal(app.orders.sending, false);
 });
+test('network: brokers are always reached over IPv4 first', async () => {
+  const dns = await import('node:dns'), net = await import('node:net'); assert.equal(dns.getDefaultResultOrder(), 'ipv4first'); assert.equal(net.getDefaultAutoSelectFamily(), false);
+});

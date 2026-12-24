@@ -1,4 +1,11 @@
+import dns from 'node:dns';
+import { setDefaultAutoSelectFamily } from 'node:net';
 import { AppError } from './util.mjs';
+
+// Brokers accept orders only from the registered address. Without this, a home line with IPv6 could send an order
+// from an IPv6 address while the IPv4 one is registered, and it would be rejected.
+dns.setDefaultResultOrder('ipv4first');
+setDefaultAutoSelectFamily(false);
 
 /** The only hosts this app can ever talk to. Credentials cannot be sent elsewhere. */
 export const ALLOWED_HOSTS = new Set(['api.kite.trade', 'api.groww.in', 'nsearchives.nseindia.com']);
