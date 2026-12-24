@@ -123,8 +123,8 @@ function notices(d, part) {
   const out = [];
   if (S && !S.brokers.kite.configured && !S.brokers.groww.configured) out.push(h('div.msg', {}, 'No broker connected yet. ', h('button', { onclick: () => run('BRK') }, 'Connect a broker')));
   for (const [id, s] of Object.entries(d.status)) {
-    if (s.configured && !s.connected) out.push(h('div.msg.bad', {}, s.stale ? `${s.label} is logged out. Its rows are from ${istT(s.asOf)} and are not updating. ` : `${s.label} is logged out, so it is missing from these numbers. `, h('button', { onclick: () => run('BRK') }, 'Log in')));
-    else if (s.errors[part]) out.push(h('div.msg.bad', {}, `${s.label}: ${s.errors[part]}${s.loaded ? '. Showing the last good data' : ''}`));
+    if (s.configured && !s.connected) out.push(h('div.msg.bad', {}, s.parts[part] ? `${s.label} is logged out. Its rows are from ${istT(s.parts[part])} and are not updating. ` : `${s.label} is logged out, so it is missing from these numbers. `, h('button', { onclick: () => run('BRK') }, 'Log in')));
+    else if (s.errors[part]) out.push(h('div.msg.bad', {}, `${s.label}: ${s.errors[part]}${s.parts[part] ? `. Showing data from ${istT(s.parts[part])}` : '. Its rows are missing here'}`));
   }
   return out;
 }
@@ -176,16 +176,16 @@ async function ord(ctx) {
 }
 const bars = (rows, f = (x) => nf(1).format(x.weight * 100) + '%') => { const m = Math.max(...rows.map((x) => x.weight)); return rows.map((x) => { const i = h('i'); i.style.width = (x.weight / m) * 100 + '%'; return h('div.bar', { title: `${x.name}: ₹${p0(x.value)}` }, h('span', {}, x.label || x.name), i, h('span.r', {}, f(x))); }); };
 async function anly(ctx) {
-  const { p } = ctx, d = await call('analysis'), k = d.risk; if (!d.total) { p.set(ctx, '', h('div.pad', {}, 'No priced holdings to analyse yet.')); return 20; }
+  const { p } = ctx, d = await call('analysis'), k = d.risk; if (!d.total) { p.set(ctx, '', notices(d, 'holdings'), h('div.pad', {}, 'No priced holdings to analyse yet.')); return 20; }
   const pct = (v) => sg(v * 100, 1) + '%', movers = [...d.stocks].sort((a, b) => b.pnl - a.pnl), un = d.sectors.find((s) => s.name === 'Unclassified');
   const list = (r) => kv(r.flatMap((x) => [symBtn(x.nse, p, x.symbol), tone(x.pnl, (v) => sg(v, 0))]));
-  p.set(ctx, `₹${p0(d.total)} across ${d.stocks.length} shares`, h('div.pad.cols', {},
+  p.set(ctx, `₹${p0(d.total)} across ${d.stocks.length} shares`, notices(d, 'holdings'), d.unpriced ? h('div.msg', {}, `${d.unpriced} holdings without a price are left out.`) : null, h('div.pad.cols', {},
     h('div', {}, h('h3', {}, 'SECTORS (NSE INDUSTRY)'), bars(d.sectors), un && h('p.mute', {}, 'Unclassified: not in the Nifty 500, so NSE\'s file gives no industry.')),
     h('div', {}, h('h3', {}, 'LARGEST HOLDINGS'), bars(d.stocks.slice(0, 10).map((x) => ({ ...x, label: x.symbol }))), kv('Top 5 weight', nf(1).format(d.top5 * 100) + '%', 'Behaves like this many equal holdings', nf(1).format(d.effective))),
     h('div', {}, h('h3', {}, 'GAINS, HIGHEST FIRST'), list(movers.filter((x) => x.pnl > 0).slice(0, 5)), h('h3', {}, 'LOSSES, LARGEST FIRST'), list(movers.filter((x) => x.pnl < 0).reverse().slice(0, 5))),
     h('div', {}, h('h3', {}, 'HELD AT BOTH BROKERS'), d.overlap.length ? kv(d.overlap.flatMap((x) => [symBtn(x.nse, p, x.symbol), `Z ₹${p0(x.brokers.kite)}  G ₹${p0(x.brokers.groww)}`])) : h('p.mute', {}, 'None')),
     h('div', {}, h('h3', {}, 'RISK, TODAY\'S MIX REPLAYED'), k.ready ? [kv('Yearly volatility', nf(1).format(k.vol * 100) + '%', 'Nifty 50 volatility', nf(1).format(k.niftyVol * 100) + '%', 'Beta to Nifty 50', p2(k.beta), 'Bad day (1 in 20)', pct(k.var95), `Worst day (${k.worstDate})`, pct(k.worst), 'Deepest fall', pct(k.drawdown), 'Period return', pct(k.ret), 'Nifty 50 return', pct(k.niftyRet)),
-      h('p.mute', {}, `${k.sessions} sessions, ${k.from} to ${k.to}, covering ${nf(0).format(k.coverage * 100)}% of value. Past behaviour, not a forecast.`)] : h('p.mute', {}, `Loading NSE price history: ${d.progress ? `${d.progress.done}/${d.progress.total}` : 'starting'}. Needs 40 sessions.`))));
+      h('p.mute', {}, `${k.sessions} sessions, ${k.from} to ${k.to}, covering ${nf(0).format(k.coverage * 100)}% of value. Past behaviour, not a forecast. Small bonus issues can distort it.`)] : h('p.mute', {}, `Loading NSE price history: ${d.progress ? `${d.progress.done}/${d.progress.total}` : 'starting'}. Needs 40 sessions.`))));
   return k.ready && d.progress?.complete ? 60 : 4;
 }
 async function wl(ctx) {
@@ -253,10 +253,10 @@ async function trd(ctx) {
     const go = h('button', { cls: o.side === 'BUY' ? 'buy' : 'sell', onclick: async () => {
       go.disabled = true; clearInterval(tm); go.textContent = 'SENDING...';
       try { const r = await call('order/confirm', { ticket: t.ticket }); d.close(); toast(`Order ${r.id} accepted by ${LOGO[o.broker][1]}. This is not a fill: check ORD for its status`, false, 12000); st.qty = ''; redraw(); openIn('ORD', p.i); }
-      catch (e) { d.close(); if (!e.locked) { await ask(e.kind === 'unknown' ? 'ORDER STATUS UNKNOWN' : 'ORDER NOT PLACED', e.message, 'OPEN ORDERS').then((y) => y && openIn('ORD', p.i)); } }
+      catch (e) { d.close(); if (!e.locked) { const sure = ['rejected', 'input', 'locked'].includes(e.kind); await ask(sure ? 'ORDER NOT PLACED' : 'ORDER STATUS UNKNOWN', sure || e.kind === 'unknown' ? e.message : `${e.message}. The order MAY have gone through. Check your broker's app before trying again`, 'OPEN ORDERS').then((y) => y && openIn('ORD', p.i)); } }
     } }, `CONFIRM ${o.side}`);
     let left = Math.floor(t.expiresIn / 1000); const cd = h('span.mute', {}, `expires in ${left}s`);
-    const d = dialog(`CHECK THIS ${o.side} ORDER`, S.demo && h('div.msg', {}, 'Demo: nothing is sent to a broker.'), kv('Broker', LOGO[o.broker][1], 'Share', `${o.symbol} (${o.exchange})`, 'Side', h('b', { cls: o.side === 'BUY' ? 'up' : 'down' }, o.side), 'Quantity', p0(o.qty), 'Type', { LIMIT: 'Limit', MARKET: 'Market', SL: 'Stop-loss limit' }[o.type], o.price ? 'Limit price' : 'Price', o.price ? p2(o.price) : 'At market', ...(o.trigger ? ['Trigger', p2(o.trigger)] : []), 'Product', o.product === 'CNC' ? 'CNC (delivery)' : 'MIS (intraday)', ...(o.amo ? ['Session', 'After-market order'] : []), 'Reference price', t.ref ? `${p2(t.ref.ltp)} (${t.ref.source})` : DASH, 'Order value', h('b', {}, '₹' + p2(t.value)), 'Orders sent today', `${t.sentToday} of ${t.maxOrdersPerDay}`),
+    const d = dialog(`CHECK THIS ${o.side} ORDER`, S.demo && h('div.msg', {}, 'Demo: nothing is sent to a broker.'), kv('Broker', LOGO[o.broker][1], 'Share', `${o.symbol} (${o.exchange})`, 'Side', h('b', { cls: o.side === 'BUY' ? 'up' : 'down' }, o.side), 'Quantity', p0(o.qty), 'Type', { LIMIT: 'Limit', MARKET: 'Market', SL: 'Stop-loss limit' }[o.type], o.price ? 'Limit price' : 'Price', o.price ? p2(o.price) : 'At market', ...(o.trigger ? ['Trigger', p2(o.trigger)] : []), 'Product', o.product === 'CNC' ? 'CNC (delivery)' : 'MIS (intraday)', ...(o.amo ? ['Session', 'After-market order'] : []), 'Reference price', t.ref ? `${p2(t.ref.ltp)} (${t.ref.source})` : DASH, 'Value checked against limit', h('b', {}, '₹' + p2(t.value)), 'Orders sent today', `${t.sentToday} of ${t.maxOrdersPerDay}`),
       h('p.mute', {}, 'Brokerage, taxes and charges are extra.'), t.warnings.map((w) => h('div.msg.bad', {}, w)), h('div.row', {}, go, h('button', { autofocus: true, onclick: () => d.close() }, 'Go back'), cd));
     const tm = setInterval(() => { cd.textContent = `expires in ${--left}s`; if (left <= 0) d.close(); }, 1000); d.addEventListener('close', () => clearInterval(tm));
   }) },

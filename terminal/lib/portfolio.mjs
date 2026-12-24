@@ -20,30 +20,32 @@ export class Portfolio {
   }
 
   async #build() {
-    const good = this.#good, status = {};
+    const good = { ...this.#good }, gen = this.#gen, status = {}; // the copy keeps a late reply out of a newly connected account
     await Promise.all(Object.values(this.brokers).map(async (b) => {
-      const s = (status[b.id] = { label: b.label, configured: b.configured, connected: b.connected, errors: {}, asOf: null, stale: false });
+      const s = (status[b.id] = { label: b.label, configured: b.configured, connected: b.connected, errors: {}, parts: {}, asOf: null, stale: false });
       if (b.connected) {
         await Promise.all(PARTS.filter((p) => b[p]).map(async (p) => {
           try { good[b.id][p] = { at: Date.now(), rows: await b[p]() }; } catch (e) { s.errors[p] = e.message; }
         }));
       }
       s.connected = b.connected;
+      for (const p of PARTS) s.parts[p] = good[b.id][p]?.at ?? null;
       const h = good[b.id].holdings;
       s.asOf = h?.at ?? null;
       s.stale = !!h && (!b.connected || !!s.errors.holdings);
-      s.loaded = !!h;
     }));
     const rows = (p) => Object.values(good).flatMap((g) => (g[p]?.rows || []).map((r) => ({ ...r })));
     const holdings = rows('holdings'), positions = rows('positions'), funds = rows('funds'), mutualFunds = rows('mutualFunds');
 
+    if (gen !== this.#gen) return this.get();
     const eq = await this.market.equities().catch(() => null);
     for (const h of holdings) {
       const m = (h.isin && eq?.byIsin.get(h.isin)) || eq?.bySymbol.get(h.symbol);
       h.nse = m?.symbol ?? null; h.name = m?.name ?? h.symbol; h.industry = m?.industry ?? null;
       if (!h.exchange) h.exchange = m ? 'NSE' : 'BSE';
     }
-    await this.#priceGroww(holdings, positions);
+    await this.#priceGroww(holdings, positions, !status.kite.stale);
+    if (status.kite.stale) for (const h of holdings) if (h.broker === 'kite') h.priceSource = 'Zerodha, old';
 
     for (const h of holdings) {
       h.invested = h.avg !== null ? h.qty * h.avg : null;
@@ -57,7 +59,7 @@ export class Portfolio {
   }
 
   /** Groww's holdings carry no prices. Use Groww live, else Zerodha's price for the same share, else NSE's last close. */
-  async #priceGroww(holdings, positions) {
+  async #priceGroww(holdings, positions, kiteFresh) {
     const g = this.brokers.groww;
     const mine = holdings.filter((h) => h.broker === 'groww'), pos = positions.filter((p) => p.broker === 'groww');
     if (!mine.length && !pos.length) return;
@@ -76,7 +78,7 @@ export class Portfolio {
         for (const p of pos) { const v = (p.segment === 'FNO' ? fx : px).get(`${p.exchange}_${p.symbol}`); if (v) { p.ltp = v; p.priceSource = 'Groww'; } }
       } catch { /* fall through to the other sources; the reason is in liveNote */ }
     }
-    const kite = new Map(holdings.filter((h) => h.broker === 'kite' && h.ltp && h.isin).map((h) => [h.isin, h]));
+    const kite = new Map(holdings.filter((h) => kiteFresh && h.broker === 'kite' && h.ltp && h.isin).map((h) => [h.isin, h]));
     const day = mine.some((h) => h.ltp === null) || pos.some((p) => p.ltp === null) ? await this.market.latest().catch(() => null) : null;
     for (const h of mine) {
       if (h.ltp !== null) continue;
@@ -116,16 +118,17 @@ export function analyse(pf, sessions) {
     if (h.value === null) continue;
     const k = h.isin || h.symbol;
     const x = by.get(k) || by.set(k, { symbol: h.nse || h.symbol, nse: h.nse, name: h.name, industry: h.industry || 'Unclassified', value: 0, invested: 0, pnl: 0, dayPnl: 0, brokers: {} }).get(k);
-    x.value += h.value; x.invested += h.invested || 0; x.pnl += h.pnl || 0; x.dayPnl += h.dayPnl || 0;
+    x.value += h.value; x.invested += h.invested || 0; x.pnl = h.pnl === null || x.pnl === null ? null : x.pnl + h.pnl; x.dayPnl += h.dayPnl || 0;
     x.brokers[h.broker] = (x.brokers[h.broker] || 0) + h.value;
   }
   const stocks = [...by.values()].sort((a, b) => b.value - a.value);
   const total = stocks.reduce((s, x) => s + x.value, 0);
-  if (!total) return { total: 0, stocks: [] };
+  const meta = { status: pf.status, unpriced: pf.totals.unpriced };
+  if (!total) return { total: 0, stocks: [], ...meta };
   const sec = new Map();
   for (const x of stocks) { x.weight = x.value / total; const s = sec.get(x.industry) || { name: x.industry, value: 0, count: 0 }; s.value += x.value; s.count++; sec.set(x.industry, s); }
   const hhi = stocks.reduce((s, x) => s + x.weight ** 2, 0);
-  return { total, stocks, sectors: [...sec.values()].map((s) => ({ ...s, weight: s.value / total })).sort((a, b) => b.value - a.value),
+  return { ...meta, total, stocks, sectors: [...sec.values()].map((s) => ({ ...s, weight: s.value / total })).sort((a, b) => b.value - a.value),
     top5: stocks.slice(0, 5).reduce((s, x) => s + x.weight, 0), effective: 1 / hhi, overlap: stocks.filter((x) => Object.keys(x.brokers).length > 1),
     risk: risk(stocks, sessions) };
 }

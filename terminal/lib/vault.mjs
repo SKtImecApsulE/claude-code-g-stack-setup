@@ -12,7 +12,9 @@ const EMPTY = () => ({ kite: {}, groww: {}, settings: { maxOrderValue: 10000, ma
 
 /** AES-256-GCM file; the key comes from a passphrase that is never stored. */
 export class Vault {
-  #key = null; #salt = null; #queue = Promise.resolve(); #fails = 0; #nextTry = 0;
+  #key = null; #salt = null; #queue = Promise.resolve(); #epoch = 0; #creating = false;
+  // Separate counters, so failed guesses at the lock screen cannot block the person already inside.
+  #guess = { unlock: { fails: 0, next: 0 }, verify: { fails: 0, next: 0 } };
   data = null;
   constructor(dir) { this.dir = dir; this.file = path.join(dir, 'vault.json'); }
   get unlocked() { return !!this.#key; }
@@ -21,18 +23,22 @@ export class Vault {
   async create(pass) {
     if (await this.exists()) throw new AppError('input', 'A vault already exists');
     if (typeof pass !== 'string' || pass.length < MIN_PASSPHRASE) throw new AppError('input', `Use at least ${MIN_PASSPHRASE} characters`);
-    await fs.mkdir(this.dir, { recursive: true, mode: 0o700 });
-    this.#salt = randomBytes(16);
-    this.#key = await kdf(pass, this.#salt, 32, PARAMS);
-    this.data = EMPTY();
-    await this.save();
+    if (this.#creating) throw new AppError('input', 'A vault is already being created');
+    this.#creating = true;
+    try {
+      await fs.mkdir(this.dir, { recursive: true, mode: 0o700 });
+      const salt = randomBytes(16), key = await kdf(pass, salt, 32, PARAMS);
+      if (await this.exists()) throw new AppError('input', 'A vault already exists');
+      this.#salt = salt; this.#key = key; this.data = EMPTY();
+      await this.save();
+    } finally { this.#creating = false; }
   }
-  async #open(pass) {
-    const wait = this.#nextTry - Date.now();
+  async #open(pass, g) {
+    const wait = g.next - Date.now();
     if (wait > 0) throw new AppError('locked', `Too many wrong attempts. Wait ${Math.ceil(wait / 1000)}s`);
     // Reserve the delay before the slow hash so parallel guesses cannot bypass it.
-    this.#fails++;
-    if (this.#fails > 3) this.#nextTry = Date.now() + Math.min(300e3, 2 ** (this.#fails - 3) * 1000);
+    g.fails++;
+    if (g.fails > 3) g.next = Date.now() + Math.min(300e3, 2 ** (g.fails - 3) * 1000);
     const v = JSON.parse(await fs.readFile(this.file, 'utf8'));
     const b = (s) => Buffer.from(s, 'base64');
     const salt = b(v.salt), key = await kdf(String(pass ?? ''), salt, 32, PARAMS);
@@ -42,17 +48,21 @@ export class Vault {
       d.setAAD(AAD); d.setAuthTag(b(v.tag));
       data = JSON.parse(Buffer.concat([d.update(b(v.ct)), d.final()]).toString('utf8'));
     } catch { throw new AppError('locked', 'Wrong passphrase'); }
-    this.#fails = 0; this.#nextTry = 0;
+    g.fails = 0; g.next = 0;
     return { key, salt, data };
   }
   async unlock(pass) {
-    const o = await this.#open(pass);
+    const o = await this.#open(pass, this.#guess.unlock);
     if (this.unlocked) { o.key.fill(0); return; } // second tab: keep the live copy
     this.#key = o.key; this.#salt = o.salt; this.data = { ...EMPTY(), ...o.data };
   }
   /** Re-check the passphrase before a sensitive action. */
-  async verify(pass) { (await this.#open(pass)).key.fill(0); }
-  lock() { this.#key?.fill(0); this.#key = null; this.data = null; }
+  async verify(pass) {
+    const at = this.#epoch;
+    (await this.#open(pass, this.#guess.verify)).key.fill(0);
+    if (at !== this.#epoch || !this.unlocked) throw new AppError('locked', 'The terminal was locked meanwhile');
+  }
+  lock() { this.#epoch++; this.#key?.fill(0); this.#key = null; this.data = null; }
 
   save() {
     if (!this.unlocked) return Promise.reject(new AppError('locked', 'Vault is locked'));

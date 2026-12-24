@@ -17,9 +17,12 @@ const price = (v, what) => {
 export class Orders {
   #armedUntil = 0; #tickets = new Map(); #busy = false;
   constructor({ brokers, vault, market, portfolio, priceOf, dir }) { Object.assign(this, { brokers, vault, market, portfolio, priceOf, log: path.join(dir, 'orders.jsonl') }); }
+  get sending() { return this.#busy; }
   get armedUntil() { return this.#armedUntil > Date.now() ? this.#armedUntil : 0; }
   async arm(pass) { await this.vault.verify(pass); this.#armedUntil = Date.now() + ARM_MS; return this.#armedUntil; }
   disarm() { this.#armedUntil = 0; this.#tickets.clear(); }
+  /** Ties a ticket to the login it was checked against. */
+  #login(id) { const c = this.brokers[id].cfg; return `${c.apiKey}:${c.accessToken}`; }
   #needArmed() { if (!this.armedUntil) throw new AppError('locked', 'Trading is locked. Unlock it with your passphrase first'); }
 
   async #audit(event, o) {
@@ -53,7 +56,8 @@ export class Orders {
     const ref = await this.priceOf(o.symbol, o.exchange).catch(() => null);
     const warnings = [];
     if (o.type === 'MARKET' && !ref?.live) throw new AppError('input', 'No live price for this share, so a market order cannot be checked. Use a limit order');
-    const value = o.qty * (o.price ?? ref.ltp), { maxOrderValue, maxOrdersPerDay } = this.vault.data.settings;
+    const value = o.qty * (o.side === 'SELL' ? Math.max(o.price ?? 0, ref?.ltp ?? 0) : o.price ?? ref.ltp), // a sell below the market fills at the market
+       { maxOrderValue, maxOrdersPerDay } = this.vault.data.settings;
     if (value > maxOrderValue) throw new AppError('input', `Order value ₹${Math.round(value).toLocaleString('en-IN')} is above your ₹${maxOrderValue.toLocaleString('en-IN')} per-order limit (change it in SET)`);
     const sent = await this.#sentToday();
     if (sent >= maxOrdersPerDay) throw new AppError('input', `Daily limit of ${maxOrdersPerDay} orders reached`);
@@ -70,7 +74,7 @@ export class Orders {
     const id = randomBytes(18).toString('base64url');
     o.ref = 'DT' + randomBytes(8).toString('hex'); // 18 characters, valid as a Kite tag and a Groww reference
     for (const [k, t] of this.#tickets) if (t.until < Date.now()) this.#tickets.delete(k);
-    this.#tickets.set(id, { o, value, until: Date.now() + TICKET_MS });
+    this.#tickets.set(id, { o, value, login: this.#login(o.broker), until: Date.now() + TICKET_MS });
     return { ticket: id, order: o, value, ref, warnings, expiresIn: TICKET_MS, sentToday: sent, maxOrdersPerDay };
   }
 
@@ -79,6 +83,7 @@ export class Orders {
     const t = this.#tickets.get(ticket);
     this.#tickets.delete(ticket); // consumed before anything else, so a double click cannot send twice
     if (!t || t.until < Date.now()) throw new AppError('input', 'This ticket expired or was already used. Review the order again');
+    if (t.login !== this.#login(t.o.broker)) throw new AppError('input', 'The broker login changed since you reviewed this order. Review it again');
     if (this.#busy) throw new AppError('input', 'Another order is being sent. Review this one again');
     this.#busy = true;
     try {
@@ -90,10 +95,10 @@ export class Orders {
         await this.#audit('ACCEPTED', { ref: t.o.ref, id }).catch(() => {});
         return { id, order: t.o };
       } catch (e) {
-        const sure = ['rejected', 'perm', 'auth', 'locked'].includes(e.kind);
+        const sure = e instanceof AppError && ['rejected', 'perm', 'auth'].includes(e.kind);
         await this.#audit(sure ? 'REJECTED' : 'UNKNOWN', { ref: t.o.ref, message: e.message }).catch(() => {});
         if (sure) throw new AppError('rejected', e.message + (/\bip\b/i.test(e.message) ? ' (API orders must come from the static IP registered with your broker)' : ''));
-        throw new AppError('unknown', `No clear answer from the broker: ${e.message}. The order MAY have gone through. Check ORD and your broker's app before trying again`);
+        throw new AppError('unknown', `No clear answer from the broker: ${e instanceof AppError ? e.message : 'unexpected reply'}. The order MAY have gone through. Check ORD and your broker's app before trying again`);
       }
     } finally { this.#busy = false; }
   }

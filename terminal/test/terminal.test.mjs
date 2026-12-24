@@ -140,3 +140,59 @@ test('small helpers', () => {
   const t = totals([{ value: 10, invested: 5, pnl: 5, dayPnl: 1 }, { value: null, invested: 7, pnl: null, dayPnl: null }]); assert.equal(t.value, 10); assert.equal(t.unpriced, 1); assert.equal(t.pnlPct, 100);
   const c = (d) => ({ t: Date.parse(d + 'T00:00:00+05:30'), o: 1, h: 2, l: 1, c: 1, v: 1 }); assert.equal(weekly([c('2026-12-18'), c('2026-12-21'), c('2026-12-24')]).length, 2);
 });
+
+const reply = (status, b) => ({ status, body: typeof b === 'string' ? b : JSON.stringify(b) });
+test('audit: unclear broker replies are never called rejections', async (t) => {
+  let mode = null; const { req, login } = await boot(t, (u, i) => mode && i.method === 'POST' && (u.pathname.endsWith('/order/create') || u.pathname === '/orders/regular') && mode); await login(); await req('/api/trading/arm', { passphrase: PASS });
+  await req('/api/settings', { maxOrderValue: 10000, maxOrdersPerDay: 200, passphrase: PASS });
+  const send = async (broker, m) => { mode = null; const p = (await req('/api/order/preview', order({ broker }))).body; mode = m; const r = await req('/api/order/confirm', { ticket: p.ticket }); mode = null; return r.body.kind; };
+  const unclear = [reply(200, {}), reply(200, '<html>'), reply(200, { status: 'SUCCESS', payload: {} }), reply(200, { status: 'SUCCESS' }), reply(200, { status: 'success', data: {} }), reply(200, { payload: { groww_order_id: 'REAL1' } }), reply(202, { status: 'ok' }), reply(408, { message: 'timeout' }), reply(409, { status: 'FAILURE', error: { code: 'GA007', message: 'dup' } }), reply(500, { status: 'FAILURE', error: { code: 'GA005', message: 'x' } }), reply(504, 'x')];
+  for (const b of ['kite', 'groww']) for (const m of unclear) assert.equal(await send(b, m), 'unknown', `${b} ${m.status} ${m.body}`);
+  assert.equal(await send('kite', reply(400, { status: 'error', error_type: 'InputException', message: 'bad' })), 'rejected'); assert.equal(await send('groww', reply(400, { status: 'FAILURE', error: { code: 'GA001', message: 'bad' } })), 'rejected');
+});
+test('audit: locking while arming leaves trading locked', async (t) => {
+  const { app } = await boot(t); const arming = app.orders.arm(PASS).catch((e) => e.kind); app.lock(); assert.equal(await arming, 'locked'); assert.equal(app.orders.armedUntil, 0);
+});
+test('audit: a ticket dies when the broker login changes', async (t) => {
+  const { req, login, sent } = await boot(t); await login(); await req('/api/trading/arm', { passphrase: PASS }); const p = (await req('/api/order/preview', order())).body;
+  await req('/api/kite/config', { apiKey: 'otherkey1', apiSecret: 'othersecret1' }); const { url } = (await req('/api/kite/login', {})).body;
+  await req('/kite/callback'); // a stray request must not cancel the real login
+  await req(`/kite/callback?status=success&request_token=abc&state=${new URLSearchParams(new URL(url).searchParams.get('redirect_params')).get('state')}`);
+  assert.equal((await req('/api/status')).body.brokers.kite.connected, true); assert.equal((await req('/api/order/confirm', { ticket: p.ticket })).status, 400); assert.equal(posts(sent, /\/orders\//).length, 0);
+});
+test('audit: zero price or cost is unknown, not a loss or a gift', async (t) => {
+  const row = (x) => ({ tradingsymbol: 'DEMOBANK', exchange: 'NSE', isin: 'INE000D01011', product: 'CNC', average_price: 100, last_price: 110, close_price: 108, day_change: 2, day_change_percentage: 1.85, quantity: 10, pnl: 100, ...x });
+  const data = [row(), row({ last_price: 0, quantity: 100, pnl: -10000, day_change: -108 }), row({ average_price: 0, quantity: 100, pnl: 11000 })];
+  const { req, login, app } = await boot(t, (u) => u.pathname === '/portfolio/holdings' && reply(200, { status: 'success', data })); await login(); await app.brokers.groww.logout(); app.portfolio.forget('groww');
+  const { totals: x } = (await req('/api/portfolio')).body; assert.equal(x.pnl, 100); assert.equal(x.pnlPct, 10); assert.equal(x.unpriced, 1); assert.equal(x.noCost, 1); assert.equal(x.noDay, 1);
+});
+test('audit: a sell below the market is measured at the market price', async (t) => {
+  const { req, login } = await boot(t); await login(); await req('/api/trading/arm', { passphrase: PASS }); assert.equal((await req('/api/order/preview', order({ side: 'SELL', qty: 900, price: 10 }))).status, 400);
+});
+test('audit: logged-out broker is named in ORD; its old prices are not reused', async (t) => {
+  let dead = false; const { req, login, app } = await boot(t, (u) => (u.pathname.includes('/live-data/') ? reply(403, { status: 'FAILURE', error: { code: 'GA005', message: 'no plan' } }) : dead && u.hostname === 'api.kite.trade' && reply(403, { status: 'error', error_type: 'TokenException', message: 'expired' }))); await login(); await req('/api/portfolio'); dead = true;
+  await req('/api/orders'); assert.match((await req('/api/orders')).body.errors.kite, /logged out/);
+  const p = await app.portfolio.get({ maxAge: 0 }); assert.match(p.holdings.find((h) => h.broker === 'groww' && h.symbol === 'DEMOBANK').priceSource, /^NSE close/); assert.equal(p.holdings.find((h) => h.broker === 'kite').priceSource, 'Zerodha, old');
+});
+test('audit: a late reply cannot end a newer session or fill a new account', async (t) => {
+  let release, wait = null; const { app, login } = await boot(t); await login(); const k = app.brokers.kite, net = k.net;
+  k.net = async (u, o) => { if (wait && u.endsWith('/portfolio/holdings')) { const w = wait; wait = null; await w; return { status: 403, ok: false, text: '{"status":"error","error_type":"TokenException","message":"old"}' }; } return net(u, o); };
+  wait = new Promise((r) => { release = r; }); const old = k.holdings().catch((e) => e.kind); app.vault.data.kite.accessToken = 'NEWER'; release(); assert.equal(await old, 'auth'); assert.equal(k.connected, true);
+  let go; const gate = new Promise((r) => { go = r; }), real = k.holdings.bind(k); let first = true; k.holdings = async () => { if (first) { first = false; await gate; return [{ ...(await real())[0], symbol: 'OLDACCT' }]; } return real(); };
+  const slow = app.portfolio.get({ maxAge: 0 }); app.portfolio.forget('kite'); const now = app.portfolio.get(); go(); for (const p of await Promise.all([slow, now])) assert.ok(!p.holdings.some((h) => h.symbol === 'OLDACCT')); assert.ok(!(await app.portfolio.get()).holdings.some((h) => h.symbol === 'OLDACCT'));
+});
+test('audit: creating twice at once leaves one usable vault', async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'dc-')); t.after(() => fs.rm(dir, { recursive: true })); const v = new Vault(dir), r = await Promise.allSettled([v.create(PASS), v.create(PASS)]); assert.equal(r.filter((x) => x.status === 'fulfilled').length, 1); await new Vault(dir).unlock(PASS);
+});
+test('audit: split day shows no day change', async (t) => {
+  const { app, req } = await boot(t); app.market.latest = async () => ({ date: '2026-12-23', eq: { DEMOINFRA: [50, 51, 49, 50.5, 100, 1] }, idx: {} }); await req('/api/watchlist', { symbol: 'DEMOINFRA' });
+  const w = (await req('/api/watchlist')).body.rows[0]; assert.equal(w.ltp, 50.5); assert.equal(w.pct, null); assert.equal((await req('/api/quote?symbol=DEMOINFRA')).body.quote.dayPct, null);
+});
+test('audit: analysis names a missing broker; part times are separate', async (t) => {
+  const { req, login, app } = await boot(t, (u) => u.pathname === '/user/margins' && reply(500, 'x')); await login(); await app.brokers.groww.logout(); app.portfolio.forget('groww');
+  const a = (await req('/api/analysis')).body; assert.equal(a.status.groww.connected, false); assert.equal(a.unpriced, 0); assert.equal(a.status.kite.parts.funds, null); assert.ok(a.status.kite.parts.holdings); assert.ok(a.status.kite.errors.funds);
+});
+test('audit: quitting waits for an order in flight', async (t) => {
+  const { app, req, login } = await boot(t); await login(); await req('/api/trading/arm', { passphrase: PASS }); const p = (await req('/api/order/preview', order())).body, k = app.brokers.kite, real = k.place.bind(k); let go; const gate = new Promise((r) => { go = r; }); let started; const began = new Promise((r) => { started = r; });
+  k.place = async (o) => { started(); await gate; return real(o); }; const sent = req('/api/order/confirm', { ticket: p.ticket }); await began; assert.equal(app.orders.sending, true); go(); assert.equal((await sent).status, 200); assert.equal(app.orders.sending, false);
+});

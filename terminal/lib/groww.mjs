@@ -43,7 +43,7 @@ export class Groww {
 
   async #call(method, path, body, loginKey) {
     if (!loginKey && !this.connected) throw new AppError('auth', 'Groww login needed (sessions end daily at 6 AM)');
-    const headers = { Accept: 'application/json', 'X-API-VERSION': '1.0', Authorization: `Bearer ${loginKey || this.cfg.accessToken}` };
+    const used = this.cfg.accessToken, headers = { Accept: 'application/json', 'X-API-VERSION': '1.0', Authorization: `Bearer ${loginKey || used}` };
     if (body) headers['Content-Type'] = 'application/json';
     const r = await this.net(BASE + path, { method, headers, body: body && JSON.stringify(body) });
     let j; try { j = JSON.parse(r.text); } catch { /* handled below */ }
@@ -51,11 +51,13 @@ export class Groww {
     if (r.ok && j?.status === 'SUCCESS') return j.payload;
     const msg = String(j?.error?.message || j?.message || `Groww returned HTTP ${r.status}`).slice(0, 400);
     if (r.status === 401) {
-      if (!loginKey && this.vault.unlocked) { delete this.cfg.accessToken; delete this.cfg.expiresAt; await this.vault.save(); }
+      if (!loginKey && this.vault.unlocked && this.cfg.accessToken === used) { delete this.cfg.accessToken; delete this.cfg.expiresAt; await this.vault.save(); }
       throw new AppError('auth', msg);
     }
-    if (r.status === 403 || j?.error?.code === 'GA005') throw new AppError('perm', msg);
-    if (r.status >= 500 || !j || ['GA000', 'GA003'].includes(j.error?.code)) throw new AppError('unknown', msg);
+    if (r.status === 403) throw new AppError('perm', msg);
+    // Only an explicit FAILURE proves nothing happened. GA007 means this order reference already exists at Groww.
+    if (r.status >= 500 || [408, 409].includes(r.status) || j?.status !== 'FAILURE' || ['GA000', 'GA003', 'GA007'].includes(j.error?.code)) throw new AppError('unknown', msg);
+    if (j.error?.code === 'GA005') throw new AppError('perm', msg);
     throw new AppError('rejected', msg);
   }
   /** Live prices are a paid add-on. If Groww refuses, stop asking for a while and say so. */
@@ -154,7 +156,8 @@ export class Groww {
       order_type: o.type, transaction_type: o.side, order_reference_id: o.ref, price: o.type === 'MARKET' ? 0 : o.price };
     if (o.type === 'SL') b.trigger_price = o.trigger;
     const d = await this.#call('POST', '/order/create', b);
-    if (['REJECTED', 'FAILED'].includes(d.order_status)) throw new AppError('rejected', d.remark || 'Groww rejected the order');
+    if (['REJECTED', 'FAILED'].includes(d?.order_status)) throw new AppError('rejected', d.remark || 'Groww rejected the order');
+    if (!d?.groww_order_id) throw new AppError('unknown', 'Groww sent no order number');
     return String(d.groww_order_id);
   }
   cancel(o) { return this.#call('POST', '/order/cancel', { segment: o.segment || 'CASH', groww_order_id: o.id }); }

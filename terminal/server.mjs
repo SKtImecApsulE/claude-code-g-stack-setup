@@ -9,7 +9,7 @@ import { createNet } from './lib/net.mjs';
 import { Vault } from './lib/vault.mjs';
 import { Kite } from './lib/kite.mjs';
 import { Groww } from './lib/groww.mjs';
-import { Market, INDICES } from './lib/market.mjs';
+import { Market, INDICES, gapFactor } from './lib/market.mjs';
 import { Portfolio, analyse } from './lib/portfolio.mjs';
 import { Orders } from './lib/orders.mjs';
 
@@ -38,8 +38,8 @@ export function createApp({ dir, port, fetchImpl, demo = null }) {
       try { const p = (await brokers.groww.ltp([`${exchange}_${symbol}`])).get(`${exchange}_${symbol}`); if (p) return { ltp: p, source: 'Groww live', live: true }; } catch { /* next */ }
     }
     const pf = await portfolio.get();
-    const h = pf.holdings.find((x) => x.broker === 'kite' && x.exchange === exchange && x.symbol === symbol && x.ltp);
-    if (h) return { ltp: h.ltp, source: 'Zerodha', live: marketState() === 'OPEN' && !pf.status.kite.stale };
+    const h = !pf.status.kite.stale && pf.holdings.find((x) => x.broker === 'kite' && x.exchange === exchange && x.symbol === symbol && x.ltp);
+    if (h) return { ltp: h.ltp, source: 'Zerodha', live: marketState() === 'OPEN' };
     if (exchange !== 'NSE') return null;
     const d = await market.latest(), r = d.eq[symbol];
     return r ? { ltp: r[3], source: `NSE close ${d.date}`, live: false } : null;
@@ -72,6 +72,7 @@ export function createApp({ dir, port, fetchImpl, demo = null }) {
     'GET /api/portfolio': async (q) => portfolio.get({ maxAge: q.get('fresh') ? 1500 : 8000 }),
     'GET /api/orders': async () => {
       const errors = {}, rows = [];
+      for (const b of Object.values(brokers)) if (b.configured && !b.connected) errors[b.id] = 'logged out, so its orders are not shown here. Check the broker\'s own app';
       await Promise.all(Object.values(brokers).filter((b) => b.connected).map(async (b) => { try { rows.push(...await b.orders()); } catch (e) { errors[b.id] = e.message; } }));
       return { rows: rows.sort((a, b) => (a.time < b.time ? 1 : -1)), errors, asOf: Date.now() };
     },
@@ -85,7 +86,8 @@ export function createApp({ dir, port, fetchImpl, demo = null }) {
       if (brokers.groww.live) { try { return { ...out, quote: await brokers.groww.quote(exchange, s), source: 'Groww live' }; } catch (e) { out.note = e.message; } }
       const d = await market.latest().catch(() => null), r = d?.eq[s], p = await priceOf(s, exchange).catch(() => null);
       if (!r && !p) return { ...out, quote: null, source: null };
-      const quote = r ? { open: r[0], high: r[1], low: r[2], close: r[4], ltp: r[3], volume: r[5], dayChange: r[3] - r[4], dayPct: (r[3] / r[4] - 1) * 100 } : {};
+      const same = r && r[4] && gapFactor(r[0], r[4]) === 1; // on a split day the previous close is not comparable
+      const quote = r ? { open: r[0], high: r[1], low: r[2], close: r[4], ltp: r[3], volume: r[5], dayChange: same ? r[3] - r[4] : null, dayPct: same ? (r[3] / r[4] - 1) * 100 : null } : {};
       if (p && !p.source.startsWith('NSE')) return { ...out, quote: { ltp: p.ltp, dayChange: row?.dayChange ?? null, dayPct: row?.dayPct ?? null }, source: p.source };
       return { ...out, quote, source: `NSE end of day ${d.date}` };
     },
@@ -108,7 +110,7 @@ export function createApp({ dir, port, fetchImpl, demo = null }) {
       let live = new Map(), prev = new Map();
       if (list.length && brokers.groww.live) { try { const k = list.map((s) => 'NSE_' + s); live = await brokers.groww.ltp(k); prev = await brokers.groww.prevCloses(k); } catch { /* end of day */ } }
       return { rows: list.map((s) => {
-        const r = d?.eq[s], l = live.get('NSE_' + s), pc = l ? prev.get('NSE_' + s) ?? null : r?.[4] ?? null, ltp = l ?? r?.[3] ?? null;
+        const r = d?.eq[s], l = live.get('NSE_' + s), pc = l ? prev.get('NSE_' + s) ?? null : r && gapFactor(r[0], r[4]) === 1 ? r[4] : null, ltp = l ?? r?.[3] ?? null;
         return { symbol: s, name: bySymbol.get(s)?.name || s, ltp, change: ltp && pc ? ltp - pc : null, pct: ltp && pc ? (ltp / pc - 1) * 100 : null,
           high: r?.[1] ?? null, low: r?.[2] ?? null, volume: r?.[5] ?? null, source: l ? 'Groww live' : r ? `NSE close ${d.date}` : null };
       }), eodDate: d?.date };
@@ -183,9 +185,10 @@ export function createApp({ dir, port, fetchImpl, demo = null }) {
       const url = new URL(req.url, `http://${HOST}:${port}`), key = `${req.method} ${url.pathname}`;
 
       if (key === 'GET /kite/callback') { // arrives from kite.zerodha.com, so it proves itself with the one-use state instead of the session
-        const st = loginState; loginState = null;
+        const st = loginState;
         if (!vault.unlocked || !st || st.until < Date.now() || !timingSafeEqual(st.h, hash(url.searchParams.get('state')))) flash = { ok: false, text: 'Zerodha login was not started from this terminal or it expired. Try again' };
         else {
+          loginState = null; // used up only by the right state, so a stray request cannot cancel a real login
           try {
             const t = url.searchParams.get('request_token');
             if (url.searchParams.get('status') !== 'success' || !/^\w{1,64}$/.test(t || '')) throw new AppError('auth', 'Zerodha login was cancelled');
@@ -241,6 +244,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   try { await app.listen(); } catch (e) { console.error(e.code === 'EADDRINUSE' ? `Port ${port} is busy. Is the terminal already running? http://${HOST}:${port}` : e.message); process.exit(1); }
   console.log(`${isDemo ? 'DEMO (invented data) ' : ''}Dalal Terminal: http://${HOST}:${port}`);
-  const bye = async () => { app.lock(); if (isDemo) await fs.rm(opts.dir, { recursive: true, force: true }); process.exit(0); };
+  const bye = async () => {
+    app.orders.disarm();
+    if (app.orders.sending) console.log('Waiting for the broker to answer an order...');
+    for (let i = 0; i < 100 && app.orders.sending; i++) await new Promise((r) => setTimeout(r, 200)); // an order request times out at 15s
+    app.lock(); if (isDemo) await fs.rm(opts.dir, { recursive: true, force: true }); process.exit(0); };
   process.on('SIGINT', bye); process.on('SIGTERM', bye);
 }
