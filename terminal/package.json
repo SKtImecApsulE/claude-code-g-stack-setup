@@ -1,0 +1,13 @@
+{
+  "name": "dalal-terminal",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-only trading terminal for Zerodha Kite and Groww. No third-party dependencies.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node server.mjs --demo",
+    "test": "node --test test/*.test.mjs"
+  }
+}
